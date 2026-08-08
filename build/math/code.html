@@ -586,6 +586,7 @@ ENGINES.compare = function(r){
   const items = CMP_ITEMS[r % CMP_ITEMS.length];
   const equal = r === 6;                       // 일곱 번째 판은 '같아요'
   const less  = r >= 4 && !equal;              // 뒤쪽 판은 '더 적은'
+  const numeral = r >= 5 && !equal;            // 마지막 두 판은 숫자끼리 비교 (CCSS K.CC.7)
   let a = 2 + Math.floor(Math.random()*8);
   let b;
   if(equal) b = a;
@@ -605,12 +606,20 @@ ENGINES.compare = function(r){
     const d = document.createElement('button');
     d.className = 'cmpside';
     const w = document.createElement('div'); w.className = 'who'; w.textContent = who;
-    d.appendChild(w); d.appendChild(objBox(em, n));
+    d.appendChild(w);
+    if(numeral){
+      const big = document.createElement('div');
+      big.style.fontSize = 'calc(11*var(--u))';
+      big.style.fontWeight = 'bold'; big.style.color = '#4a67c8';
+      big.textContent = n;
+      d.appendChild(big);
+    }else d.appendChild(objBox(em, n));
     d.onclick = () => {
       if(G.busy) return;
       if(ansSide === side){
         G.busy = true;
-        countAlong([].slice.call(d.querySelectorAll('.objbox .obj')), () => praise(roundDone));
+        if(numeral) speak(digitSay(n), () => praise(roundDone));
+        else countAlong([].slice.call(d.querySelectorAll('.objbox .obj')), () => praise(roundDone));
       }else{ d.classList.add('bad'); retryVoice(); }
     };
     return d;
