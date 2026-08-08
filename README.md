@@ -5,8 +5,12 @@
 
 - `index_g.html` — 한글 : 자유 놀이 · 그림 낱말(퀴즈 69) · 🔤 첫소리 · ✍️ 써보기 · 📖 동화
 - `math.html` — 수학 : 10섹터 (직산→세기→양·숫자→비교→순서→가르기→덧셈→뺄셈→10보수→숫자쓰기).
-  빌드/문제/레벨2 계획 = `build/math/` (`build_math.py`, `PLAN.md` 참조).
+  CCSS 유치원 표준 대조 완료. 빌드/문제/레벨2 계획 = `build/math/` (`build_math.py`, `PLAN.md` 참조).
   음성 검수 : `python review_tts.py` → check_tts.html 열어 듣고 → redo.txt 저장 → `python tts_math.py redo.txt` → 재빌드.
+- `science.html` — 과학 : NGSS 유치원~1학년 성취기준 10섹터 (아기와엄마 1-LS3 · 먹이 K-LS1 ·
+  서식지 K-ESS3 · 몸의비밀 1-LS1 · 날씨 K-ESS2/3 · 해와그늘 K-PS3 · 낮과밤 1-ESS1 ·
+  그림자 1-PS4-2 · 힘 K-PS2 · 소리 1-PS4-1). 빌드 = `build/science/build_science.py`.
+  엔진 3종(3지선다·두 바구니·그림자)이 content.py 데이터로 움직인다 — 문제 수정은 content.py 만.
 
 ## 동화 넣고 빼기
 
