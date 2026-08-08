@@ -1,0 +1,57 @@
+# 수 놀이 조립.  code.html + content.py 데이터 + 삽화 + voice_math.json  ->  math.html
+#   python build_math.py
+import base64, io, json, pathlib, sys, os
+from PIL import Image
+
+HERE = pathlib.Path(__file__).parent
+ROOT = HERE.parent.parent
+sys.path.insert(0, str(HERE))
+from content import data
+from scenes import SCENES
+
+DEST    = pathlib.Path(os.environ.get("MATH_OUT", str(ROOT / "math.html")))
+ASSETS  = ROOT / "assets"
+QUALITY = 82
+
+code = (HERE / "code.html").read_text(encoding="utf-8")
+
+imgs, tot_png, tot_webp = {}, 0, 0
+missing = []
+for s in SCENES:
+    src = ASSETS / "img" / "math" / f"{s['n']}.png"
+    if not src.exists():
+        missing.append(s["n"]); continue
+    tot_png += src.stat().st_size
+    im = Image.open(src).convert("RGB")          # ComfyUI 프롬프트 메타데이터 제거
+    b = io.BytesIO(); im.save(b, "WEBP", quality=QUALITY, method=6)
+    tot_webp += len(b.getvalue())
+    imgs[s["n"]] = "data:image/webp;base64," + base64.b64encode(b.getvalue()).decode()
+if missing:
+    print(f"[중단] 삽화 없음: {missing}  (gen_math.py 먼저)"); sys.exit(1)
+
+vf = ASSETS / "voice_math.json"
+voice = json.loads(vf.read_text(encoding="utf-8")) if vf.exists() else {}
+if not voice:
+    print("[경고] voice_math.json 이 비어 있음 — 기계음 폴백으로 동작")
+
+# 앱이 말하는 문장이 전부 구워져 있는지 검사
+from content import utterances
+miss_v = [t for t in utterances() if t not in voice]
+if miss_v:
+    print(f"[경고] 음성 없는 발화 {len(miss_v)}개: {miss_v[:5]} ...")
+
+blocks = {
+    "{/*__DATA_BLOCK__*/}":  json.dumps(data(), ensure_ascii=False),
+    "{/*__IMG_BLOCK__*/}":   json.dumps(imgs, ensure_ascii=False),
+    "{/*__VOICE_BLOCK__*/}": json.dumps(voice, ensure_ascii=False),
+}
+for token, blob in blocks.items():
+    if code.count(token) != 1:
+        print(f"[중단] 토큰 {token} 을 {code.count(token)}회 찾음"); sys.exit(1)
+    code = code.replace(token, blob)
+
+DEST.write_text(code, encoding="utf-8")
+mb = DEST.stat().st_size / 1048576
+print(f"삽화 {len(imgs)}장 : {tot_png/1048576:.1f} MB(png) -> {tot_webp/1048576:.2f} MB(webp)")
+print(f"목소리 {len(voice)}개")
+print(f"{DEST}  {mb:.2f} MB")
