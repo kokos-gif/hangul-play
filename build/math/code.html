@@ -215,7 +215,7 @@ function stopAudio(){
 function speak(text, onEnd){
   if(!soundOn || !text){ if(onEnd) onEnd(); return; }
   const src = VOICE_B64[text];
-  if(!src) return sysSpeak(text, onEnd);
+  if(!src){ stopAudio(); return sysSpeak(text, onEnd); }
   stopAudio();
   try{ speechSynthesis.cancel(); }catch(e){}
   try{
@@ -260,28 +260,35 @@ function praise(onEnd){
 }
 function retryVoice(){ buzz(); speak(D.retry[Math.floor(Math.random()*D.retry.length)]); }
 
-/* ── 진행 저장 (안 되는 환경이면 조용히 넘어간다) ── */
-function loadDone(){ try{ return JSON.parse(localStorage.getItem('mathDone1')||'{}'); }catch(e){ return {}; } }
-function saveDone(m){ try{ localStorage.setItem('mathDone1', JSON.stringify(m)); }catch(e){} }
-let DONE = loadDone();
-
-/* ── 섹터 정의 : 레벨 2(6.5~7세)는 여기에 level:2 로 추가하고 ENGINES 에 로직을 등록한다 ── */
+/* ── 섹터 정의 : 레벨 2(6.5~7세)는 여기에 level:2 로 추가하고 ENGINES 에 로직을 등록한다.
+   intro 는 D.intro 의 명시적 번호 — 섹터가 늘어도 배열 위치에 어긋나지 않는다. ── */
 const LEVEL = D.level || 1;
 const SECTORS = [
-  {id:'flash',   level:1, title:'번쩍 세기',    img:'s01', rounds:8},
-  {id:'feed',    level:1, title:'먹이 주기',    img:'s02', rounds:8},
-  {id:'match',   level:1, title:'숫자 짝꿍',    img:'s03', rounds:8},
-  {id:'compare', level:1, title:'누가 더 많아?', img:'s04', rounds:8},
-  {id:'order',   level:1, title:'사라진 숫자',  img:'s05', rounds:8},
-  {id:'split',   level:1, title:'접시 나누기',  img:'s06', rounds:8},
-  {id:'add',     level:1, title:'이야기 덧셈',  img:'s07', rounds:10},
-  {id:'sub',     level:1, title:'이야기 뺄셈',  img:'s08', rounds:10},
-  {id:'ten',     level:1, title:'10 만들기',    img:'s09', rounds:8},
-  {id:'write',   level:1, title:'숫자 쓰기',    img:'s10', rounds:10},
+  {id:'flash',   level:1, title:'번쩍 세기',    img:'s01', rounds:8,  intro:0},
+  {id:'feed',    level:1, title:'먹이 주기',    img:'s02', rounds:8,  intro:1},
+  {id:'match',   level:1, title:'숫자 짝꿍',    img:'s03', rounds:8,  intro:2},
+  {id:'compare', level:1, title:'누가 더 많아?', img:'s04', rounds:8,  intro:3},
+  {id:'order',   level:1, title:'사라진 숫자',  img:'s05', rounds:8,  intro:4},
+  {id:'split',   level:1, title:'접시 나누기',  img:'s06', rounds:8,  intro:5},
+  {id:'add',     level:1, title:'이야기 덧셈',  img:'s07', rounds:10, intro:6},
+  {id:'sub',     level:1, title:'이야기 뺄셈',  img:'s08', rounds:10, intro:7},
+  {id:'ten',     level:1, title:'10 만들기',    img:'s09', rounds:8,  intro:8},
+  {id:'write',   level:1, title:'숫자 쓰기',    img:'s10', rounds:10, intro:9},
 ];
 
-/* ── 진행 상태 ── */
-const G = {sec:null, round:0, busy:false, wrongs:0};
+/* ── 진행 저장 : 레벨별로 나눠 저장한다 (안 되는 환경이면 조용히 넘어간다) ── */
+function loadDone(){ try{ return JSON.parse(localStorage.getItem('mathDone' + LEVEL)||'{}'); }catch(e){ return {}; } }
+function saveDone(m){ try{ localStorage.setItem('mathDone' + LEVEL, JSON.stringify(m)); }catch(e){} }
+let DONE = loadDone();
+
+/* ── 진행 상태 ──
+   epoch = 화면 세대. 판이 걸어 둔 타이머가 화면 전환 뒤에 발화해 다음 판을 건드리는 사고를 막는다:
+   흐름용 타이머는 전부 later() 로 걸고(세대가 바뀌면 무시), 판 완료는 roundEp 로 한 번 더 검증한다. */
+const G = {sec:null, round:0, busy:false, wrongs:0, epoch:0, roundEp:0};
+function later(fn, ms){
+  const ep = G.epoch;
+  setTimeout(() => { if(G.epoch === ep) fn(); }, ms);
+}
 
 function shuffle(a){
   for(let i = a.length-1; i > 0; i--){
@@ -333,7 +340,7 @@ function countAlong(els, cb){
     els[i].classList.add('cnt');
     if(i > 0) els[i-1].classList.remove('cnt');
     beep(600 + i*40, .12, 'triangle');
-    speak(nativeSay(i+1), () => setTimeout(step, 120));
+    speak(nativeSay(i+1), () => later(step, 120));
     i++;
   };
   step();
@@ -353,6 +360,7 @@ function objBox(em, n, cls){
 
 /* ── 화면 전환 ── */
 function showMenu(){
+  G.epoch++;
   G.sec = null;
   $('stage').classList.remove('show');
   $('menu').classList.add('show');
@@ -390,6 +398,7 @@ function setImg(key){
 function bubble(t){ $('sbubble').textContent = t; }
 
 function startSector(sec){
+  G.epoch++;                       /* 이전 화면의 타이머 무효화 */
   G.sec = sec; G.round = 0;
   $('menu').classList.remove('show');
   $('stage').classList.add('show');
@@ -400,21 +409,23 @@ function startSector(sec){
   for(let i = 0; i < sec.rounds; i++){
     const s = document.createElement('span'); s.textContent = '⭐'; p.appendChild(s);
   }
-  const intro = D.intro[SECTORS.indexOf(sec)];
+  const intro = D.intro[sec.intro];
   bubble(intro);
-  speak(intro, () => setTimeout(nextRound, 350));
+  speak(intro, () => later(nextRound, 350));
 }
 function nextRound(){
   if(!G.sec) return;
   if(G.round >= G.sec.rounds) return finishSector();
-  G.busy = false; G.wrongs = 0;
+  G.busy = false; G.wrongs = 0; G.roundEp = G.epoch;
   ENGINES[G.sec.id](G.round);
 }
+/* 음성 콜백 사슬(칭찬→완료)로도 불리므로 세대 검증이 꼭 필요하다 */
 function roundDone(){
+  if(G.epoch !== G.roundEp) return;
   const st = $('prog').children[G.round];
   if(st) st.classList.add('on');
   G.round++;
-  setTimeout(nextRound, 900);
+  later(nextRound, 900);
 }
 function finishSector(){
   DONE[G.sec.id] = true; saveDone(DONE);
@@ -426,7 +437,10 @@ function finishSector(){
   chime(); speak(msg);
 }
 $('ovlBtn').onclick = () => { $('ovl').classList.remove('show'); showMenu(); };
-$('backBtn').onclick = () => { stopAudio(); $('ovl').classList.remove('show'); showMenu(); };
+$('backBtn').onclick = () => {
+  stopAudio(); try{ speechSynthesis.cancel(); }catch(e){}
+  $('ovl').classList.remove('show'); showMenu();
+};
 $('sndBtn').onclick = function(){
   soundOn = !soundOn;
   this.textContent = soundOn ? '🔊' : '🔇';
@@ -463,7 +477,7 @@ ENGINES.flash = function(r){
   pa.appendChild(box);
   bubble('잘 봐! 별이 몇 개일까?');
 
-  const reveal = ms => { cloud.style.display = 'none'; setTimeout(hide, ms); };
+  const reveal = ms => { cloud.style.display = 'none'; later(hide, ms); };
   const hide = () => {
     cloud.style.display = 'flex';
     if(!row.parentNode){
@@ -478,9 +492,9 @@ ENGINES.flash = function(r){
   });
   /* 틀리면 다시 한 번 보여준다 */
   row.addEventListener('click', e => {
-    if(e.target.classList && e.target.classList.contains('bad')) setTimeout(() => reveal(1200), 500);
+    if(e.target.classList && e.target.classList.contains('bad')) later(() => reveal(1200), 500);
   });
-  setTimeout(hide, 1700);
+  later(hide, 1700);
 };
 
 /* ── 2. 먹이 주기 : 쟁반의 먹이를 하나씩 눌러 목표 개수만큼 준다 ── */
@@ -672,12 +686,12 @@ ENGINES.split = function(r){
         if(counts[0] > 0 && counts[1] > 0){
           G.busy = true;
           const key = total + '-' + counts[0];
-          setTimeout(() => speak(D.split[key], () => praise(roundDone)), 300);
+          later(() => speak(D.split[key], () => praise(roundDone)), 300);
         }else{
           /* 전부 한 접시면 문장이 없다 → 다시 나눠 보게 한다 */
           speak(D.phrase.splitDo);
           const full = boxes[counts[0] > 0 ? 0 : 1];
-          setTimeout(() => {
+          later(() => {
             while(full.firstChild){ full.removeChild(full.firstChild); pile.appendChild(objSpan('🧀')); }
             counts[0] = counts[1] = 0;
           }, 900);
@@ -709,7 +723,7 @@ function storyRound(q, isAdd){
     /* 이야기의 사건을 눈앞에서 보여준다 : 더 오거나, 떠나거나 */
     let k = 0;
     const tick = () => {
-      if(k >= q.b){ setTimeout(askAnswer, 500); return; }
+      if(k >= q.b){ later(askAnswer, 500); return; }
       if(isAdd){
         box.appendChild(objSpan(q.item, 'pop'));
         beep(650 + k*40, .12, 'triangle');
@@ -720,16 +734,16 @@ function storyRound(q, isAdd){
         beep(500 - k*40, .12, 'sine');
       }
       k++;
-      setTimeout(tick, 450);
+      later(tick, 450);
     };
-    setTimeout(tick, 350);
+    later(tick, 350);
   });
 
   function askAnswer(){
     bubble(D.phrase[qKey]);
     speak(D.phrase[qKey]);
     pa.appendChild(numRow(choices(ans, 0, 10), ans, () => {
-      if(ans === 0){ speak(D.phrase.zero, roundDone); return; }
+      if(ans === 0){ chime(); speak(D.phrase.zero, roundDone); return; }
       const alive = [].slice.call(box.children).filter(el => !el.classList.contains('gone'));
       countAlong(alive, () => praise(roundDone));
     }));
@@ -758,12 +772,12 @@ ENGINES.ten = function(r){
   pa.appendChild(numRow(choices(need, 1, 9), need, () => {
     let i = k;
     const fill = () => {
-      if(i >= 10){ setTimeout(() => speak(D.ten[k], () => praise(roundDone)), 250); return; }
+      if(i >= 10){ later(() => speak(D.ten[k], () => praise(roundDone)), 250); return; }
       neck.children[i].classList.add('fill');
       neck.children[i].textContent = '⚪';
       beep(600 + i*40, .12, 'triangle');
       i++;
-      setTimeout(fill, 220);
+      later(fill, 220);
     };
     fill();
   }));
@@ -806,6 +820,7 @@ function drawGuide(){
   TR.bestCov = 0; TR.stall = 0;
 }
 function evalTrace(){
+  if(!G.sec || G.sec.id !== 'write' || G.busy) return;   /* 섹터를 떠난 뒤 늦게 발화하는 채점 방지 */
   const W = TR.cv.width;
   const draw = TR.ctx.getImageData(0, 0, W, W).data;
   let inMask = 0, out = 0;
@@ -822,6 +837,12 @@ function evalTrace(){
     speak(D.phrase.traceRe);
   }
   TR.bestCov = Math.max(TR.bestCov, cov);
+}
+function traceUp(){
+  if(!TR.drawing) return;
+  TR.drawing = false;
+  clearTimeout(TR.timer);
+  TR.timer = setTimeout(evalTrace, 900);
 }
 function tracePass(){
   if(G.busy) return;
@@ -874,18 +895,13 @@ ENGINES.write = function(r){
     const p = pos(e);
     ctx.lineTo(p[0], p[1]); ctx.stroke();
   };
-  const up = () => {
-    if(!TR.drawing) return;
-    TR.drawing = false;
-    clearTimeout(TR.timer);
-    TR.timer = setTimeout(evalTrace, 900);
-  };
   TR.cv.addEventListener('touchstart', down, {passive:false});
   TR.cv.addEventListener('touchmove',  move, {passive:false});
-  TR.cv.addEventListener('touchend',   up);
+  TR.cv.addEventListener('touchend',   traceUp);
   TR.cv.addEventListener('mousedown',  down);
   TR.cv.addEventListener('mousemove',  move);
-  window.addEventListener('mouseup',   up);
+  /* window 에는 딱 한 번만 건다 — 라운드마다 걸면 리스너가 조용히 쌓인다 */
+  if(!TR.upBound){ TR.upBound = true; window.addEventListener('mouseup', traceUp); }
   speak(digitSay(n));
 };
 
