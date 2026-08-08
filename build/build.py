@@ -32,16 +32,22 @@ for key in include:
     sel = picks.get(key, {})
     pages_js = []
     imgs[key] = {}
+    frames2 = getattr(mod, "FRAMES", 1) >= 2      # 장당 2장(낭독 중간 교체) 쓰는 동화
     for p in mod.PAGES:
         v = int(sel.get(p["n"], 0))
-        src = ASSETS / "img" / key / f"{p['n']}_{v}.png"
-        if not src.exists():
-            print(f"[중단] {src} 없음"); sys.exit(1)
-        tot_png += src.stat().st_size
-        im = Image.open(src).convert("RGB")      # ComfyUI 프롬프트 메타데이터 제거
-        b = io.BytesIO(); im.save(b, "WEBP", quality=QUALITY, method=6)
-        tot_webp += len(b.getvalue())
-        imgs[key][p["n"]] = "data:image/webp;base64," + base64.b64encode(b.getvalue()).decode()
+        def put(slot, fname):
+            global tot_png, tot_webp
+            src = ASSETS / "img" / key / fname
+            if not src.exists():
+                print(f"[중단] {src} 없음"); sys.exit(1)
+            tot_png += src.stat().st_size
+            im = Image.open(src).convert("RGB")   # ComfyUI 프롬프트 메타데이터 제거
+            b = io.BytesIO(); im.save(b, "WEBP", quality=QUALITY, method=6)
+            tot_webp += len(b.getvalue())
+            imgs[key][slot] = "data:image/webp;base64," + base64.b64encode(b.getvalue()).decode()
+        put(p["n"], f"{p['n']}_{v}.png")
+        if frames2:                               # 두 번째 그림 : 같은 장의 _1 (gen.py 2 로 뽑음)
+            put(p["n"] + "b", f"{p['n']}_1.png")
 
         lines = ",\n        ".join(q(l) for l in p["lines"])
         pages_js.append(f"      {{img:'{p['n']}.png', word:{q(p['word'])}, lines:[\n        {lines}]}}")

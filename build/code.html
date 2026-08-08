@@ -1433,6 +1433,7 @@ function storyLoadPage(){
   const scene = $('wscene');
   const key = p.img.replace('.png', '');
   const pack = STORY_IMG_B64[W.story];
+  W.img2 = (pack && pack[key + 'b']) || null;   // 두 번째 그림(있으면 낭독 중간에 교체)
   if(pack && pack[key]){                                           // 파일에 심어 둔 그림을 바로 사용
     const im = document.createElement('img');
     im.src = pack[key];
@@ -1467,6 +1468,14 @@ function narrate(from){
       return;
     }
     if(els[i]) els[i].classList.add('on');
+    /* 두 번째 그림이 있으면 이야기 중간(절반 지점)에 장면을 바꾼다 */
+    if(W.img2 && i === Math.ceil(lines.length / 2)){
+      const im = document.createElement('img');
+      im.src = W.img2; W.img2 = null;
+      const sc = $('wscene');
+      sc.style.transition = 'opacity .35s'; sc.style.opacity = '0';
+      setTimeout(() => { sc.innerHTML = ''; sc.appendChild(im); sc.style.opacity = '1'; }, 360);
+    }
     speak(lines[i], false, () => { i++; setTimeout(step, 180); });
   };
   step();
