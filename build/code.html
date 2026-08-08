@@ -1,0 +1,1599 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>한글 조합 놀이 (갤럭시탭 가로)</title>
+<style>
+  /* ════════════════════════════════════════════════════════════
+     갤럭시탭 가로형 — 4:3 무대 고정 레이아웃
+
+     ▶ 핵심 : --u (무대 폭의 1%)
+       화면이 아무리 넓어도 무대는 4:3 을 유지하고, 남는 공간은
+       양옆 여백으로 둔다. 안의 모든 크기를 --u 로 잡았기 때문에
+       무대가 커지고 작아질 때 글씨·버튼·그림이 통째로 같이 조절된다.
+       (이전 버전은 폭이 넓어질수록 좌우로 늘어나 텅 비어 보였다)
+
+       --u = min(1vw, 1.3333vh)
+         · 가로가 넉넉하면(16:10 태블릿) 세로 기준으로 잡혀 letterbox
+         · 세로가 넉넉하면 가로 기준으로 잡힘
+     ════════════════════════════════════════════════════════════ */
+  :root{
+    --bg:#fff7e6; --bg2:#ffeccc; --card:#fff; --ink:#3d2b1f; --line:#e6d5bd;
+    --blue:#4aa3ff; --pink:#ff7eb3; --green:#4cc38a; --yellow:#ffc94a;
+    --shadow:0 calc(.4*var(--u)) 0 rgba(0,0,0,.12);
+    /* 아래 두 값은 스크립트가 실제 화면 크기로 다시 덮어쓴다. (setU)
+       여기 있는 건 스크립트가 늦게 뜰 때를 위한 예비값이다. */
+    --u: min(1vw, 1.3333vh);
+    --wu: 100;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html, body{height:100%; margin:0}
+  body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+       color:var(--ink); background:linear-gradient(170deg,var(--bg),var(--bg2));
+       display:flex; align-items:center; justify-content:center;
+       user-select:none; overflow:hidden}
+
+  /* 4:3 무대 */
+  .gwrap{width:calc(var(--wu)*var(--u)); height:calc(75*var(--u));
+         padding:calc(1.4*var(--u)) calc(2*var(--u)) calc(1.8*var(--u));
+         display:flex; flex-direction:column; gap:calc(1.1*var(--u))}
+
+  header{display:flex; align-items:center; gap:calc(.7*var(--u)); flex:0 0 auto}
+  h1{font-size:calc(2.1*var(--u)); margin:0; letter-spacing:-.02em; white-space:nowrap}
+  .tabs{display:flex; gap:calc(.6*var(--u)); margin-left:auto; align-items:center}
+  .tab{border:0; border-radius:999px; padding:calc(.85*var(--u)) calc(1.5*var(--u));
+       font-size:calc(1.65*var(--u)); font-weight:800;
+       background:#fff; color:#9a8570; box-shadow:var(--shadow); cursor:pointer; white-space:nowrap}
+  .tab.on{background:var(--blue); color:#fff}
+  .iconbtn{border:0; border-radius:calc(1.1*var(--u)); width:calc(4.2*var(--u)); height:calc(3.8*var(--u));
+           font-size:calc(1.9*var(--u)); background:#fff; box-shadow:var(--shadow); cursor:pointer; flex:0 0 auto}
+  .iconbtn.off{opacity:.4}
+  .panel{background:var(--card); border-radius:calc(1.6*var(--u)); padding:calc(.8*var(--u)) calc(1.2*var(--u));
+         box-shadow:var(--shadow); display:none; flex-wrap:wrap; gap:calc(1.2*var(--u)); align-items:center;
+         font-size:calc(1.35*var(--u)); font-weight:700; color:#7d6a58; flex:0 0 auto}
+  .panel.on{display:flex}
+  .panel select{border-radius:calc(1*var(--u)); border:2px solid var(--line);
+                padding:calc(.5*var(--u)) calc(.7*var(--u)); font:inherit; max-width:calc(20*var(--u))}
+  .warn{background:#fff2f2; border:2px solid #ffc9c9; color:#c04040; border-radius:calc(1.2*var(--u));
+        padding:calc(.6*var(--u)) calc(1*var(--u)); font-size:calc(1.3*var(--u)); font-weight:700;
+        display:none; flex:0 0 auto}
+
+  /* ── 본문 : 좌(그림) / 우(조합) ── */
+  .main2col{flex:1 1 auto; min-height:0; display:flex; gap:calc(1.6*var(--u))}
+  .leftpane{flex:0 0 calc(34*var(--u)); min-width:0; display:flex}
+  .rightpane{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:calc(.9*var(--u))}
+
+  /* 무대 : 4:3 그림 액자 + 낱말 */
+  .stage{background:var(--card); border-radius:calc(2.4*var(--u)); padding:calc(1.6*var(--u));
+         width:100%; height:100%; box-shadow:var(--shadow);
+         display:flex; flex-direction:column; align-items:center; justify-content:center; gap:calc(1.4*var(--u))}
+  .sticker{width:100%; aspect-ratio:4/3; flex:0 0 auto; border-radius:calc(1.8*var(--u));
+           background:radial-gradient(circle at 34% 28%,#fff,#ffeacb 70%,#ffdca8);
+           box-shadow:inset 0 calc(-.6*var(--u)) 0 rgba(0,0,0,.05), 0 calc(.5*var(--u)) 0 rgba(0,0,0,.07);
+           display:flex; align-items:center; justify-content:center; overflow:hidden;
+           animation:float 3.4s ease-in-out infinite}
+  /* aspect-ratio 를 모르는 구형 브라우저에서는 액자가 높이 0 으로 접혀 화면이 깨진다.
+     그 경우에만 --u 로 높이를 직접 준다. (4:3 이므로 폭의 0.75배) */
+  @supports not (aspect-ratio: 4/3){
+    .sticker{height:calc(26*var(--u))}
+    .wscene{height:calc(24*var(--u))}
+    .wbig{height:calc(25*var(--u))}
+  }
+  /* 기울기를 넣으면 액자가 찌그러져 보여서 위아래 움직임만 남긴다 */
+  @keyframes float{50%{transform:translateY(calc(-.6*var(--u)))}}
+  .sticker.pop{animation:popin .55s cubic-bezier(.2,1.7,.4,1)}
+  @keyframes popin{0%{transform:scale(.4)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+  .sticker .em{font-size:calc(17*var(--u)); line-height:1}
+  .sticker .em.small{font-size:calc(9*var(--u)); opacity:.4}
+  .sticker img{width:100%; height:100%; object-fit:contain}
+  .answer{font-size:calc(5.4*var(--u)); font-weight:900; letter-spacing:calc(.7*var(--u));
+          color:var(--ink); line-height:1; text-align:center; min-height:calc(.5*var(--u))}
+
+  /* 글자 조합창들 */
+  .cards{display:flex; gap:calc(1*var(--u)); flex-wrap:wrap; justify-content:center; align-content:center;
+         --slot:calc(7*var(--u)); flex:1 1 auto; min-height:0}
+  .card{background:var(--card); border-radius:calc(1.9*var(--u));
+        padding:calc(.9*var(--u)) calc(.9*var(--u)) calc(.7*var(--u)); box-shadow:var(--shadow);
+        border:calc(.45*var(--u)) solid transparent; display:flex; flex-direction:column; align-items:center;
+        gap:calc(.6*var(--u)); cursor:pointer; transition:border-color .15s, background .15s}
+  .card.active{border-color:var(--blue); background:#f4faff}
+  .card.locked{border-color:var(--green); background:#effaf4}
+  .card.shake{animation:shake .3s}
+  @keyframes shake{25%{transform:translateX(calc(-.7*var(--u)))}75%{transform:translateX(calc(.7*var(--u)))}}
+  .cbig{font-size:calc(var(--slot)*.78); font-weight:800; line-height:1;
+        height:calc(var(--slot)*.86); display:flex; align-items:center}
+  .cbig.empty{color:#e2d2ba}
+  .cbig.pop{animation:pop2 .3s ease}
+  @keyframes pop2{0%{transform:scale(.7)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+  .cslots{display:flex; gap:calc(.55*var(--u))}
+  .cslot{width:var(--slot); border-radius:calc(1.5*var(--u)); background:#fffdf8;
+         border:calc(.35*var(--u)) solid var(--line);
+         padding:calc(.45*var(--u)) calc(.25*var(--u)) calc(.35*var(--u)); text-align:center;
+         transition:transform .12s, border-color .12s, background .12s}
+  .cslot .cch{font-size:calc(var(--slot)*.56); font-weight:800;
+              height:calc(var(--slot)*.72); line-height:calc(var(--slot)*.72)}
+  .cslot .cch.ph{color:#e5d4bb}
+  .cslot .clb{font-size:calc(var(--slot)*.17); color:#a08a72; font-weight:800}
+  .cslot.filled{border-color:var(--blue); background:#f0f8ff}
+  .cslot.over{border-color:var(--yellow); background:#fff5da; transform:scale(1.12)}
+  .card.locked .cslot{border-color:var(--green); background:#eafaf2}
+
+  /* 첫소리 찾기 : 조합칸 대신 질문을 크게 띄우고, 자음 줄만 남긴다 */
+  .qbanner{display:none; flex:1 1 auto; min-height:0; align-items:center; justify-content:center;
+           text-align:center; font-size:calc(3.4*var(--u)); font-weight:900; line-height:1.5}
+  .qbanner b{color:var(--blue); font-size:calc(4.6*var(--u))}
+  .gwrap.first .qbanner{display:flex}
+  .gwrap.first .cards{display:none}
+  .gwrap.first .pad .padrow + .padrow{display:none}
+  .gwrap.first .extrabtn{display:none}
+  .key.shake{animation:shake .3s}
+
+  .actions{display:flex; gap:calc(.6*var(--u)); justify-content:center; flex-wrap:wrap;
+           align-items:center; flex:0 0 auto}
+  .btn{border:0; border-radius:calc(1.3*var(--u)); padding:calc(.9*var(--u)) calc(1.5*var(--u));
+       font-size:calc(1.65*var(--u)); font-weight:800;
+       background:#fff; color:var(--ink); box-shadow:var(--shadow); cursor:pointer; white-space:nowrap}
+  .btn.blue{background:var(--blue); color:#fff}
+  .btn.pink{background:var(--pink); color:#fff}
+  .btn.green{background:var(--green); color:#fff}
+  .btn:active{transform:translateY(calc(.2*var(--u))); box-shadow:0 calc(.2*var(--u)) 0 rgba(0,0,0,.12)}
+  .score{font-size:calc(1.5*var(--u)); font-weight:800; color:#a08a72}
+
+  /* 자판 : 자음 한 줄 · 모음 한 줄 (세로로 쌓는다) */
+  .pad{background:var(--card); border-radius:calc(1.8*var(--u)); padding:calc(1*var(--u)) calc(1.1*var(--u));
+       box-shadow:var(--shadow); display:flex; flex-direction:column; gap:calc(.7*var(--u)); flex:0 0 auto}
+  .padrow{display:flex; align-items:center; gap:calc(.9*var(--u))}
+  .padlabel{font-size:calc(1.4*var(--u)); font-weight:800; color:#a08a72;
+            flex:0 0 calc(3.4*var(--u)); text-align:center}
+  .keys{display:grid; grid-template-columns:repeat(auto-fit,minmax(calc(3.3*var(--u)),1fr));
+        gap:calc(.55*var(--u)); flex:1 1 auto; min-width:0}
+  .key{border:0; border-radius:calc(1.4*var(--u)); height:calc(6.6*var(--u)); font-size:calc(3.4*var(--u));
+       font-weight:800; cursor:grab; color:#fff; touch-action:none; position:relative; overflow:hidden;
+       text-shadow:0 calc(.15*var(--u)) calc(.2*var(--u)) rgba(0,0,0,.22);
+       transition:transform .08s, box-shadow .08s}
+  .key::after{content:''; position:absolute; left:9%; right:9%; top:7%; height:38%;
+              border-radius:999px; pointer-events:none;
+              background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,0))}
+  .key.cons{background:linear-gradient(180deg,#9ed0ff 0%,#4aa3ff 48%,#2e8be4 100%);
+            box-shadow:inset 0 calc(.2*var(--u)) 0 rgba(255,255,255,.55),
+                       inset 0 calc(-.5*var(--u)) calc(.8*var(--u)) rgba(0,0,0,.13),
+                       0 calc(.45*var(--u)) 0 #2170b8}
+  .key.vow{background:linear-gradient(180deg,#ffb9d5 0%,#ff7eb3 48%,#ef5c98 100%);
+           box-shadow:inset 0 calc(.2*var(--u)) 0 rgba(255,255,255,.55),
+                      inset 0 calc(-.5*var(--u)) calc(.8*var(--u)) rgba(0,0,0,.13),
+                      0 calc(.45*var(--u)) 0 #d24a80}
+  .key:active{transform:translateY(calc(.3*var(--u)))}
+  .key.cons:active{box-shadow:inset 0 calc(.2*var(--u)) 0 rgba(255,255,255,.5), 0 calc(.1*var(--u)) 0 #2170b8}
+  .key.vow:active{box-shadow:inset 0 calc(.2*var(--u)) 0 rgba(255,255,255,.5), 0 calc(.1*var(--u)) 0 #d24a80}
+  .key.hint{animation:hintk .7s infinite; outline:calc(.35*var(--u)) solid var(--yellow)}
+  @keyframes hintk{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+  .key.src-hidden{opacity:.25}
+  .extrabtn{align-self:center; padding:calc(.6*var(--u)) calc(1.4*var(--u)); font-size:calc(1.4*var(--u))}
+
+  .ghost{display:flex; align-items:center; justify-content:center; border-radius:calc(1.4*var(--u));
+         box-shadow:0 calc(1*var(--u)) calc(2*var(--u)) rgba(0,0,0,.28)}
+  .draglabel{position:fixed; transform:translate(-50%,-140%); background:var(--ink); color:#fff;
+             font-size:calc(1.3*var(--u)); font-weight:700;
+             padding:calc(.4*var(--u)) calc(.9*var(--u)); border-radius:calc(1*var(--u));
+             pointer-events:none; z-index:1000; white-space:nowrap; opacity:0; transition:opacity .1s}
+  .draglabel.on{opacity:1}
+
+  /* ── 써보기 · 동화 화면 : 같은 4:3 무대 안에서 좌(그림)/우(쓰기) ── */
+  .write{position:fixed; inset:0; z-index:200; display:none; align-items:center; justify-content:center;
+         background:linear-gradient(170deg,var(--bg),var(--bg2))}
+  .write.on{display:flex}
+  .wstage{width:calc(var(--wu)*var(--u)); height:calc(75*var(--u));
+          padding:calc(1.4*var(--u)) calc(2*var(--u)) calc(1.8*var(--u));
+          display:flex; flex-direction:column; gap:calc(1*var(--u))}
+  .wtop{display:flex; align-items:center; gap:calc(1.2*var(--u)); flex:0 0 auto}
+  .wpic{width:calc(6*var(--u)); height:calc(6*var(--u)); border-radius:50%; flex:0 0 auto; overflow:hidden;
+        background:radial-gradient(circle at 34% 28%,#fff,#ffeacb 70%,#ffdca8);
+        box-shadow:0 calc(.35*var(--u)) 0 rgba(0,0,0,.07);
+        display:flex; align-items:center; justify-content:center}
+  .wpic .em{font-size:calc(3.4*var(--u))} .wpic img{width:100%; height:100%; object-fit:contain}
+  .wword{font-size:calc(3.2*var(--u)); font-weight:900; letter-spacing:calc(.3*var(--u)); flex:1 1 auto}
+  .wword span{color:#d9c6ac}
+  .wword span.done{color:var(--green)}
+  .wword span.now{color:var(--ink)}
+  .wpage{font-size:calc(1.35*var(--u)); font-weight:800; color:#a08a72}
+
+  .wmain2col{flex:1 1 auto; min-height:0; display:flex; gap:calc(1.8*var(--u)); align-items:stretch}
+  .wleft{flex:0 0 calc(46*var(--u)); min-width:0; display:flex; flex-direction:column;
+         align-items:center; justify-content:center; gap:calc(1*var(--u))}
+  .wright{flex:1 1 auto; min-width:0; display:flex; flex-direction:column;
+          align-items:center; justify-content:center; gap:calc(.8*var(--u))}
+
+  .wcvwrap{position:relative; flex:0 0 auto}
+  #wcv{background:#fff; border-radius:calc(2*var(--u)); box-shadow:var(--shadow);
+       touch-action:none; display:block; cursor:crosshair}
+
+  .wscene{display:none; width:100%; aspect-ratio:4/3; border-radius:calc(2*var(--u)); overflow:hidden;
+          background:#fff; box-shadow:var(--shadow); align-items:center; justify-content:center; flex:0 0 auto}
+  .wscene.on{display:flex}
+  .wscene img{width:100%; height:100%; object-fit:cover; display:block}
+  .wscene .ph{font-size:calc(6*var(--u)); opacity:.35}
+  .wstory{display:none; font-size:calc(1.85*var(--u)); font-weight:800; line-height:1.45;
+          text-align:center; width:100%; color:var(--ink)}
+  .wstory.on{display:block}
+  .wstory .ln{color:#bda98f; margin:calc(.2*var(--u)) 0; transition:color .2s}
+  .wstory .ln.on{color:var(--ink)}
+
+  /* 읽는 단계 : 그림을 왼쪽에 크게(80u), 대사는 오른쪽. 쓰는 칸은 감춘다.
+     예전에는 대사가 그림과 같은 칸에 있어 그림이 46u 에 묶이고 오른쪽이 비어 있었다. */
+  .write.reading .wcvwrap, .write.reading #wClear, .write.reading #wSkip{display:none}
+  .write.reading .wleft{flex:0 0 calc(80*var(--u))}
+  .write.reading .wright{justify-content:center}
+  .write.reading .wstory{max-height:100%; overflow:auto}
+  .write:not(.reading) .wstory{display:none}
+  .write:not(.reading) #wWrite{display:none}
+  /* 쓰는 단계 : 쓰는 칸은 높이에 걸려 있어(폭은 남는다) 그림을 키워도 캔버스가 줄지 않는다 */
+  .write.story:not(.reading) .wleft{flex:0 0 calc(55*var(--u))}
+  /* 써보기(동화 아님)에는 왼쪽에 낱말 그림(이모지)을 큼직하게 놓고,
+     쓰는 칸은 그만큼 오른쪽으로 민다. 예전에는 왼쪽을 통째로 접어서
+     그림이 위쪽 작은 동그라미에만 나와 잘 보이지 않았다. */
+  .write:not(.story) .wleft{flex:0 0 calc(34*var(--u))}
+  .wbig{display:none; width:100%; aspect-ratio:4/3; flex:0 0 auto;
+        border-radius:calc(2*var(--u)); overflow:hidden;
+        background:radial-gradient(circle at 34% 28%,#fff,#ffeacb 70%,#ffdca8);
+        box-shadow:var(--shadow); align-items:center; justify-content:center}
+  .write:not(.story) .wbig{display:flex;
+    /* 왼쪽 끝에 너무 붙어 있어서 쓰는 칸 쪽으로 당겨 놓는다.
+       transform 이라 자리 계산에는 영향을 주지 않는다. (--u 기준이라 화면 크기에 따라 같이 늘고 준다) */
+    transform:translateX(calc(10*var(--u)))}
+  .wbig .em{font-size:calc(19*var(--u)); line-height:1}
+  .wbig img{width:100%; height:100%; object-fit:contain}
+
+  .wmsg{font-size:calc(1.9*var(--u)); font-weight:800; color:#a08a72;
+        height:calc(2.6*var(--u)); flex:0 0 auto}
+  .wmsg.ok{color:var(--green)}
+  .wmsg.no{color:var(--pink)}
+
+  /* 동화가 두 편 이상일 때 고르는 화면 */
+  .picker{position:fixed; inset:0; z-index:300; display:none; align-items:center; justify-content:center;
+          background:rgba(61,43,31,.45)}
+  .picker.on{display:flex}
+  .pickbox{background:var(--card); border-radius:calc(2.4*var(--u)); padding:calc(3*var(--u));
+           box-shadow:0 calc(1*var(--u)) calc(3*var(--u)) rgba(0,0,0,.25);
+           display:flex; flex-direction:column; align-items:center; gap:calc(1.8*var(--u))}
+  .pickbox h2{margin:0; font-size:calc(2.6*var(--u))}
+  .picklist{display:flex; gap:calc(1.6*var(--u)); flex-wrap:wrap; justify-content:center}
+  .pickitem{border:0; background:#fffdf8; border:calc(.4*var(--u)) solid var(--line);
+            border-radius:calc(1.8*var(--u)); padding:calc(1.6*var(--u)) calc(2.2*var(--u));
+            display:flex; flex-direction:column; align-items:center; gap:calc(.6*var(--u));
+            font:inherit; font-weight:800; font-size:calc(1.8*var(--u)); color:var(--ink); cursor:pointer}
+  .pickitem:active{transform:translateY(calc(.2*var(--u)))}
+  .pickitem .pk{font-size:calc(6*var(--u)); line-height:1}
+
+  .confetti{position:fixed; top:calc(-4*var(--u)); font-size:calc(2.8*var(--u));
+            pointer-events:none; z-index:99; animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg); opacity:.2}}
+  .toast{position:fixed; left:50%; top:30%; transform:translate(-50%,-50%) scale(.6);
+         background:var(--green); color:#fff; font-size:calc(3*var(--u)); font-weight:900;
+         padding:calc(1.4*var(--u)) calc(2.8*var(--u)); border-radius:calc(2.2*var(--u));
+         box-shadow:0 calc(.8*var(--u)) calc(2.4*var(--u)) rgba(0,0,0,.2);
+         z-index:100; opacity:0; pointer-events:none; transition:.25s}
+  .toast.on{opacity:1; transform:translate(-50%,-50%) scale(1)}
+</style>
+</head>
+<body>
+<div class="gwrap">
+
+  <header>
+    <h1>🧩 한글 조합 놀이</h1>
+    <div class="tabs">
+      <button class="tab on" id="tabFree">자유 놀이</button>
+      <button class="tab" id="tabWord">그림 낱말</button>
+      <button class="tab" id="tabFirst">🔤 첫소리</button>
+      <button class="tab" id="tabWrite">✍️ 써보기</button>
+      <button class="tab" id="tabStory">📖 동화</button>
+      <button class="iconbtn" id="btnSound" title="소리 끄기/켜기">🔊</button>
+      <button class="iconbtn" id="btnCfg" title="목소리 설정">⚙️</button>
+    </div>
+  </header>
+
+  <div class="panel" id="panel">
+    <label>목소리 <select id="voiceSel"></select></label>
+    <label>속도 <input type="range" id="rate" min="0.5" max="1.2" step="0.05" value="0.9"> <span id="rateV">0.90</span></label>
+    <button class="btn" id="btnTest">🔊 시험 듣기</button>
+  </div>
+
+  <div class="warn" id="warn"></div>
+
+  <div class="main2col">
+    <div class="leftpane">
+      <div class="stage">
+        <div class="sticker" id="sticker"><span class="em small">🧩</span></div>
+        <div class="answer" id="answer"></div>
+      </div>
+    </div>
+
+    <div class="rightpane">
+      <div class="qbanner" id="qbanner"></div>
+      <div class="cards" id="cards"></div>
+
+      <div class="actions">
+        <button class="btn blue" id="btnSpeak">🔊 소리 듣기</button>
+        <button class="btn" id="btnBack">↩ 하나 지우기</button>
+        <button class="btn" id="btnClear">🗑 모두 지우기</button>
+        <button class="btn pink" id="btnHint" style="display:none">💡 힌트</button>
+        <button class="btn green" id="btnNext" style="display:none">다음 낱말 ▶</button>
+        <span class="score" id="score"></span>
+      </div>
+
+      <div class="pad">
+        <div class="padrow"><div class="padlabel">자음</div><div class="keys" id="keysCons"></div></div>
+        <div class="padrow"><div class="padlabel">모음</div><div class="keys" id="keysVow"></div></div>
+        <button class="btn extrabtn" id="btnExtra">➕ 어려운 자모</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 써보기 · 동화 ══ -->
+<div class="write" id="write">
+  <div class="wstage">
+    <div class="wtop">
+      <button class="iconbtn" id="wExit" title="돌아가기">✖</button>
+      <div class="wpic" id="wpic"></div>
+      <div class="wword" id="wword"></div>
+      <button class="iconbtn" id="wSpeak" title="소리 듣기">🔊</button>
+    </div>
+
+    <div class="wmain2col">
+      <div class="wleft">
+        <div class="wbig" id="wbig"></div>
+        <div class="wscene" id="wscene"></div>
+      </div>
+      <div class="wright">
+        <div class="wstory" id="wstory"></div>
+        <div class="wmsg" id="wmsg"></div>
+        <div class="wcvwrap"><canvas id="wcv"></canvas></div>
+        <div class="actions">
+          <button class="btn green" id="wWrite" style="display:none">✏️ 글씨 쓰기</button>
+          <button class="btn" id="wClear">🗑 지우기</button>
+          <button class="btn pink" id="wSkip">건너뛰기 ▶</button>
+          <button class="btn green" id="wNext">다음 낱말 ▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="picker" id="picker">
+  <div class="pickbox">
+    <h2>어떤 동화를 볼까요?</h2>
+    <div class="picklist" id="picklist"></div>
+    <button class="btn" id="pickClose">✖ 닫기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">참 잘했어요! 🎉</div>
+
+<script>
+/* 동화 삽화를 파일 안에 직접 담아 둔다 — 갤럭시탭에 이 html 하나만 보내면 되도록.
+   동화별로 묶여 있다 :  { cinderella: {'01': 'data:image/webp;...'}, pinocchio: {...} }
+   내용은 build.py 가 include.json / picks.json 을 보고 채워 넣는다. */
+const STORY_IMG_B64 = {/*__IMG_BLOCK__*/};
+
+/* 미리 구운 목소리. make_voice.mjs 가 채워 넣는다. 비어 있으면 기계음으로 폴백한다. */
+const VOICE_B64 = {/*__VOICE_BLOCK__*/};
+
+/* ============================================================
+   0. 무대 크기 단위(--u) 를 스크립트가 직접 계산한다
+   ------------------------------------------------------------
+   ① CSS min() 을 모르는 낡은 브라우저에서도 확실히 동작하고
+   ② 화면이 4:3 보다 옆으로 길면(갤럭시탭 16:10) 남는 폭을 버리지 않고
+      오른쪽 조합칸·자판에 넘겨준다.
+      예전에는 1920x1200 에서 좌우 117px 씩을 그냥 비워 두는 바람에
+      자판이 두 줄로 밀리고 카드 글자가 23px 까지 찌그러졌다.
+   ============================================================ */
+const WU_MIN = 100, WU_MAX = 132;
+function setU(){
+  const u  = Math.min(window.innerWidth / WU_MIN, window.innerHeight / 75);
+  const wu = Math.max(WU_MIN, Math.min(WU_MAX, window.innerWidth / u));
+  document.documentElement.style.setProperty('--u', u + 'px');
+  document.documentElement.style.setProperty('--wu', wu);
+}
+setU();
+
+/* ============================================================
+   1. 한글 유니코드 조합
+   ============================================================ */
+const CHO  = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+const JONG = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const compose = (c,v,t) => (c<0||v<0) ? '' : String.fromCharCode(0xAC00 + (c*21+v)*28 + (t>0?t:0));
+/* 받침이 있으면 '을', 없으면 '를'.
+   예전에는 '를' 로 고정이라 '호박를', '집를' 처럼 어색하게 읽혔다. */
+function eulReul(w){
+  const t = w.charCodeAt(w.length - 1) - 0xAC00;
+  return (t >= 0 && t <= 11171 && t % 28) ? '을' : '를';
+}
+function decompose(ch){
+  const code = ch.charCodeAt(0) - 0xAC00;
+  if(code < 0 || code > 11171) return null;
+  return {cho:Math.floor(code/588), jung:Math.floor((code%588)/28), jong:code%28};
+}
+const V_COMB = {'ㅗㅏ':'ㅘ','ㅗㅐ':'ㅙ','ㅗㅣ':'ㅚ','ㅜㅓ':'ㅝ','ㅜㅔ':'ㅞ','ㅜㅣ':'ㅟ','ㅡㅣ':'ㅢ'};
+const J_COMB = {'ㄱㅅ':'ㄳ','ㄴㅈ':'ㄵ','ㄴㅎ':'ㄶ','ㄹㄱ':'ㄺ','ㄹㅁ':'ㄻ','ㄹㅂ':'ㄼ','ㄹㅅ':'ㄽ','ㄹㅌ':'ㄾ','ㄹㅍ':'ㄿ','ㄹㅎ':'ㅀ','ㅂㅅ':'ㅄ'};
+const J_SPLIT = {}; for(const k in J_COMB) J_SPLIT[J_COMB[k]] = [k[0],k[1]];
+
+const CONS_NAME = {'ㄱ':'기역','ㄴ':'니은','ㄷ':'디귿','ㄹ':'리을','ㅁ':'미음','ㅂ':'비읍','ㅅ':'시옷','ㅇ':'이응',
+  'ㅈ':'지읒','ㅊ':'치읓','ㅋ':'키읔','ㅌ':'티읕','ㅍ':'피읖','ㅎ':'히읗',
+  'ㄲ':'쌍기역','ㄸ':'쌍디귿','ㅃ':'쌍비읍','ㅆ':'쌍시옷','ㅉ':'쌍지읒'};
+const VOW_NAME = {'ㅏ':'아','ㅑ':'야','ㅓ':'어','ㅕ':'여','ㅗ':'오','ㅛ':'요','ㅜ':'우','ㅠ':'유','ㅡ':'으','ㅣ':'이',
+  'ㅐ':'애','ㅒ':'얘','ㅔ':'에','ㅖ':'예','ㅘ':'와','ㅙ':'왜','ㅚ':'외','ㅝ':'워','ㅞ':'웨','ㅟ':'위','ㅢ':'의'};
+
+const BASIC_CONS = ['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const EXTRA_CONS = ['ㄲ','ㄸ','ㅃ','ㅆ','ㅉ'];
+const BASIC_VOW  = ['ㅏ','ㅑ','ㅓ','ㅕ','ㅗ','ㅛ','ㅜ','ㅠ','ㅡ','ㅣ'];
+const EXTRA_VOW  = ['ㅐ','ㅒ','ㅔ','ㅖ','ㅘ','ㅙ','ㅚ','ㅝ','ㅞ','ㅟ','ㅢ'];
+
+/* ============================================================
+   2. 그림
+   ============================================================ */
+/* 낱말 그림을 외부 img/ 폴더에서 찾을지 여부.
+   html 한 개만 태블릿에 넣어 쓰는 지금 구성에서는 폴더가 없어서 요청이 전부 실패하므로
+   꺼 둔다. (그림은 DICT 의 이모지를 쓴다) img/ 폴더를 같이 넣을 때만 true 로 바꾼다. */
+const USE_IMG_FILES = false;
+const IMG_DIR = 'img/';
+const IMG_EXT = '.png';
+
+const DICT = {
+  '개미':'🐜','나비':'🦋','벌':'🐝','거미':'🕷️','달팽이':'🐌','개구리':'🐸','뱀':'🐍','거북이':'🐢',
+  '무당벌레':'🐞','물고기':'🐟','상어':'🦈','고래':'🐋','돌고래':'🐬','문어':'🐙','오징어':'🦑','게':'🦀',
+  '새우':'🦐','조개':'🐚','새':'🐦','병아리':'🐤','닭':'🐔','오리':'🦆','독수리':'🦅','부엉이':'🦉',
+  '펭귄':'🐧','공작':'🦚','앵무새':'🦜','강아지':'🐶','고양이':'🐱','쥐':'🐭','토끼':'🐰','여우':'🦊',
+  '곰':'🐻','판다':'🐼','코알라':'🐨','호랑이':'🐯','사자':'🦁','소':'🐮','돼지':'🐷','말':'🐴','양':'🐑',
+  '원숭이':'🐵','늑대':'🐺','얼룩말':'🦓','사슴':'🦌','기린':'🦒','코끼리':'🐘','코뿔소':'🦏','하마':'🦛',
+  '낙타':'🐫','다람쥐':'🐿️','고슴도치':'🦔','박쥐':'🦇','캥거루':'🦘','공룡':'🦖','유니콘':'🦄',
+  '사과':'🍎','배':'🍐','귤':'🍊','레몬':'🍋','바나나':'🍌','수박':'🍉','포도':'🍇','딸기':'🍓',
+  '참외':'🍈','체리':'🍒','복숭아':'🍑','망고':'🥭','파인애플':'🍍','코코넛':'🥥','키위':'🥝','토마토':'🍅',
+  '가지':'🍆','당근':'🥕','옥수수':'🌽','고추':'🌶️','오이':'🥒','브로콜리':'🥦','마늘':'🧄','양파':'🧅',
+  '감자':'🥔','고구마':'🍠','버섯':'🍄','밤':'🌰','땅콩':'🥜',
+  '호박':'🎃', '구두':'👠',
+  '빵':'🍞','치즈':'🧀','계란':'🥚','달걀':'🥚','우유':'🥛','케이크':'🍰','사탕':'🍬','초콜릿':'🍫',
+  '팝콘':'🍿','도넛':'🍩','쿠키':'🍪','피자':'🍕','햄버거':'🍔','국수':'🍜','밥':'🍚','김밥':'🍙',
+  '아이스크림':'🍦','꿀':'🍯','만두':'🥟',
+  '꽃':'🌸','장미':'🌹','해바라기':'🌻','튤립':'🌷','나무':'🌳','선인장':'🌵','클로버':'🍀','단풍':'🍁',
+  '해':'☀️','달':'🌙','별':'⭐','구름':'☁️','비':'🌧️','눈':'❄️','무지개':'🌈','번개':'⚡',
+  '불':'🔥','물':'💧','바다':'🌊','산':'⛰️','화산':'🌋','지구':'🌍',
+  '집':'🏠','학교':'🏫','병원':'🏥','성':'🏰','문':'🚪','자동차':'🚗','버스':'🚌','택시':'🚕','자전거':'🚲',
+  '기차':'🚂','비행기':'✈️','로켓':'🚀','돛단배':'⛵','헬리콥터':'🚁','소방차':'🚒','트럭':'🚚',
+  '시계':'⏰','우산':'☂️','가방':'🎒','책':'📖','연필':'✏️','가위':'✂️','열쇠':'🔑','망치':'🔨',
+  '전화':'📞','컴퓨터':'💻','카메라':'📷','전구':'💡','선물':'🎁','풍선':'🎈','공':'⚽','인형':'🧸',
+  '왕관':'👑','모자':'🧢','신발':'👟','양말':'🧦','바지':'👖','안경':'👓','반지':'💍','칫솔':'🪥',
+  '북':'🥁','기타':'🎸','피아노':'🎹','나팔':'🎺','종':'🔔','편지':'✉️',
+  '코':'👃','입':'👄','귀':'👂','손':'✋','발':'🦶','이':'🦷',
+  '로봇':'🤖','유령':'👻','공주':'👸','왕자':'🤴','마법사':'🧙','인어':'🧜','요정':'🧚',
+  '산타':'🎅','천사':'👼','하트':'❤️','거울':'🪞','왕비':'👑'
+};
+
+/* ============================================================
+   동화
+   ============================================================ */
+const STORIES = {/*__STORIES_BLOCK__*/};
+
+const QUIZ = [
+  /* 쉬운 낱말 : 받침 없는 것 -> 받침 하나 순서로 맨 앞에 둔다 */
+  '이', '오이', '나무', '바다', '지구', '치즈', '기타', '피자', '쿠키', '사자', '하트', '토마토', '고구마', '달', '말', '감자', '판다', '기린', '만두', '코알라',
+  '코','소','새','개미','나비','사과','바지','모자','우유','오리','포도','토끼','기차','하마',
+  '여우','가지','거미','무지개','바나나','파인애플','곰','별','산','집','눈','손','발','물','불','책',
+  '문','빵','꽃','공','양말','가방','수박','딸기','우산','연필','신발','선물','강아지','고양이','병아리',
+  '자전거','코끼리','호랑이','아이스크림'];
+
+/* 첫소리 찾기에 쓸 낱말.
+   첫 자음이 기본 자음인 것만 골라서, 자판을 기본 14개로 유지한다(키가 크고 누르기 쉽다). */
+const FIRST_LIST = QUIZ.filter(w => {
+  const d = decompose(w[0]);
+  return d && BASIC_CONS.includes(CHO[d.cho]);
+});
+
+/* 그림 넣기 : 외부 이미지가 있으면 그것, 없으면 이모지 (낱말당 1회만 확인) */
+const imgProbe = {};
+
+function setArt(el, word, small){
+  if(!el) return;
+  el.innerHTML = word ? '<span class="em' + (small ? ' small' : '') + '">' + (DICT[word] || '❓') + '</span>'
+                      : '<span class="em small">🧩</span>';
+  if(!word) return;
+
+  const use = () => {
+    if(el.dataset.word !== word) return;
+    const im = document.createElement('img');
+    im.src = IMG_DIR + encodeURIComponent(word) + IMG_EXT;
+    im.alt = word;
+    el.innerHTML = '';
+    el.appendChild(im);
+  };
+  el.dataset.word = word;
+
+  if(!USE_IMG_FILES) return;
+
+  const st = imgProbe[word];
+  if(st === true){ use(); return; }
+  if(st === false) return;
+  /* 이미 확인 중이면 이 엘리먼트도 대기열에 넣는다.
+     예전에는 그냥 돌아가 버려서, 같은 낱말을 쓰는 두 번째 자리(써보기 화면의 작은 그림)에는
+     그림이 영영 들어가지 않았다. */
+  if(st){ st.waiters.push(use); return; }
+
+  const probe = new Image();
+  probe.waiters = [use];
+  imgProbe[word] = probe;
+  probe.onload  = () => { imgProbe[word] = true; probe.waiters.forEach(f => f()); };
+  probe.onerror = () => { imgProbe[word] = false; };
+  probe.src = IMG_DIR + encodeURIComponent(word) + IMG_EXT;
+}
+
+/* ============================================================
+   3. 소리
+   ============================================================ */
+let voices = [], curVoice = null, soundOn = true, rate = 0.9;
+function loadVoices(){
+  const all = speechSynthesis.getVoices();
+  if(!all.length) return;
+  voices = all.filter(v => /^ko/i.test(v.lang));
+  if(!voices.length) voices = all;
+  const better = voices.find(v => /natural|neural|online|google/i.test(v.name));
+  curVoice = better || voices[0];
+  const sel = document.getElementById('voiceSel');
+  sel.innerHTML = '';
+  voices.forEach((v,i) => {
+    const o = document.createElement('option');
+    o.value = i; o.textContent = v.name.replace('Microsoft ','').replace(' - Korean (Korean)','');
+    if(v === curVoice) o.selected = true;
+    sel.appendChild(o);
+  });
+  const warn = document.getElementById('warn');
+  if(!all.some(v => /^ko/i.test(v.lang))){
+    warn.style.display = 'block';
+    warn.textContent = '⚠ 한국어 음성이 없습니다.';
+  }else warn.style.display = 'none';
+}
+loadVoices();
+speechSynthesis.onvoiceschanged = loadVoices;
+
+let curAudio = null;
+function stopAudio(){
+  if(!curAudio) return;
+  curAudio.onended = curAudio.onerror = null;
+  try{ curAudio.pause(); }catch(e){}
+  curAudio = null;
+}
+
+/* 미리 구운 목소리가 있으면 그걸 쓰고, 없을 때만 기계음(speechSynthesis)으로 넘어간다.
+   갤럭시탭 구형 기기는 한국어 TTS 가 없어 기본 음성이 매우 어색하므로
+   자주 나오는 말은 VOICE_B64 에 미리 담아 둔다. */
+function speak(text, slow, onEnd){
+  if(!soundOn || !text){ if(onEnd) onEnd(); return; }
+  const src = VOICE_B64[text];
+  if(!src) return sysSpeak(text, slow, onEnd);
+
+  stopAudio();
+  try{ speechSynthesis.cancel(); }catch(e){}
+  try{
+    const a = new Audio(src);
+    a.playbackRate = slow ? .85 : 1;
+    curAudio = a;
+    const fin = () => { if(curAudio === a) curAudio = null; if(onEnd) onEnd(); };
+    a.onended = fin;
+    a.onerror = () => { if(curAudio === a) curAudio = null; sysSpeak(text, slow, onEnd); };
+    const p = a.play();
+    // 첫 소리가 사용자 조작 전이라 막히면 기계음으로 되돌린다
+    if(p && p.catch) p.catch(() => { if(curAudio === a) curAudio = null; sysSpeak(text, slow, onEnd); });
+  }catch(e){ sysSpeak(text, slow, onEnd); }
+}
+
+function sysSpeak(text, slow, onEnd){
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ko-KR';
+    if(curVoice) u.voice = curVoice;
+    u.rate = slow ? Math.max(.5, rate - .15) : rate;
+    u.pitch = 1;
+    if(onEnd){ u.onend = onEnd; u.onerror = onEnd; }
+    speechSynthesis.speak(u);
+  }catch(e){ if(onEnd) onEnd(); }
+}
+let actx = null;
+function beep(f, d, t){
+  if(!soundOn) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = t||'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(.12, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, actx.currentTime+d);
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+d);
+  }catch(e){}
+}
+const chime = () => [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.25,'triangle'), i*110));
+
+/* ============================================================
+   4. 상태
+   ============================================================ */
+const S = {
+  mode:'free', cards:[], active:0, quizIdx:0, firstIdx:0, showExtra:false, cleared:0, lastMatch:''
+};
+const $ = id => document.getElementById(id);
+const emptyCard = () => ({cho:-1, jung:-1, jong:0, locked:false});
+const cardChar = c => compose(c.cho, c.jung, c.jong);
+const cardText = () => S.cards.map(cardChar).join('');
+const target = () => QUIZ[S.quizIdx];
+const firstWord = () => FIRST_LIST[S.firstIdx];
+
+function initCards(){
+  if(S.mode === 'first'){ S.cards = []; S.active = 0; S.lastMatch = ''; return; }
+  if(S.mode === 'word'){
+    S.cards = [...target()].map(() => emptyCard());
+  }else{
+    S.cards = [emptyCard()];
+  }
+  S.active = 0; S.lastMatch = '';
+}
+
+/* ============================================================
+   5. 자모 넣기
+   ============================================================ */
+/* 다음 칸의 번호를 준다. 자유 놀이에서 뒤에 칸이 없으면 새로 만들어 붙인다(부수 효과).
+   그림 낱말은 칸 수가 정해져 있으므로 -1 을 돌려준다. */
+function nextIdx(i){
+  if(i < S.cards.length - 1) return i + 1;
+  if(S.mode === 'free'){ S.cards.push(emptyCard()); return i + 1; }
+  return -1;
+}
+
+function putJamo(idx, jamo, kind, slotName){
+  if(S.mode === 'first') return answerFirst(jamo, kind);
+  const c = S.cards[idx];
+  if(!c || c.locked){ shakeCard(idx); return false; }
+  S.active = idx;
+
+  if(slotName){
+    if(kind === 'vow'){
+      if(slotName !== 'jung'){ shakeCard(idx); return false; }
+      c.jung = JUNG.indexOf(jamo);
+    }else{
+      if(slotName === 'jung'){ shakeCard(idx); return false; }
+      if(slotName === 'cho') c.cho = CHO.indexOf(jamo);
+      else{
+        const j = JONG.indexOf(jamo);
+        if(j <= 0){ shakeCard(idx); return false; }
+        c.jong = (c.jong > 0 && J_COMB[JONG[c.jong] + jamo]) ? JONG.indexOf(J_COMB[JONG[c.jong] + jamo]) : j;
+      }
+    }
+  }
+  else if(kind === 'vow'){
+    if(c.jung < 0) c.jung = JUNG.indexOf(jamo);
+    else if(c.jong > 0){
+      const jn = JONG[c.jong], sp = J_SPLIT[jn], move = sp ? sp[1] : jn;
+      const ni = nextIdx(idx);
+      if(ni < 0){ shakeCard(idx); return false; }
+      c.jong = sp ? JONG.indexOf(sp[0]) : 0;
+      const n = S.cards[ni];
+      n.cho = CHO.indexOf(move); n.jung = JUNG.indexOf(jamo); n.jong = 0;
+      S.active = ni;
+    }
+    else{
+      const comb = V_COMB[JUNG[c.jung] + jamo];
+      if(comb) c.jung = JUNG.indexOf(comb);
+      else{
+        const ni = nextIdx(idx);
+        if(ni < 0){ shakeCard(idx); return false; }
+        S.cards[ni].jung = JUNG.indexOf(jamo);
+        S.active = ni;
+      }
+    }
+  }
+  else{
+    if(c.cho < 0 || c.jung < 0) c.cho = CHO.indexOf(jamo);
+    else{
+      const j = JONG.indexOf(jamo);
+      if(c.jong === 0 && j > 0) c.jong = j;
+      else if(c.jong > 0 && J_COMB[JONG[c.jong] + jamo]) c.jong = JONG.indexOf(J_COMB[JONG[c.jong] + jamo]);
+      else{
+        const ni = nextIdx(idx);
+        if(ni < 0){ shakeCard(idx); return false; }
+        S.cards[ni].cho = CHO.indexOf(jamo);
+        S.active = ni;
+      }
+    }
+  }
+
+  beep(kind === 'vow' ? 700 : 520, .07);
+  speak(kind === 'vow' ? VOW_NAME[jamo] : CONS_NAME[jamo]);
+  checkComplete();
+  render();
+  scheduleSpeak();
+  return true;
+}
+
+function checkComplete(){
+  if(S.mode === 'word') checkQuizDone();
+  else                  checkFreeMatch();
+}
+
+/* 그림 낱말 : 맞은 칸을 잠그고, 다 맞으면 축하한다 */
+function checkQuizDone(){
+  const t = target();
+  S.cards.forEach((c, i) => {
+    if(!c.locked && cardChar(c) === t[i]){ c.locked = true; beep(880,.15,'triangle'); }
+  });
+  const ni = S.cards.findIndex(c => !c.locked);
+  if(ni >= 0) S.active = ni;
+
+  if(S.cards.every(c => c.locked) && S.lastMatch !== t){
+    S.lastMatch = t; S.cleared++;                    // lastMatch 는 축하가 두 번 나오지 않게 하는 표시
+    setTimeout(() => {
+      speak(t); chime(); confetti(); toast(t + ' ' + (DICT[t] || '🎉'));
+      $('btnNext').style.display = '';
+    }, 450);
+  }
+}
+
+/* 자유 놀이 : 만든 글자가 아는 낱말이면 축하하고, 뒤에 빈 칸을 하나 준비해 둔다 */
+function checkFreeMatch(){
+  const text = cardText();
+  if(DICT[text] && text !== S.lastMatch){
+    S.lastMatch = text;
+    setTimeout(() => {
+      speak(text); chime(); confetti(); toast(text + ' ' + DICT[text]);
+      const st = $('sticker');
+      st.classList.remove('pop'); void st.offsetWidth; st.classList.add('pop');
+    }, 400);
+  }
+  const last = S.cards[S.cards.length - 1];
+  if(last && last.cho >= 0 && last.jung >= 0) S.cards.push(emptyCard());
+}
+
+function shakeCard(i){
+  const el = document.querySelector('.card[data-i="' + i + '"]');
+  if(el){ el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 320); }
+  beep(180,.15,'square');
+}
+
+function backspace(){
+  const c = S.cards[S.active];
+  if(!c) return;
+  /* 맞아서 잠긴 칸은 한 번 눌렀을 때 잠금만 풀고 글자는 남긴다.
+     예전에는 잠금 해제와 글자 삭제가 한꺼번에 일어나 아이가 당황했다. */
+  if(c.locked){
+    c.locked = false; S.lastMatch = '';
+    beep(300,.07); render(); return;
+  }
+  if(c.jong > 0){
+    const sp = J_SPLIT[JONG[c.jong]];
+    c.jong = sp ? JONG.indexOf(sp[0]) : 0;
+  }
+  else if(c.jung >= 0) c.jung = -1;
+  else if(c.cho >= 0) c.cho = -1;
+  else if(S.mode === 'free' && S.cards.length > 1 && S.active > 0){
+    S.cards.splice(S.active, 1); S.active--;
+    lastBigs.length = 0;      // 인덱스가 당겨지므로 애니메이션 기준도 비운다
+  }
+  S.lastMatch = '';
+  beep(300,.07); render();
+}
+function clearAll(){ initCards(); beep(260,.1); render(); }
+
+/* ============================================================
+   6. 드래그
+   ============================================================ */
+const dragLabel = document.createElement('div');
+dragLabel.className = 'draglabel';
+document.body.appendChild(dragLabel);
+
+function startDrag(e, keyEl, jamo, kind){
+  if(e.button !== undefined && e.button !== 0) return;
+  e.preventDefault();
+  const rect = keyEl.getBoundingClientRect();
+  const ghost = document.createElement('div');
+  ghost.className = 'ghost key ' + kind;
+  ghost.textContent = jamo;
+  Object.assign(ghost.style, {position:'fixed', left:rect.left+'px', top:rect.top+'px',
+    width:rect.width+'px', height:rect.height+'px', margin:'0', zIndex:999, pointerEvents:'none'});
+  document.body.appendChild(ghost);
+  keyEl.classList.add('src-hidden');
+  const startX = e.clientX, startY = e.clientY;
+  const label = (kind === 'vow' ? VOW_NAME[jamo] : CONS_NAME[jamo]) || '';
+  let moved = false, lastHit = null;
+
+  function hitTest(x, y){
+    const el = document.elementFromPoint(x, y);
+    if(!el) return null;
+    const slot = el.closest('.cslot');
+    const card = el.closest('.card');
+    if(!card) return null;
+    return {idx:+card.dataset.i, slot: slot ? slot.dataset.slot : null, cardEl:card, slotEl:slot};
+  }
+  function paint(hit){
+    if(lastHit){
+      lastHit.cardEl.classList.remove('active');
+      if(lastHit.slotEl) lastHit.slotEl.classList.remove('over');
+    }
+    if(hit){
+      hit.cardEl.classList.add('active');
+      if(hit.slotEl) hit.slotEl.classList.add('over');
+    }
+    lastHit = hit;
+  }
+  function onMove(ev){
+    const dx = ev.clientX-startX, dy = ev.clientY-startY;
+    if(Math.abs(dx)+Math.abs(dy) > 6) moved = true;
+    ghost.style.left = (rect.left+dx)+'px';
+    ghost.style.top  = (rect.top+dy)+'px';
+    ghost.style.transform = 'scale(1.15)';
+    dragLabel.textContent = jamo + (label ? ' · ' + label : '');
+    dragLabel.style.left = ev.clientX+'px'; dragLabel.style.top = ev.clientY+'px';
+    dragLabel.classList.add('on');
+    paint(hitTest(ev.clientX, ev.clientY));
+  }
+  function onUp(ev){
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    dragLabel.classList.remove('on');
+    keyEl.classList.remove('src-hidden');
+    // 첫소리 찾기에는 조합칸이 없으므로, 어디에 놓든 답을 고른 것으로 본다
+    const hit = (S.mode === 'first') ? {idx:0, slot:null}
+              : moved ? hitTest(ev.clientX, ev.clientY) : {idx:S.active, slot:null};
+    paint(null);
+    const dstEl = hit ? (document.querySelector('.card[data-i="'+hit.idx+'"]') || keyEl) : keyEl;
+    flyTo(ghost, dstEl, () => {
+      ghost.remove();
+      if(hit) putJamo(hit.idx, jamo, kind, hit.slot); else render();
+    });
+  }
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+}
+function flyTo(ghost, target, done){
+  const r = target.getBoundingClientRect();
+  ghost.style.transition = 'left .16s ease, top .16s ease, transform .16s ease';
+  requestAnimationFrame(() => {
+    ghost.style.left = (r.left + r.width/2 - ghost.offsetWidth/2)+'px';
+    ghost.style.top  = (r.top + r.height/2 - ghost.offsetHeight/2)+'px';
+    ghost.style.transform = 'scale(.85)';
+  });
+  setTimeout(done, 170);
+}
+
+/* ============================================================
+   7. 자판
+   ============================================================ */
+function quizNeedsExtra(){
+  if(S.mode !== 'word') return false;
+  for(const ch of target()){
+    const d = decompose(ch); if(!d) continue;
+    if(EXTRA_CONS.includes(CHO[d.cho])) return true;
+    if(EXTRA_VOW.includes(JUNG[d.jung])) return true;
+    if(d.jong > 0 && EXTRA_CONS.includes(JONG[d.jong])) return true;
+  }
+  return false;
+}
+function renderPad(){
+  const open = S.showExtra || quizNeedsExtra();
+  $('keysCons').innerHTML = ''; $('keysVow').innerHTML = '';
+  (open ? BASIC_CONS.concat(EXTRA_CONS) : BASIC_CONS).forEach(c => $('keysCons').appendChild(makeKey(c,'cons')));
+  (open ? BASIC_VOW.concat(EXTRA_VOW)  : BASIC_VOW ).forEach(v => $('keysVow').appendChild(makeKey(v,'vow')));
+}
+function makeKey(jamo, kind){
+  const b = document.createElement('button');
+  b.className = 'key ' + kind;
+  b.textContent = jamo; b.dataset.jamo = jamo;
+  b.addEventListener('pointerdown', e => startDrag(e, b, jamo, kind));
+  return b;
+}
+
+/* ============================================================
+   8. 그리기
+   ============================================================ */
+const lastBigs = [];
+function render(){
+  const box = $('cards');
+  box.innerHTML = '';
+
+  /* 조합창 칸 크기
+     카드를 몇 줄로 놓느냐에 따라 쓸 수 있는 크기가 크게 달라진다.
+     (파인애플 4장을 한 줄에 욱여넣으면 칸이 35px, 두 줄로 놓으면 65px)
+     그래서 1~n 줄을 모두 따져 보고 가장 큰 칸이 나오는 배치를 고른다.
+     실제 줄바꿈은 flex-wrap 이 알아서 같은 결과로 따라온다. */
+  const n = S.cards.length;
+  const availW = box.clientWidth  || 600;
+  const availH = box.clientHeight || 200;
+  // setU() 가 :root 에 넣어 둔 값을 그대로 읽는다. 여기서 다시 계산하면 공식이 어긋날 수 있다.
+  const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1;
+  const gap    = 1.0 * u;
+  const chrome = 3.9 * u;      // 카드 하나의 칸 바깥 여백(칸 사이 간격 + 안쪽 여백 + 테두리)
+
+  let best = 0;
+  for(let rows = 1; rows <= n; rows++){
+    const perRow  = Math.ceil(n / rows);
+    const perCard = (availW - (perRow - 1) * gap) / perRow;
+    const bySide  = (perCard - chrome) / 3;                  // 카드 안 세 칸
+    const rowH    = (availH - (rows - 1) * gap) / rows;
+    const byTall  = rowH / 2.6;                              // 큰 글자 + 칸 + 여백
+    // 계산이 딱 맞아떨어지면 소수점 몇 px 차이로 한 줄이 더 밀려 내려간다.
+    // 2% 여유를 둬서 의도한 줄 수 그대로 놓이게 한다.
+    const s = Math.min(bySide, byTall) * 0.98;
+    if(s > best) best = s;
+  }
+  /* 상한을 8.5u 로 두면 '이', '나무' 같은 짧은 낱말에서 칸이 더 커질 수 있는데도 눌렸다. */
+  const slot = Math.max(3.2 * u, Math.min(11 * u, best));
+  box.style.setProperty('--slot', slot + 'px');
+
+  S.cards.forEach((c, i) => box.appendChild(cardEl(c, i)));
+
+  if(S.mode === 'first') renderFirst();
+  else if(S.mode === 'free') renderFree();
+  else renderQuiz();
+  $('score').textContent = S.cleared ? '⭐ ' + S.cleared : '';
+}
+
+function cardEl(c, i){
+  const d = document.createElement('div');
+  d.className = 'card' + (i === S.active ? ' active' : '') + (c.locked ? ' locked' : '');
+  d.dataset.i = i;
+  const ch = cardChar(c);
+  const big = document.createElement('div');
+  big.className = 'cbig' + (ch ? '' : ' empty');
+  big.textContent = ch || '?';
+  if(ch && lastBigs[i] !== ch){ big.classList.add('pop'); }
+  lastBigs[i] = ch;
+  d.appendChild(big);
+
+  const slots = document.createElement('div');
+  slots.className = 'cslots';
+  [['cho','첫','ㅁ'], ['jung','가운데','ㅏ'], ['jong','받침','ㄴ']].forEach(([k, lb, ph]) => {
+    const s = document.createElement('div');
+    const val = k === 'cho' ? (c.cho >= 0 ? CHO[c.cho] : '') :
+                k === 'jung'? (c.jung >= 0 ? JUNG[c.jung] : '') :
+                              (c.jong > 0 ? JONG[c.jong] : '');
+    s.className = 'cslot' + (val ? ' filled' : '');
+    s.dataset.slot = k;
+    s.innerHTML = '<div class="cch' + (val ? '' : ' ph') + '">' + (val || ph) + '</div><div class="clb">' + lb + '</div>';
+    s.onclick = ev => {
+      ev.stopPropagation();
+      if(c.locked) return;
+      if(k === 'cho') c.cho = -1; else if(k === 'jung') c.jung = -1; else c.jong = 0;
+      S.active = i; beep(300,.07); render();
+    };
+    slots.appendChild(s);
+  });
+  d.appendChild(slots);
+  d.onclick = () => { if(!c.locked){ S.active = i; render(); } };
+  return d;
+}
+
+function renderFree(){
+  const text = cardText();
+  const hit = DICT[text];
+  setArt($('sticker'), hit ? text : '', !hit);
+  $('answer').textContent = hit ? text : '';
+  $('btnNext').style.display = 'none';
+}
+
+function renderQuiz(){
+  const t = target();
+  setArt($('sticker'), t);
+  $('answer').textContent = t;
+}
+
+function renderFirst(){
+  const w = firstWord();
+  setArt($('sticker'), w);
+  $('answer').textContent = w;
+  $('qbanner').innerHTML = '<div><b>' + w + '</b><br>무슨 소리로 시작할까요?</div>';
+}
+
+function answerFirst(jamo, kind){
+  const w = firstWord();
+  const want = CHO[decompose(w[0]).cho];
+
+  if(kind !== 'cons'){
+    beep(180,.15,'square');
+    toast('파란색 자음에서 골라요 🙂');
+    return false;
+  }
+  if(jamo !== want){
+    beep(180,.15,'square');
+    const k = document.querySelector('.key[data-jamo="' + jamo + '"]');
+    if(k){ k.classList.add('shake'); setTimeout(() => k.classList.remove('shake'), 320); }
+    speak(CONS_NAME[jamo]);
+    return false;
+  }
+
+  S.cleared++;
+  clearHint();
+  beep(880,.15,'triangle'); chime(); confetti();
+  toast(w + ' ' + (DICT[w] || '🎉'));
+  speak(CONS_NAME[want], false, () => speak(w));
+  $('score').textContent = '⭐ ' + S.cleared;
+  setTimeout(nextFirst, 1700);
+  return true;
+}
+
+function nextFirst(){
+  S.firstIdx = (S.firstIdx + 1) % FIRST_LIST.length;
+  render();
+  setTimeout(() => speak(firstWord()), 250);
+}
+
+/* ============================================================
+   9. 완성 확인
+   ============================================================ */
+let timer = null;
+function scheduleSpeak(){
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    const text = cardText();
+    if(S.mode === 'free' && DICT[text] && text === S.lastMatch) return;
+    if(S.mode === 'word' && S.cards.every(c => c.locked)) return;
+    const prev = S.cards[S.active - 1];
+    const c = S.cards[S.active] || {};
+    const ch = cardChar(c) || (prev ? cardChar(prev) : '');
+    if(ch) speak(ch, true);
+  }, 520);
+}
+
+function nextQuiz(){
+  S.quizIdx = (S.quizIdx + 1) % QUIZ.length;
+  initCards(); lastBigs.length = 0;
+  $('btnNext').style.display = 'none';
+  renderPad(); render();
+  setTimeout(() => speak(target()), 250);
+}
+
+/* ============================================================
+   10. 힌트 · 효과
+   ============================================================ */
+const clearHint = () => document.querySelectorAll('.key.hint').forEach(k => k.classList.remove('hint'));
+function showHint(){
+  if(S.mode === 'first'){
+    clearHint();
+    const k = document.querySelector('.key[data-jamo="' + CHO[decompose(firstWord()[0]).cho] + '"]');
+    if(k) k.classList.add('hint');
+    return;
+  }
+  if(S.mode !== 'word') return;
+  const c = S.cards[S.active], d = decompose(target()[S.active]);
+  if(!c || !d) return;
+  let want;
+  if(c.cho !== d.cho) want = CHO[d.cho];
+  else if(c.jung !== d.jung) want = JUNG[d.jung];
+  else if(c.jong !== d.jong){
+    /* 정답에 받침이 없는데 아이가 받침을 넣은 경우. 넣을 자모가 없으므로
+       예전처럼 엉뚱하게 '첫소리'를 반짝이지 말고 빼라고 알려 준다. */
+    if(!JONG[d.jong]){ clearHint(); toast('받침을 빼 볼까요 ✏️'); speak('받침을 빼 볼까요'); return; }
+    want = JONG[d.jong];
+  }
+  else want = CHO[d.cho];
+  if(!S.showExtra && (EXTRA_CONS.includes(want) || EXTRA_VOW.includes(want))){ S.showExtra = true; renderPad(); }
+  clearHint();
+  const k = document.querySelector('.key[data-jamo="' + want + '"]');
+  if(k){ k.classList.add('hint'); }
+}
+function confetti(){
+  const marks = ['🎉','⭐','🎈','✨','🌟','🎊','💖'];
+  for(let i = 0; i < 26; i++){
+    const s = document.createElement('span');
+    s.className = 'confetti'; s.textContent = marks[i % marks.length];
+    s.style.left = Math.random()*100 + 'vw';
+    s.style.animationDuration = (1.6 + Math.random()*1.4) + 's';
+    s.style.animationDelay = (Math.random()*.5) + 's';
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 3600);
+  }
+}
+function toast(msg){
+  $('toast').textContent = msg;
+  $('toast').classList.add('on');
+  setTimeout(() => $('toast').classList.remove('on'), 1700);
+}
+
+/* ============================================================
+   11. 버튼
+   ============================================================ */
+function setMode(m){
+  S.mode = m; initCards(); lastBigs.length = 0;
+  clearTimeout(timer);
+  $('tabFree').classList.toggle('on', m === 'free');
+  $('tabWord').classList.toggle('on', m === 'word');
+  $('tabFirst').classList.toggle('on', m === 'first');
+  document.querySelector('.gwrap').classList.toggle('first', m === 'first');
+  clearHint();
+  $('btnHint').style.display  = (m === 'word' || m === 'first') ? '' : 'none';
+  $('btnNext').style.display  = m === 'first' ? '' : 'none';
+  $('btnBack').style.display  = m === 'first' ? 'none' : '';
+  $('btnClear').style.display = m === 'first' ? 'none' : '';
+  renderPad(); render();
+  if(m === 'word')  setTimeout(() => speak(target()), 250);
+  if(m === 'first') setTimeout(() => speak(firstWord()), 250);
+}
+$('tabFirst').onclick = () => setMode('first');
+$('tabFree').onclick = () => setMode('free');
+$('tabWord').onclick = () => setMode('word');
+$('btnSpeak').onclick = () => {
+  if(S.mode === 'first') speak(firstWord());
+  else if(S.mode === 'word') speak(target());
+  else { const t = cardText(); speak(t || '', t.length === 1); }
+};
+$('btnBack').onclick  = backspace;
+$('btnClear').onclick = clearAll;
+$('btnHint').onclick  = showHint;
+$('btnNext').onclick  = () => S.mode === 'first' ? nextFirst() : nextQuiz();
+$('btnExtra').onclick = () => { S.showExtra = !S.showExtra; renderPad(); };
+$('btnSound').onclick = e => {
+  soundOn = !soundOn;
+  e.currentTarget.textContent = soundOn ? '🔊' : '🔈';
+  e.currentTarget.classList.toggle('off', !soundOn);
+  if(!soundOn){
+    stopAudio();
+    narrToken++;              // 동화 낭독 중이었다면 줄 넘김 연쇄를 여기서 끊는다
+    speechSynthesis.cancel();
+  }
+};
+$('btnCfg').onclick = () => $('panel').classList.toggle('on');
+$('voiceSel').onchange = e => { curVoice = voices[+e.target.value]; speak('안녕하세요'); };
+$('rate').oninput = e => { rate = +e.target.value; $('rateV').textContent = rate.toFixed(2); };
+$('btnTest').onclick = () => speak('나비, 개미, 파인애플');
+document.addEventListener('keydown', e => {
+  if($('picker').classList.contains('on')){
+    if(e.key === 'Escape') $('picker').classList.remove('on');
+    return;
+  }
+  if(W.on){
+    if(e.key === 'Escape') wClose();
+    return;
+  }
+  if(e.key === 'Backspace'){ e.preventDefault(); backspace(); return; }
+  if(e.key === 'Escape'){ clearAll(); return; }
+  if(JUNG.includes(e.key)) putJamo(S.active, e.key, 'vow', null);
+  else if(CHO.includes(e.key)) putJamo(S.active, e.key, 'cons', null);
+});
+
+/* ============================================================
+   12. 써보기
+   ============================================================ */
+const W = {
+  on:false, mode:'word', story:null, page:0, finished:false,
+  word:'', si:0, passed:false, tries:0, bestCov:0,
+  size:0, drawing:false, checkTimer:null
+};
+const PEN = 0.072, GUIDE = 0.060;
+const WFONT = '"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+
+const wcv = $('wcv');
+const wctx = wcv.getContext('2d', {willReadFrequently:true});
+const maskA = document.createElement('canvas'), mctxA = maskA.getContext('2d', {willReadFrequently:true});
+const inkCv = document.createElement('canvas'), ictx = inkCv.getContext('2d', {willReadFrequently:true});
+const alnCv = document.createElement('canvas'), alctx = alnCv.getContext('2d', {willReadFrequently:true});
+
+const tmpG = document.createElement('canvas');
+const tg = tmpG.getContext('2d', {willReadFrequently:true});
+const offCache = {};
+
+function glyphOffset(text, size, weight){
+  const key = text + '|' + size + '|' + weight;
+  if(offCache[key]) return offCache[key];
+  const n = Math.round(size);
+  tmpG.width = n; tmpG.height = n;
+  tg.setTransform(1,0,0,1,0,0);
+  tg.clearRect(0,0,n,n);
+  tg.font = Math.round(size * 0.78) + 'px ' + WFONT;
+  tg.textAlign = 'center'; tg.textBaseline = 'middle';
+  tg.fillStyle = '#000'; tg.strokeStyle = '#000';
+  tg.lineJoin = 'round'; tg.lineCap = 'round';
+  if(weight > 0){ tg.lineWidth = weight; tg.strokeText(text, n/2, n/2); }
+  tg.fillText(text, n/2, n/2);
+  const d = tg.getImageData(0,0,n,n).data;
+  let minX = n, minY = n, maxX = -1, maxY = -1;
+  for(let y = 0; y < n; y++) for(let x = 0; x < n; x++){
+    if(d[(y*n + x)*4 + 3] > 40){
+      if(x < minX) minX = x; if(x > maxX) maxX = x;
+      if(y < minY) minY = y; if(y > maxY) maxY = y;
+    }
+  }
+  const o = (maxX < 0) ? {dx:0, dy:0}
+          : {dx: n/2 - (minX + maxX)/2, dy: n/2 - (minY + maxY)/2};
+  offCache[key] = o;
+  return o;
+}
+
+function paintGlyph(ctx, text, size, color, weight){
+  const o = glyphOffset(text, size, weight);
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const n = Math.round(size * dpr);
+  tmpG.width = n; tmpG.height = n;
+  tg.setTransform(dpr,0,0,dpr,0,0);
+  tg.clearRect(0,0,size,size);
+  tg.globalCompositeOperation = 'source-over';
+  tg.font = Math.round(size * 0.78) + 'px ' + WFONT;
+  tg.textAlign = 'center'; tg.textBaseline = 'middle';
+  tg.fillStyle = '#000'; tg.strokeStyle = '#000';
+  tg.lineJoin = 'round'; tg.lineCap = 'round';
+  if(weight > 0){ tg.lineWidth = weight; tg.strokeText(text, size/2, size/2); }
+  tg.fillText(text, size/2, size/2);
+  tg.globalCompositeOperation = 'source-in';
+  tg.fillStyle = color;
+  tg.fillRect(0, 0, size, size);
+  tg.globalCompositeOperation = 'source-over';
+  ctx.drawImage(tmpG, o.dx, o.dy, size, size);
+}
+
+function wLayout(){
+  /* 쓰는 칸은 오른쪽 칸에 실제로 남은 크기에 맞춘다.
+     (예전엔 없는 id 를 찾아 null 이 되는 바람에 화면 전체 크기로 잡혔다) */
+  const box = document.querySelector('.wright');
+  const msgH  = ($('wmsg') ? $('wmsg').offsetHeight : 0);
+  const actH  = (box ? (box.querySelector('.actions') || {}).offsetHeight || 0 : 0);
+  const bw = (box ? box.clientWidth  : window.innerWidth)  - 8;
+  const bh = (box ? box.clientHeight : window.innerHeight) - msgH - actH - 24;
+  const s = Math.max(180, Math.min(560, Math.min(bw, bh)));
+  W.size = s;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  [wcv, maskA, inkCv, alnCv].forEach(c => { c.width = s * dpr; c.height = s * dpr; });
+  wcv.style.width = s + 'px'; wcv.style.height = s + 'px';
+  [wctx, mctxA, ictx].forEach(c => { c.setTransform(1,0,0,1,0,0); c.scale(dpr, dpr); });
+}
+
+function wRender(){
+  const s = W.size;
+  wctx.clearRect(0, 0, s, s);
+  wctx.fillStyle = '#fff'; wctx.fillRect(0, 0, s, s);
+
+  wctx.save();
+  wctx.strokeStyle = '#efe2cd'; wctx.lineWidth = 2;
+  wctx.strokeRect(s*.08, s*.08, s*.84, s*.84);
+  wctx.setLineDash([7, 9]); wctx.strokeStyle = '#f0e4d0';
+  wctx.beginPath(); wctx.moveTo(s/2, s*.05); wctx.lineTo(s/2, s*.95);
+  wctx.moveTo(s*.05, s/2); wctx.lineTo(s*.95, s/2); wctx.stroke();
+  wctx.restore();
+
+  paintGlyph(wctx, W.word[W.si], s, W.passed ? 'rgba(76,195,138,.55)' : 'rgba(0,0,0,.16)', s * GUIDE);
+
+  wctx.drawImage(inkCv, 0, 0, s, s);
+}
+
+/* 채점 기준.
+   ▶ 예전에는 '보이는 회색 글자(fill+stroke)' 통째를 채점 마스크로 썼다.
+     그런데 아이 눈에 글자로 보이는 진한 심은 그 덩어리의 46% 밖에 안 된다.
+     즉 글자를 완벽하게 따라 써도 coverage 가 0.46 을 못 넘는데 기준이 0.55 였다.
+     통과가 아예 불가능했고, 그래서 '회색 글자를 다 덮어 보라'는 말만 계속 나왔다.
+   ▶ 이제 채점은 심(SCORE_W=0, 굵히지 않은 글자)만 대상으로 한다.
+     보이는 안내 글자는 그대로 굵게(GUIDE) 둬서 아이가 보기 쉽게 유지한다. */
+const SCORE_W = 0;
+const PASS_COV = 0.55, PASS_IOU = 0.25, PASS_RATIO = 3.0;
+const MAX_TRY = 5, MIN_TRY_COV = 0.25;
+/* 여러 번 시도해도 안 되면 그냥 넘겨 주되(아이가 지치지 않도록),
+   글자를 절반만 쓴 상태까지 통과시키면 안 된다. 통과선의 85% 는 넘겨야 봐준다. */
+const AUTO_COV = PASS_COV * 0.85;
+function bbox(data, n){
+  let minX = n, minY = n, maxX = -1, maxY = -1, count = 0;
+  for(let y = 0; y < n; y++) for(let x = 0; x < n; x++){
+    if(data[(y*n + x)*4 + 3] > 40){
+      count++;
+      if(x < minX) minX = x; if(x > maxX) maxX = x;
+      if(y < minY) minY = y; if(y > maxY) maxY = y;
+    }
+  }
+  if(maxX < 0) return null;
+  return { x:minX, y:minY, w:maxX-minX+1, h:maxY-minY+1, cx:(minX+maxX)/2, cy:(minY+maxY)/2, count:count };
+}
+
+function wScore(){
+  const s = W.size, ch = W.word[W.si];
+  if(!ch) return null;
+  mctxA.clearRect(0,0,s,s);
+  paintGlyph(mctxA, ch, s, '#000', s * SCORE_W);
+
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const n = Math.round(s * dpr);
+  const A  = mctxA.getImageData(0,0,n,n).data;
+  const I0 = ictx.getImageData(0,0,n,n).data;
+
+  const tb = bbox(A, n), ib = bbox(I0, n);
+  if(!tb || !ib) return null;
+  if(ib.count < tb.count * 0.12) return null;
+
+  const sc = Math.min(2.2, Math.max(0.45, ((tb.w/ib.w) + (tb.h/ib.h)) / 2));
+  alctx.setTransform(1,0,0,1,0,0);
+  alctx.clearRect(0,0,n,n);
+  alctx.translate(tb.cx, tb.cy);
+  alctx.scale(sc, sc);
+  alctx.translate(-ib.cx, -ib.cy);
+  alctx.drawImage(inkCv, 0, 0);
+  alctx.setTransform(1,0,0,1,0,0);
+  const I = alctx.getImageData(0,0,n,n).data;
+
+  let tgt = 0, ink = 0, inter = 0, uni = 0;
+  for(let k = 3; k < A.length; k += 4){
+    const a = A[k] > 40, i = I[k] > 40;
+    if(a) tgt++;
+    if(i) ink++;
+    if(a && i) inter++;
+    if(a || i) uni++;
+  }
+  if(!tgt || !ink) return null;
+  return { iou: inter / uni, coverage: inter / tgt, ratio: ink / tgt };
+}
+
+function wCheck(){
+  if(!W.on) return;
+  const r = wScore();
+  if(!r) return;
+  const msg = $('wmsg');
+  const good = r.coverage >= PASS_COV && r.iou >= PASS_IOU && r.ratio <= PASS_RATIO;
+
+  /* 아직 획을 더 긋는 중이면(덮은 정도가 계속 늘고 있으면) 시도 횟수를 세지 않는다.
+     예전에는 펜을 뗄 때마다 무조건 셌기 때문에, 획이 셋 이상인 글자는
+     받침을 쓰기도 전에 두 번째 검사에서 자동 통과돼 버렸다. */
+  const stalled = r.coverage <= W.bestCov + 0.05;
+  if(r.coverage > W.bestCov) W.bestCov = r.coverage;
+  if(!good && r.coverage >= MIN_TRY_COV && stalled) W.tries++;
+
+  if(good || (W.tries >= MAX_TRY && W.bestCov >= AUTO_COV)){
+    W.passed = true;
+    beep(880,.15,'triangle');
+    msg.className = 'wmsg ok';
+    msg.textContent = good ? '잘했어요! 👏' : '좋아요, 잘 따라 썼어요! 👏';
+    wRender();
+    setTimeout(wNextSyllable, 850);
+  }else{
+    msg.className = 'wmsg no';
+    msg.textContent = W.tries >= MAX_TRY ? '아직 안 쓴 곳이 있어요. 어려우면 건너뛰기를 눌러요 ✏️'
+                    : r.coverage < PASS_COV ? '회색 글자를 끝까지 따라가 볼까요? ✏️'
+                    : '회색 글자 위를 따라가 볼까요? ✏️';
+  }
+}
+
+function wNextSyllable(){
+  if(!W.on) return;
+  if(W.si >= W.word.length) return;
+  W.si++;
+  if(W.si >= W.word.length){
+    speak(W.word); chime(); confetti(); toast(W.word + ' ' + (DICT[W.word] || '🎉'));
+    $('wmsg').className = 'wmsg ok';
+    if(W.mode === 'story'){
+      $('wmsg').textContent = '잘 썼어요! 다음 장으로 갈게요 📖';
+      setTimeout(storyNextPage, 1400);
+    }else{
+      $('wmsg').textContent = '낱말을 다 썼어요! 🎉';
+    }
+    return;
+  }
+  wLoadSyllable();
+}
+
+function wLoadSyllable(){
+  W.passed = false; W.tries = 0; W.bestCov = 0;
+  clearTimeout(W.checkTimer);
+  ictx.clearRect(0, 0, W.size, W.size);
+  $('wmsg').className = 'wmsg';
+  $('wmsg').textContent = '「' + W.word[W.si] + '」' + eulReul(W.word[W.si]) + ' 따라 써 보세요';
+  wPaintWord(); wRender();
+  if(!(W.mode === 'story' && W.si === 0)) setTimeout(() => speak(W.word[W.si], true), 250);
+}
+
+function wPaintWord(){
+  const letters = [...W.word].map((c, i) =>
+    '<span class="' + (i < W.si ? 'done' : (i === W.si ? 'now' : '')) + '">' + c + '</span>').join('');
+  if(W.mode === 'story'){
+    const st = STORIES[W.story];
+    $('wword').innerHTML = '<span class="wpage">' + st.title + ' ' + (W.page + 1) + ' / ' + st.pages.length +
+                           '</span><br>' + letters;
+    return;
+  }
+  setArt($('wpic'), W.word);
+  $('wword').innerHTML = letters;
+}
+
+function wOpen(word){
+  W.on = true; W.mode = 'word'; W.story = null; W.word = word; W.si = 0; W.finished = false;
+  narrToken++;
+  $('write').classList.add('on');
+  $('write').classList.remove('reading');
+  $('write').classList.remove('story');      // 왼쪽 그림 칸을 접어 쓰는 칸을 가운데로
+  $('wWrite').style.display = 'none';
+  $('wscene').classList.remove('on'); $('wstory').classList.remove('on');
+  $('wpic').style.display = ''; $('wSkip').style.display = ''; $('wNext').textContent = '다음 낱말 ▶';
+  setArt($('wbig'), word);
+  wLayout(); wLoadSyllable();
+}
+
+/* ── 동화 모드 ── */
+function storyOpen(id, page){
+  const st = STORIES[id];
+  if(!st) return;
+  W.on = true; W.mode = 'story'; W.story = id; W.page = page || 0;
+  $('write').classList.add('on');
+  $('write').classList.add('story');          // 왼쪽에 장면 그림이 들어가는 모드
+  $('wscene').classList.add('on'); $('wstory').classList.add('on');
+  $('wpic').style.display = 'none';
+  $('wSkip').style.display = '';
+  $('wNext').textContent = '다음 장 ▶';
+  wLayout();
+  storyLoadPage();
+}
+
+let narrToken = 0;
+
+function storyLoadPage(){
+  const st = STORIES[W.story], p = st.pages[W.page];
+  W.word = p.word; W.si = 0; W.finished = false;
+  narrToken++;
+  clearTimeout(W.checkTimer);
+  $('write').classList.add('reading');
+  $('wWrite').style.display = '';
+  $('wmsg').className = 'wmsg';
+  $('wmsg').textContent = '';
+
+  const scene = $('wscene');
+  const key = p.img.replace('.png', '');
+  const pack = STORY_IMG_B64[W.story];
+  if(pack && pack[key]){                                           // 파일에 심어 둔 그림을 바로 사용
+    const im = document.createElement('img');
+    im.src = pack[key];
+    scene.innerHTML = ''; scene.appendChild(im);
+  }else{
+    scene.innerHTML = '<span class="ph">' + (DICT[p.word] || '📖') + '</span>';
+    const probe = new Image();
+    probe.onload = () => {
+      if(W.mode !== 'story' || st.pages[W.page] !== p) return;
+      scene.innerHTML = ''; scene.appendChild(probe);
+    };
+    probe.onerror = () => {};
+    probe.src = st.dir + p.img;
+  }
+
+  $('wstory').innerHTML = p.lines.map(l => '<div class="ln">' + l + '</div>').join('');
+  wPaintWord();
+  wLayout(); wRender();
+  setTimeout(narrate, 350);
+}
+
+function narrate(from){
+  const my = ++narrToken;
+  const lines = STORIES[W.story].pages[W.page].lines;
+  const els = $('wstory').querySelectorAll('.ln');
+  let i = from || 0;
+  const step = () => {
+    if(my !== narrToken || !W.on) return;
+    els.forEach(e => e.classList.remove('on'));
+    if(i >= lines.length){
+      setTimeout(() => { if(my === narrToken) storyWritePhase(); }, 500);
+      return;
+    }
+    if(els[i]) els[i].classList.add('on');
+    speak(lines[i], false, () => { i++; setTimeout(step, 180); });
+  };
+  step();
+}
+
+function storyWritePhase(){
+  narrToken++;
+  $('write').classList.remove('reading');
+  $('wWrite').style.display = 'none';
+  wLayout();
+  wLoadSyllable();
+  setTimeout(() => speak(W.word + eulReul(W.word) + ' 써 보세요', true), 200);
+}
+
+function storyNextPage(){
+  if(!W.on || W.mode !== 'story') return;
+  const st = STORIES[W.story];
+  W.page++;
+  if(W.page >= st.pages.length){
+    W.page = st.pages.length - 1;
+    if(W.finished) return;
+    W.finished = true;
+    $('wmsg').className = 'wmsg ok';
+    $('wmsg').textContent = '동화를 끝까지 읽었어요! 🎉';
+    speak(st.title + ' 이야기를 다 읽었어요. 참 잘했어요!');
+    chime(); confetti();
+    return;
+  }
+  storyLoadPage();
+}
+function wClose(){
+  W.on = false;
+  narrToken++;
+  clearTimeout(W.checkTimer);
+  W.drawing = false;
+  $('write').classList.remove('on');
+  $('write').classList.remove('reading');
+  $('write').classList.remove('story');
+  stopAudio();
+  speechSynthesis.cancel();
+}
+
+let wLast = null;
+wcv.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  wcv.setPointerCapture(e.pointerId);
+  W.drawing = true;
+  clearTimeout(W.checkTimer);
+  const p = wPos(e); wLast = p;
+  ictx.lineCap = 'round'; ictx.lineJoin = 'round';
+  ictx.strokeStyle = '#2b2118'; ictx.lineWidth = W.size * PEN;
+  ictx.beginPath(); ictx.moveTo(p.x, p.y); ictx.lineTo(p.x + .1, p.y + .1); ictx.stroke();
+  wRender();
+});
+wcv.addEventListener('pointermove', e => {
+  if(!W.drawing) return;
+  const p = wPos(e);
+  ictx.beginPath(); ictx.moveTo(wLast.x, wLast.y); ictx.lineTo(p.x, p.y); ictx.stroke();
+  wLast = p;
+  wRender();
+});
+function wEnd(){
+  if(!W.drawing) return;
+  W.drawing = false;
+  clearTimeout(W.checkTimer);
+  /* 700ms 는 획과 획 사이의 자연스러운 멈춤에도 채점이 돌 만큼 짧았다. */
+  W.checkTimer = setTimeout(wCheck, 1100);
+}
+wcv.addEventListener('pointerup', wEnd);
+wcv.addEventListener('pointercancel', wEnd);
+wcv.addEventListener('pointerleave', wEnd);
+function wPos(e){
+  const r = wcv.getBoundingClientRect();
+  return { x:(e.clientX - r.left) * (W.size / r.width), y:(e.clientY - r.top) * (W.size / r.height) };
+}
+
+$('tabWrite').onclick = () => wOpen(S.mode === 'word' ? target() : (cardText() && DICT[cardText()] ? cardText() : target()));
+$('wExit').onclick  = wClose;
+$('wClear').onclick = () => { ictx.clearRect(0,0,W.size,W.size);
+                              W.passed = false; W.tries = 0; W.bestCov = 0; clearTimeout(W.checkTimer);
+                              $('wmsg').textContent = '「' + W.word[W.si] + '」' + eulReul(W.word[W.si]) + ' 따라 써 보세요'; $('wmsg').className = 'wmsg'; wRender(); };
+$('wSkip').onclick  = () => wNextSyllable();
+$('wNext').onclick  = () => {
+  if(W.mode === 'story') return storyNextPage();
+  S.quizIdx = (QUIZ.indexOf(W.word) + 1 + QUIZ.length) % QUIZ.length;
+  wOpen(QUIZ[S.quizIdx]);
+};
+$('wSpeak').onclick = () => {
+  if(W.mode !== 'story') return speak(W.word);
+  if($('write').classList.contains('reading')) narrate(0);
+  else speak(STORIES[W.story].pages[W.page].lines.join(' '));
+};
+$('wWrite').onclick = storyWritePhase;
+/* 동화가 한 편이면 바로 열고, 여러 편이면 고르게 한다. */
+function openPicker(){
+  const box = $('picklist');
+  box.innerHTML = '';
+  Object.keys(STORIES).forEach(k => {
+    const st = STORIES[k];
+    const b = document.createElement('button');
+    b.className = 'pickitem';
+    b.innerHTML = '<span class="pk">' + (st.emoji || '📖') + '</span><span>' + st.title + '</span>';
+    b.onclick = () => { $('picker').classList.remove('on'); storyOpen(k, 0); };
+    box.appendChild(b);
+  });
+  $('picker').classList.add('on');
+}
+$('pickClose').onclick = () => $('picker').classList.remove('on');
+$('tabStory').onclick = () => {
+  const keys = Object.keys(STORIES);
+  if(!keys.length) return;
+  if(keys.length === 1) storyOpen(keys[0], 0); else openPicker();
+};
+
+window.addEventListener('resize', () => {
+  setU();
+  render();
+  if(W.on){
+    const ink = inkCv.toDataURL();
+    wLayout();
+    const im = new Image();
+    im.onload = () => { ictx.drawImage(im, 0, 0, W.size, W.size); wRender(); };
+    im.src = ink;
+  }
+});
+
+setMode('free');
+</script>
+</body>
+</html>
