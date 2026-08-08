@@ -70,6 +70,90 @@ TEN = {a: f"{wa(NATIVE[a-1])} {eul(NATIVE[10-a-1])} 모으면 열!" for a in ran
 # ── 10. 숫자 쓰기 + 5. 계단에서 재사용 : "숫자 삼, 셋!" (1~20) ──
 DIGIT = [f"숫자 {SINO[i]}, {NATIVE[i]}!" for i in range(20)]
 
+# ════════════════════════════════════════════════════════════
+# 레벨 2 (6.5~7세 · 초1) — CCSS 1학년 표준 매핑
+#   십과낱개 K.NBT.1 · 묶음세기/숫자표 1.NBT · 뛰어세기 1.OA.5 · 홀짝 2.OA.3(선행)
+#   받아올림/내림 1.OA.6 · 세 수 1.OA.2 · 시계 1.MD.3 · 길이 1.MD.1/2
+# ════════════════════════════════════════════════════════════
+
+def _iga(w):  return w + ("이" if _bat(w) else "가")
+
+# 11. 십과 낱개 : 열 묶음 하나 + 낱개 k → 10+k
+TEEN = {k: dict(q=f"열 개 묶음 하나와 낱개 {NATIVE[k-1]}! 모두 몇 개일까?",
+                fact=f"열과 {eul(NATIVE[k-1])} 모으면 {SINO[9+k]}!") for k in range(1, 10)}
+
+# 12. 묶음 세기 : 십씩 n묶음 (10~50)
+TENS_WORD = {10:"십", 20:"이십", 30:"삼십", 40:"사십", 50:"오십"}
+
+# 13. 뛰어 세기 : [시작, 간격] — 수열 다섯 칸 중 하나 비움
+SKIP = [dict(step=2, seq=[2,4,6,8,10]),     dict(step=5, seq=[5,10,15,20]),
+        dict(step=10, seq=[10,20,30,40,50]), dict(step=2, seq=[10,12,14,16,18]),
+        dict(step=2, seq=[1,3,5,7,9]),       dict(step=10, seq=[10,20,30,40,50]),
+        dict(step=5, seq=[5,10,15,20]),      dict(step=2, seq=[12,14,16,18,20])]
+
+# 14. 홀짝 : 둘씩 짝짓기
+ODD_ROUNDS = [4, 5, 6, 7, 8, 9, 10, 3]
+ODD_FACT = {n: (f"{eun(NATIVE[n-1])} 둘씩 짝이 딱 맞아! 짝수야!" if n % 2 == 0
+                else f"{eun(NATIVE[n-1])} 하나가 남아! 홀수야!") for n in range(3, 11)}
+ODD_Q = "둘씩 짝을 지어 봐! 남는 친구가 있을까?"
+ODD_A = "짝이 맞아요"
+ODD_B = "하나 남아요"
+
+# 15. 받아올림 덧셈 (합 11~16) : 십 만들기 전략
+CARRY = []
+for a, b in [(9,4),(8,5),(9,6),(7,4),(8,6),(9,3),(6,5),(7,6)]:
+    s, r = a + b, a + b - 10
+    CARRY.append(dict(a=a, b=b, q=f"{SINO[a-1]} 더하기 {SINO[b-1]}!",
+                      fact=f"십을 만들고 {_iga(SINO[r-1])} 남아서 {SINO[s-1]}!"))
+
+# 16. 받아내림 뺄셈 (11~16 에서)
+BORROW = []
+for a, b in [(13,5),(12,6),(11,4),(14,5),(15,7),(13,8),(16,7),(12,5)]:   # 정답 8,6,7,9,8,5,9,7 — 한 답에 몰리지 않게
+    BORROW.append(dict(a=a, b=b, q=f"{SINO[a-1]} 빼기 {SINO[b-1]}!",
+                       fact=f"{SINO[a-1]} 빼기 {SINO[b-1]}는 {SINO[a-b-1]}!"))
+
+# 17. 세 수 더하기 (1.OA.2)
+TRIPLE = [
+    dict(n=[2,3,1], item="🍎", q="개",   text="사과가 두 개 있는데, 세 개 더 오고, 하나가 더 왔어요!"),
+    dict(n=[3,2,2], item="🍪", q="개",   text="쿠키가 세 개 있는데, 두 개 더 굽고, 두 개를 또 구웠어요!"),
+    dict(n=[1,4,2], item="⭐", q="개",   text="별이 하나 떠 있는데, 네 개가 더 뜨고, 두 개가 또 떴어요!"),
+    dict(n=[2,2,2], item="🌸", q="송이", text="꽃이 두 송이 피고, 두 송이 더 피고, 또 두 송이 피었어요!"),
+    dict(n=[4,3,2], item="🐚", q="개",   text="조개를 네 개 줍고, 세 개 더 줍고, 두 개를 또 주웠어요!"),
+    dict(n=[3,3,3], item="🎈", q="개",   text="풍선을 세 개 불고, 세 개 더 불고, 또 세 개를 불었어요!"),
+    dict(n=[5,2,3], item="🐤", q="마리", text="병아리 다섯 마리에, 두 마리가 오고, 세 마리가 더 왔어요!"),
+    dict(n=[2,4,2], item="🥕", q="개",   text="당근을 두 개 뽑고, 네 개 더 뽑고, 두 개를 또 뽑았어요!"),
+]
+
+# 18. 시계 보기 (정시)
+HOUR_WORD = ["한","두","세","네","다섯","여섯","일곱","여덟","아홉","열","열한","열두"]
+CLOCK = {h: f"{HOUR_WORD[h-1]} 시야!" for h in range(1, 13)}
+CLOCK_HOURS = [3, 7, 1, 9, 12, 5, 10, 6]
+CLOCK_Q = "짧은바늘을 잘 봐! 지금 몇 시일까?"
+
+# 19. 길이 재기
+LEN_QA = "더 긴 쪽을 골라 봐!"
+LEN_QB = "막대가 몇 칸일까? 세어 봐!"
+LEN_FACT = "나란히 놓고 재 보면 어느 게 긴지 알 수 있어!"
+LEN_ROUNDS = [dict(t="cmp", a=5, b=8), dict(t="unit", n=4), dict(t="cmp", a=9, b=6),
+              dict(t="unit", n=6), dict(t="cmp", a=4, b=7), dict(t="unit", n=8),
+              dict(t="cmp", a=10, b=7), dict(t="unit", n=5)]
+
+# 20. 숫자표 탐험 (1~20, 아래 칸 = +10)
+GRID_FACT = "옆으로 가면 일씩, 아래로 가면 십씩 커져!"
+
+INTRO2 = [
+    "열 개 묶음과 낱개! 십과 낱개로 세어 보자!",
+    "십씩 묶어 세면 빨라! 십, 이십, 삼십!",
+    "폴짝폴짝 뛰어 세기! 규칙을 찾아 봐!",
+    "둘씩 짝을 지어 보자! 짝수일까, 홀수일까?",
+    "십을 만들면 덧셈이 쉬워져!",
+    "큰 수 빼기! 십을 헤치면 돼!",
+    "세 번 더하기! 이야기를 잘 들어 봐!",
+    "째깍째깍! 시계 바늘을 읽어 보자!",
+    "어느 게 더 길까? 재어 보자!",
+    "숫자표에는 규칙이 숨어 있어!",
+]
+
 # ── 섹터 안내 (섹터 입장 시 1회) ──
 INTRO = [
     "별이 반짝! 몇 개인지 한눈에 맞혀 봐!",
@@ -128,14 +212,31 @@ def utterances():
     for t in PRAISE: add(t)
     for t in RETRY:  add(t)
     for t in PHRASE.values(): add(t)
+    # ── 레벨 2 ──
+    for v in TEEN.values(): add(v["q"]); add(v["fact"])
+    for t in TENS_WORD.values(): add(t)
+    for t in ODD_FACT.values(): add(t)
+    add(ODD_Q); add(ODD_A); add(ODD_B)
+    for v in CARRY: add(v["q"]); add(v["fact"])
+    for v in BORROW: add(v["q"]); add(v["fact"])
+    for v in TRIPLE: add(v["text"])
+    for t in CLOCK.values(): add(t)
+    add(CLOCK_Q); add(LEN_QA); add(LEN_QB); add(LEN_FACT); add(GRID_FACT)
+    for t in INTRO2: add(t)
     return want
 
 # ── 앱에 주입할 데이터 블록 (build_math.py 가 JSON 으로 심는다) ──
 def data():
-    return dict(level=1, native=NATIVE, sino=SINO, digit=DIGIT,
+    return dict(level=2, native=NATIVE, sino=SINO, digit=DIGIT,
                 feed=FEED, add=ADD, sub=SUB,
                 split=SPLIT, splitRounds=SPLIT_ROUNDS, ten=TEN,
-                intro=INTRO, praise=PRAISE, retry=RETRY, phrase=PHRASE)
+                intro=INTRO + INTRO2, praise=PRAISE, retry=RETRY, phrase=PHRASE,
+                teen=TEEN, tensWord=TENS_WORD, skip=SKIP,
+                oddRounds=ODD_ROUNDS, oddFact=ODD_FACT, oddQ=ODD_Q, oddA=ODD_A, oddB=ODD_B,
+                carry=CARRY, borrow=BORROW, triple=TRIPLE,
+                clock=CLOCK, clockHours=CLOCK_HOURS, clockQ=CLOCK_Q,
+                lenQA=LEN_QA, lenQB=LEN_QB, lenFact=LEN_FACT, lenRounds=LEN_ROUNDS,
+                gridFact=GRID_FACT)
 
 if __name__ == "__main__":
     u = utterances()

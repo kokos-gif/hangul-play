@@ -143,6 +143,69 @@ button{font-family:inherit;border:none;cursor:pointer;background:none}
 .wbtn{padding:calc(1.2*var(--u)) calc(2.6*var(--u));border-radius:calc(1.6*var(--u));
   background:#fff;box-shadow:0 calc(.5*var(--u)) 0 #e8b95e;
   font-size:calc(2.6*var(--u));font-weight:bold;color:#7a4a12}
+.wbtn.bad{animation:shake .35s;background:#ffe9e0}
+
+/* 레벨 토글 */
+#lvlrow{display:flex;gap:calc(1.6*var(--u));justify-content:center;padding-bottom:calc(1.4*var(--u))}
+.lvbtn{padding:calc(.7*var(--u)) calc(3*var(--u));border-radius:calc(1.4*var(--u));background:#fff;
+  box-shadow:0 calc(.4*var(--u)) 0 #e8b95e;font-size:calc(2.6*var(--u));font-weight:bold;
+  color:#7a4a12;opacity:.5}
+.lvbtn.on{opacity:1;background:#ffd35e}
+
+/* 십틀(ten-frame) · 묶음 */
+.tenframe{display:grid;grid-template-columns:repeat(5,calc(6.2*var(--u)));grid-auto-rows:calc(6.2*var(--u));
+  gap:calc(.5*var(--u));padding:calc(1*var(--u));background:#fff;border-radius:calc(1.6*var(--u));
+  box-shadow:0 calc(.4*var(--u)) calc(1*var(--u)) rgba(120,80,20,.15)}
+.tenframe .tc{display:flex;align-items:center;justify-content:center;font-size:calc(4.2*var(--u));
+  border:calc(.3*var(--u)) dashed #e0d0b0;border-radius:calc(.8*var(--u))}
+.loose{display:flex;gap:calc(.8*var(--u));flex-wrap:wrap;justify-content:center;max-width:calc(30*var(--u))}
+.loose .obj{font-size:calc(4.5*var(--u))}
+.frow{display:flex;align-items:center;gap:calc(2.4*var(--u))}
+.bundlerow{display:flex;gap:calc(1.6*var(--u));flex-wrap:wrap;justify-content:center}
+.bundle{display:grid;grid-template-columns:repeat(5,calc(2.4*var(--u)));gap:calc(.3*var(--u));
+  padding:calc(.9*var(--u));background:#fff;border:calc(.35*var(--u)) solid #f0d9a8;
+  border-radius:calc(1.2*var(--u));transition:transform .15s}
+.bundle span{font-size:calc(2*var(--u));line-height:1}
+.bundle.cnt{transform:scale(1.15);border-color:#ffd35e}
+
+/* 뛰어 세기 기차 · 숫자표 */
+.cars{display:flex;gap:calc(.8*var(--u))}
+.car{width:calc(9.5*var(--u));height:calc(9.5*var(--u));background:#a8d18d;border-radius:calc(1.2*var(--u));
+  display:flex;align-items:center;justify-content:center;font-size:calc(4.2*var(--u));
+  font-weight:bold;color:#2e5a1a}
+.car.miss{background:#ffd35e;color:#8a5a00}
+.ngrid{display:grid;grid-template-columns:repeat(10,calc(5.6*var(--u)));grid-auto-rows:calc(6.5*var(--u));
+  gap:calc(.4*var(--u))}
+.ngrid .nc{display:flex;align-items:center;justify-content:center;background:#fff;
+  border-radius:calc(.8*var(--u));font-size:calc(2.8*var(--u));font-weight:bold;color:#5a4020;
+  box-shadow:0 calc(.25*var(--u)) 0 #e8d9b8}
+.ngrid .nc.miss{background:#ffd35e;font-size:calc(3.4*var(--u))}
+
+/* 홀짝 짝꿍 상자 */
+.pairrow{display:flex;flex-wrap:wrap;gap:calc(1.2*var(--u));justify-content:center;max-width:calc(54*var(--u))}
+.pairbox{display:flex;gap:calc(.4*var(--u));padding:calc(.8*var(--u));background:#fff;
+  border-radius:calc(1.2*var(--u));box-shadow:0 calc(.3*var(--u)) 0 #e8d9b8}
+.pairbox .obj{font-size:calc(4.2*var(--u))}
+.pairbox.lone{background:#ffe9e0;animation:pulse 1s 2}
+
+/* 시계 */
+.clock{position:relative;width:calc(27*var(--u));height:calc(27*var(--u));background:#fff;
+  border-radius:50%;border:calc(.9*var(--u)) solid #f5c26b;
+  box-shadow:0 calc(.5*var(--u)) calc(1.2*var(--u)) rgba(120,80,20,.2)}
+.clock .cnum{position:absolute;font-size:calc(3*var(--u));font-weight:bold;color:#7a4a12;
+  transform:translate(-50%,-50%)}
+.clock .hand{position:absolute;left:50%;top:50%;border-radius:calc(1*var(--u));transform-origin:50% 100%}
+.clock .cdot{position:absolute;left:50%;top:50%;width:calc(1.8*var(--u));height:calc(1.8*var(--u));
+  background:#7a4a12;border-radius:50%;transform:translate(-50%,-50%)}
+
+/* 길이 막대 */
+.barcol{display:flex;flex-direction:column;gap:calc(2.4*var(--u));align-items:flex-start}
+.bar{height:calc(5*var(--u));border-radius:calc(1.6*var(--u));display:flex;overflow:hidden;
+  box-shadow:0 calc(.4*var(--u)) 0 #e8b95e;background:#fff;padding:0;border:none;cursor:pointer}
+.bar span{display:block;width:calc(4.5*var(--u));height:100%}
+.bar span:nth-child(odd){background:#ffb84d}
+.bar span:nth-child(even){background:#8ec8f0}
+.bar.bad{animation:shake .35s}
 
 /* 안내 문구 */
 .bigmsg{font-size:calc(3.2*var(--u));font-weight:bold;color:#7a4a12;text-align:center}
@@ -171,7 +234,13 @@ button{font-family:inherit;border:none;cursor:pointer;background:none}
     <button id="sndBtn">🔊</button>
   </div>
 
-  <div id="menu" class="show"><div id="mgrid"></div></div>
+  <div id="menu" class="show">
+    <div id="lvlrow">
+      <button class="lvbtn" data-l="1">⭐ 1단계</button>
+      <button class="lvbtn" data-l="2">⭐⭐ 2단계</button>
+    </div>
+    <div id="mgrid"></div>
+  </div>
 
   <div id="stage">
     <div id="spane">
@@ -274,12 +343,31 @@ const SECTORS = [
   {id:'sub',     level:1, title:'이야기 뺄셈',  img:'s08', rounds:10, intro:7},
   {id:'ten',     level:1, title:'10 만들기',    img:'s09', rounds:8,  intro:8},
   {id:'write',   level:1, title:'숫자 쓰기',    img:'s10', rounds:10, intro:9},
+  /* ── 레벨 2 (6.5~7세 · 초1) ── */
+  {id:'teen',    level:2, title:'십과 낱개',      img:'s11', rounds:8, intro:10},
+  {id:'tens',    level:2, title:'묶음 세기',      img:'s12', rounds:8, intro:11},
+  {id:'skip',    level:2, title:'뛰어 세기',      img:'s13', rounds:8, intro:12},
+  {id:'odd',     level:2, title:'홀짝 놀이',      img:'s14', rounds:8, intro:13},
+  {id:'carry',   level:2, title:'십 만들어 더하기', img:'s15', rounds:8, intro:14},
+  {id:'borrow',  level:2, title:'십 헤쳐 빼기',   img:'s16', rounds:8, intro:15},
+  {id:'triple',  level:2, title:'세 수 더하기',   img:'s17', rounds:8, intro:16},
+  {id:'clock',   level:2, title:'시계 보기',      img:'s18', rounds:8, intro:17},
+  {id:'length',  level:2, title:'길이 재기',      img:'s19', rounds:8, intro:18},
+  {id:'grid',    level:2, title:'숫자표 탐험',    img:'s20', rounds:8, intro:19},
 ];
 
-/* ── 진행 저장 : 레벨별로 나눠 저장한다 (안 되는 환경이면 조용히 넘어간다) ── */
-function loadDone(){ try{ return JSON.parse(localStorage.getItem('mathDone' + LEVEL)||'{}'); }catch(e){ return {}; } }
-function saveDone(m){ try{ localStorage.setItem('mathDone' + LEVEL, JSON.stringify(m)); }catch(e){} }
+/* ── 현재 단계(1단계=만6세 / 2단계=6.5~7세) · 진행 저장은 단계별로 나눈다 ── */
+let CUR = 1;
+try{ CUR = Math.min(LEVEL, +(localStorage.getItem('mathLevel')||1) || 1); }catch(e){}
+function loadDone(){ try{ return JSON.parse(localStorage.getItem('mathDone' + CUR)||'{}'); }catch(e){ return {}; } }
+function saveDone(m){ try{ localStorage.setItem('mathDone' + CUR, JSON.stringify(m)); }catch(e){} }
 let DONE = loadDone();
+function setLevel(l){
+  CUR = l;
+  try{ localStorage.setItem('mathLevel', String(l)); }catch(e){}
+  DONE = loadDone();
+  renderMenu();
+}
 
 /* ── 진행 상태 ──
    epoch = 화면 세대. 판이 걸어 둔 타이머가 화면 전환 뒤에 발화해 다음 판을 건드리는 사고를 막는다:
@@ -369,15 +457,20 @@ function showMenu(){
   renderMenu();
 }
 function renderMenu(){
+  document.querySelectorAll('.lvbtn').forEach(b => {
+    b.classList.toggle('on', +b.dataset.l === CUR);
+    b.onclick = () => { if(+b.dataset.l !== CUR) setLevel(+b.dataset.l); };
+  });
   const g = $('mgrid');
   g.innerHTML = '';
-  SECTORS.filter(s => s.level <= LEVEL).forEach((s, i) => {
+  const base = CUR === 2 ? 10 : 0;
+  SECTORS.filter(s => s.level === CUR).forEach((s, i) => {
     const c = document.createElement('button');
     c.className = 'mcard';
     const im = document.createElement('img');
     im.src = IMG[s.img] || ''; im.alt = s.title;
     const t = document.createElement('div');
-    t.className = 'mt'; t.textContent = (i+1) + '. ' + s.title;
+    t.className = 'mt'; t.textContent = (base + i + 1) + '. ' + s.title;
     c.appendChild(im); c.appendChild(t);
     if(DONE[s.id]){
       const d = document.createElement('div');
@@ -430,7 +523,7 @@ function roundDone(){
 function finishSector(){
   DONE[G.sec.id] = true; saveDone(DONE);
   $('ovlImg').src = IMG.fin || '';
-  const all = SECTORS.filter(s => s.level <= LEVEL).every(s => DONE[s.id]);
+  const all = SECTORS.filter(s => s.level === CUR).every(s => DONE[s.id]);
   const msg = all ? D.phrase.allDone : D.phrase.done;
   $('ovlMsg').textContent = msg;
   $('ovl').classList.add('show');
@@ -912,6 +1005,392 @@ ENGINES.write = function(r){
   /* window 에는 딱 한 번만 건다 — 라운드마다 걸면 리스너가 조용히 쌓인다 */
   if(!TR.upBound){ TR.upBound = true; window.addEventListener('mouseup', traceUp); }
   speak(digitSay(n));
+};
+
+/* ============================================================
+   레벨 2 엔진 10종 (6.5~7세 · 초1)
+   ============================================================ */
+/* 수를 소리로 : 1~20 은 "숫자 X, Y!", 30/40/50 은 십 단위 낱말, 0 은 영 */
+function sayNum(n, onEnd){
+  if(n === 0) return speak('영', onEnd);
+  if(n >= 1 && n <= 20) return speak(D.digit[n-1], onEnd);
+  if(D.tensWord[n]) return speak(D.tensWord[n], onEnd);
+  speak(String(n), onEnd);
+}
+/* 정답 시 : 과학앱과 같은 패턴 — 설명 한 줄이 있으면 그걸 읽는다 */
+function factOrPraise(fact, onEnd){
+  if(fact){ chime(); speak(fact, onEnd); }
+  else praise(onEnd);
+}
+/* 십틀(2x5) : filled 만큼 ⚪ 채워서 만든다 */
+function tenFrame(filled, em){
+  const f = document.createElement('div');
+  f.className = 'tenframe';
+  for(let i = 0; i < 10; i++){
+    const c = document.createElement('div');
+    c.className = 'tc'; c.textContent = i < filled ? (em || '⚪') : '';
+    f.appendChild(c);
+  }
+  return f;
+}
+/* 문자열 보기 버튼 줄 (시계의 "3시" 등 — numRow 는 숫자 전용이라 별도) */
+function strRow(opts, ans, onOk){
+  const row = document.createElement('div');
+  row.className = 'numrow';
+  opts.forEach(v => {
+    const b = document.createElement('button');
+    b.className = 'numbtn'; b.textContent = v;
+    if(String(v).length > 2) b.style.fontSize = 'calc(4.5*var(--u))';
+    b.onclick = () => {
+      if(G.busy) return;
+      if(v === ans){ G.busy = true; row.querySelectorAll('.numbtn').forEach(x => x.classList.add('off')); b.classList.remove('off','hint'); onOk(b); }
+      else{
+        b.classList.add('bad','off'); retryVoice();
+        if(++G.wrongs >= 2) row.querySelectorAll('.numbtn').forEach(x => { if(x.textContent === String(ans)) x.classList.add('hint'); });
+      }
+    };
+    row.appendChild(b);
+  });
+  return row;
+}
+
+/* ── 11. 십과 낱개 : 열 묶음 + 낱개 k = 10+k (K.NBT.1) ── */
+ENGINES.teen = function(r){
+  const KS = G.teenOrder || (G.teenOrder = shuffle([1,2,3,4,5,6,7,8,9]));
+  const k = KS[r % KS.length];
+  const t = D.teen[k];
+  const pa = $('parea');
+  pa.innerHTML = '';
+  bubble(t.q);
+  const row = document.createElement('div');
+  row.className = 'frow';
+  row.appendChild(tenFrame(10));
+  const loose = document.createElement('div');
+  loose.className = 'loose';
+  for(let i = 0; i < k; i++) loose.appendChild(objSpan('⚪', 'pop'));
+  row.appendChild(loose);
+  pa.appendChild(row);
+  pa.appendChild(numRow(choices(10 + k, 11, 19), 10 + k, () => factOrPraise(t.fact, roundDone)));
+  speak(t.q);
+};
+
+/* ── 12. 묶음 세기 : 십씩 n묶음 → 십, 이십, 삼십! (1.NBT.1) ── */
+const TENS_SEQ = [2, 3, 4, 5, 3, 4, 5, 2];
+ENGINES.tens = function(r){
+  const n = TENS_SEQ[r % TENS_SEQ.length];
+  const pa = $('parea');
+  pa.innerHTML = '';
+  bubble('십씩 묶음이 몇 개?');
+  const row = document.createElement('div');
+  row.className = 'bundlerow';
+  const bundles = [];
+  for(let i = 0; i < n; i++){
+    const b = document.createElement('div');
+    b.className = 'bundle';
+    for(let j = 0; j < 10; j++){ const s = document.createElement('span'); s.textContent = '⚪'; b.appendChild(s); }
+    bundles.push(b); row.appendChild(b);
+  }
+  pa.appendChild(row);
+  /* 묶음을 하나씩 짚으며 십·이십·삼십… 으로 세어 준다 */
+  let i = 0;
+  const step = () => {
+    if(i >= n){
+      later(() => {
+        bubble(D.phrase['allQ개']); speak(D.phrase['allQ개']);
+        const opts = shuffle([10,20,30,40,50]).slice(0,3);
+        if(opts.indexOf(n*10) < 0) opts[0] = n*10;
+        pa.appendChild(strRow(shuffle(opts.slice()), n*10, () => {
+          chime(); speak(D.tensWord[n*10], () => praise(roundDone));
+        }));
+      }, 300);
+      return;
+    }
+    bundles[i].classList.add('cnt');
+    if(i > 0) bundles[i-1].classList.remove('cnt');
+    beep(500 + i*60, .12, 'triangle');
+    speak(D.tensWord[(i+1)*10], () => later(step, 150));
+    i++;
+  };
+  later(step, 400);
+};
+
+/* ── 13. 뛰어 세기 : 수열의 빈 칸 (1.OA.5) ── */
+ENGINES.skip = function(r){
+  const sq = D.skip[r % D.skip.length];
+  const seq = sq.seq, step = sq.step;
+  const missIdx = 1 + Math.floor(Math.random() * (seq.length - 2));
+  const ans = seq[missIdx];
+  const pa = $('parea');
+  pa.innerHTML = '';
+  bubble(D.phrase.missQ);
+  const cars = document.createElement('div');
+  cars.className = 'cars';
+  seq.forEach((v, i) => {
+    const c = document.createElement('div');
+    c.className = 'car' + (i === missIdx ? ' miss' : '');
+    c.textContent = i === missIdx ? '❓' : v;
+    cars.appendChild(c);
+  });
+  pa.appendChild(cars);
+  /* 오답 보기는 한 칸 간격 어긋난 수 — 뛰어 세기의 함정을 그대로 보기로 쓴다 */
+  const opts = [ans];
+  [ans - step, ans + step, ans - 1, ans + 1].forEach(v => {
+    if(opts.length < 3 && v > 0 && seq.indexOf(v) < 0 && opts.indexOf(v) < 0) opts.push(v);
+  });
+  pa.appendChild(strRow(shuffle(opts), ans, () => {
+    cars.children[missIdx].textContent = ans;
+    cars.children[missIdx].classList.remove('miss');
+    chime(); sayNum(ans, () => praise(roundDone));
+  }));
+  speak(D.phrase.missQ);
+};
+
+/* ── 14. 홀짝 : 둘씩 짝짓기 (2.OA.3 선행) ── */
+ENGINES.odd = function(r){
+  const n = D.oddRounds[r % D.oddRounds.length];
+  const pa = $('parea');
+  pa.innerHTML = '';
+  bubble(D.oddQ);
+  const row = document.createElement('div');
+  row.className = 'pairrow';
+  let lone = null;
+  for(let i = 0; i < Math.floor(n/2); i++){
+    const p = document.createElement('div');
+    p.className = 'pairbox';
+    p.appendChild(objSpan('🐥')); p.appendChild(objSpan('🐥'));
+    row.appendChild(p);
+  }
+  if(n % 2){
+    lone = document.createElement('div');
+    lone.className = 'pairbox';
+    lone.appendChild(objSpan('🐥'));
+    row.appendChild(lone);
+  }
+  pa.appendChild(row);
+  const mkBtn = (label, ok) => {
+    const b = document.createElement('button');
+    b.className = 'wbtn'; b.textContent = label;
+    b.onclick = () => {
+      if(G.busy) return;
+      if(ok){
+        G.busy = true;
+        if(lone) lone.classList.add('lone');
+        factOrPraise(D.oddFact[n], roundDone);
+      }else{ b.classList.add('bad'); retryVoice(); }
+    };
+    return b;
+  };
+  const btns = document.createElement('div');
+  btns.className = 'wbtns';
+  btns.appendChild(mkBtn(D.oddA, n % 2 === 0));
+  btns.appendChild(mkBtn(D.oddB, n % 2 === 1));
+  pa.appendChild(btns);
+  speak(D.oddQ);
+};
+
+/* ── 15. 십 만들어 더하기 (1.OA.6) : 9+4 → 낱개가 십틀을 채우는 걸 보여준다 ── */
+ENGINES.carry = function(r){
+  const p = D.carry[r % D.carry.length];
+  const pa = $('parea');
+  pa.innerHTML = '';
+  bubble(p.q);
+  const row = document.createElement('div');
+  row.className = 'frow';
+  const frame = tenFrame(p.a);
+  const loose = document.createElement('div');
+  loose.className = 'loose';
+  for(let i = 0; i < p.b; i++) loose.appendChild(objSpan('🔵'));
+  row.appendChild(frame); row.appendChild(loose);
+  pa.appendChild(row);
+  const ans = p.a + p.b;
+  pa.appendChild(numRow(choices(ans, 11, 16), ans, () => {
+    /* 낱개가 십틀 빈 칸으로 옮겨 가 십이 완성되는 애니메이션 */
+    const cells = frame.querySelectorAll('.tc');
+    let i = p.a;
+    const fill = () => {
+      if(i >= 10){ later(() => factOrPraise(p.fact, roundDone), 300); return; }
+      cells[i].textContent = '🔵';
+      if(loose.lastChild) loose.removeChild(loose.lastChild);
+      beep(600 + i*40, .12, 'triangle');
+      i++;
+      later(fill, 250);
+    };
+    fill();
+  }));
+  speak(p.q);
+};
+
+/* ── 16. 십 헤쳐 빼기 (1.OA.6) : 13-5 → 낱개부터 덜고 십틀을 헤친다 ── */
+ENGINES.borrow = function(r){
+  const p = D.borrow[r % D.borrow.length];
+  const pa = $('parea');
+  pa.innerHTML = '';
+  bubble(p.q);
+  const row = document.createElement('div');
+  row.className = 'frow';
+  const frame = tenFrame(10);
+  const loose = document.createElement('div');
+  loose.className = 'loose';
+  for(let i = 0; i < p.a - 10; i++) loose.appendChild(objSpan('⚪'));
+  row.appendChild(frame); row.appendChild(loose);
+  pa.appendChild(row);
+  const ans = p.a - p.b;
+  pa.appendChild(numRow(choices(ans, 4, 9), ans, () => {
+    let left = p.b, i = 0;
+    const cells = frame.querySelectorAll('.tc');
+    const take = () => {
+      if(left <= 0){ later(() => factOrPraise(p.fact, roundDone), 300); return; }
+      if(loose.lastChild) loose.removeChild(loose.lastChild);
+      else{ cells[9 - i].textContent = ''; i++; }
+      beep(500 - (p.b - left)*30, .12, 'sine');
+      left--;
+      later(take, 280);
+    };
+    take();
+  }));
+  speak(p.q);
+};
+
+/* ── 17. 세 수 더하기 (1.OA.2) : 이야기로 세 무리가 차례로 온다 ── */
+ENGINES.triple = function(r){
+  const q = D.triple[r % D.triple.length];
+  const pa = $('parea');
+  pa.innerHTML = '';
+  bubble(q.text);
+  const box = document.createElement('div');
+  box.className = 'objbox';
+  for(let i = 0; i < q.n[0]; i++) box.appendChild(objSpan(q.item));
+  pa.appendChild(box);
+  const ans = q.n[0] + q.n[1] + q.n[2];
+  speak(q.text, () => {
+    /* 둘째·셋째 무리를 하나씩 등장시킨다. 무리 사이에는 잠깐 쉬어 "또 온다"가 보이게. */
+    let added = 0;
+    const total = q.n[1] + q.n[2];
+    const tick = () => {
+      if(added >= total){
+        later(() => {
+          const qKey = 'allQ' + q.q;
+          bubble(D.phrase[qKey]); speak(D.phrase[qKey]);
+          pa.appendChild(numRow(choices(ans, 5, 10), ans, () => {
+            countAlong([].slice.call(box.children), () => praise(roundDone));
+          }));
+        }, 400);
+        return;
+      }
+      box.appendChild(objSpan(q.item, 'pop'));
+      beep(600 + added*40, .12, 'triangle');
+      added++;
+      later(tick, added === q.n[1] ? 750 : 400);
+    };
+    later(tick, 350);
+  });
+};
+
+/* ── 18. 시계 보기 (1.MD.3 정시) ── */
+ENGINES.clock = function(r){
+  const h = D.clockHours[r % D.clockHours.length];
+  const pa = $('parea');
+  pa.innerHTML = '';
+  bubble(D.clockQ);
+  const ck = document.createElement('div');
+  ck.className = 'clock';
+  [[12,'50%','8%'],[3,'92%','50%'],[6,'50%','92%'],[9,'8%','50%']].forEach(nn => {
+    const s = document.createElement('div');
+    s.className = 'cnum'; s.textContent = nn[0];
+    s.style.left = nn[1]; s.style.top = nn[2];
+    ck.appendChild(s);
+  });
+  const mh = document.createElement('div');            /* 긴바늘 : 12 */
+  mh.className = 'hand';
+  mh.style.width = 'calc(1*var(--u))'; mh.style.height = 'calc(9.5*var(--u))';
+  mh.style.background = '#c86a4a';
+  mh.style.margin = 'calc(-9.5*var(--u)) 0 0 calc(-.5*var(--u))';
+  const hh = document.createElement('div');            /* 짧은바늘 : 시 */
+  hh.className = 'hand';
+  hh.style.width = 'calc(1.7*var(--u))'; hh.style.height = 'calc(6.5*var(--u))';
+  hh.style.background = '#4a67c8';
+  hh.style.margin = 'calc(-6.5*var(--u)) 0 0 calc(-.85*var(--u))';
+  hh.style.transform = 'rotate(' + (h % 12) * 30 + 'deg)';
+  const dot = document.createElement('div'); dot.className = 'cdot';
+  ck.appendChild(mh); ck.appendChild(hh); ck.appendChild(dot);
+  pa.appendChild(ck);
+  const opts = [h];
+  let guard = 0;
+  while(opts.length < 3 && guard++ < 40){
+    const c = 1 + Math.floor(Math.random() * 12);
+    if(opts.indexOf(c) < 0) opts.push(c);
+  }
+  pa.appendChild(strRow(shuffle(opts.map(v => v + '시')), h + '시', () => {
+    chime(); speak(D.clock[h], () => praise(roundDone));
+  }));
+  speak(D.clockQ);
+};
+
+/* ── 19. 길이 재기 (1.MD.1 비교 · 1.MD.2 단위 재기) ── */
+ENGINES.length = function(r){
+  const rd = D.lenRounds[r % D.lenRounds.length];
+  const pa = $('parea');
+  pa.innerHTML = '';
+  if(rd.t === 'cmp'){
+    bubble(D.lenQA);
+    const col = document.createElement('div');
+    col.className = 'barcol';
+    const mk = len => {
+      const b = document.createElement('button');
+      b.className = 'bar';
+      for(let i = 0; i < len; i++) b.appendChild(document.createElement('span'));
+      b.onclick = () => {
+        if(G.busy) return;
+        if(len === Math.max(rd.a, rd.b)){
+          G.busy = true;
+          factOrPraise(D.lenFact, roundDone);
+        }else{ b.classList.add('bad'); retryVoice(); }
+      };
+      return b;
+    };
+    col.appendChild(mk(rd.a)); col.appendChild(mk(rd.b));
+    pa.appendChild(col);
+    speak(D.lenQA);
+  }else{
+    bubble(D.lenQB);
+    const b = document.createElement('div');
+    b.className = 'bar';
+    for(let i = 0; i < rd.n; i++) b.appendChild(document.createElement('span'));
+    pa.appendChild(b);
+    pa.appendChild(numRow(choices(rd.n, 3, 10), rd.n, () => {
+      countAlong([].slice.call(b.children), () => praise(roundDone));
+    }));
+    speak(D.lenQB);
+  }
+};
+
+/* ── 20. 숫자표 탐험 (1.NBT 규칙 : 옆 +1, 아래 +10) ── */
+ENGINES.grid = function(r){
+  const pa = $('parea');
+  pa.innerHTML = '';
+  bubble(D.phrase.missQ);
+  const missRow = r % 2;                       /* 짝수 판 = 윗줄(+1 규칙), 홀수 판 = 아랫줄(+10 규칙) */
+  const miss = missRow === 0 ? 2 + Math.floor(Math.random()*8)
+                             : 12 + Math.floor(Math.random()*8);
+  const g = document.createElement('div');
+  g.className = 'ngrid';
+  for(let v = 1; v <= 20; v++){
+    const c = document.createElement('div');
+    c.className = 'nc' + (v === miss ? ' miss' : '');
+    c.textContent = v === miss ? '❓' : v;
+    g.appendChild(c);
+  }
+  pa.appendChild(g);
+  pa.appendChild(numRow(choices(miss, missRow === 0 ? 1 : 11, missRow === 0 ? 10 : 20), miss, () => {
+    g.children[miss - 1].textContent = miss;
+    g.children[miss - 1].classList.remove('miss');
+    chime();
+    sayNum(miss, () => {
+      if(r === 1 || r === 5) speak(D.gridFact, roundDone);
+      else praise(roundDone);
+    });
+  }));
+  speak(D.phrase.missQ);
 };
 
 /* ── 시작 ── */

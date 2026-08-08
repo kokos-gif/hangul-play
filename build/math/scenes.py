@@ -145,6 +145,57 @@ SCENES = [
          prompt=(f"{BOY} drawing big shapes in the air with a sparkling magic pencil that leaves a glowing "
                  "golden trail, stars swirling around him in a twilight sky, "
                  "deep violet and glowing gold palette, magical twilight, wonder inspired mood, " + STYLE)),
+    # ════════ 레벨 2 (6.5~7세) ════════
+    # ── 11. 십과 낱개 — 인어공주 진주 묶음 ──
+    dict(n="s11",
+         prompt=(f"{GIRL} underwater proudly holding up a finished pearl necklace ring while extra loose pearls "
+                 "float beside it in a small open shell, curious seahorse watching, coral garden, "
+                 "pearl white and lagoon blue palette, soft shimmering light, tidy organized mood, " + STYLE)),
+    # ── 12. 묶음 세기 — 돼지 사과 바구니 ──
+    dict(n="s12",
+         prompt=(f"{PIGS} stacking identical wooden baskets brimming with red apples into neat rows on a farm cart, "
+                 "autumn orchard, falling leaves, "
+                 "apple red and hay gold palette, crisp harvest daylight, industrious cheerful mood, " + STYLE)),
+    # ── 13. 뛰어 세기 — 토끼 폴짝 징검다리 ──
+    dict(n="s13",
+         prompt=(f"{HARE} leaping in a big joyful arc across evenly spaced stepping stones over a sparkling brook, "
+                 f"{TORT} cheering from the bank, dotted motion arc in the air, "
+                 "spring green and stream blue palette, lively morning light, bouncing playful mood, " + STYLE)),
+    # ── 14. 홀짝 — 브레멘 짝꿍 춤 ──
+    dict(n="s14",
+         prompt=(f"{BAND} dancing in pairs at a barn dance, one animal comically left alone looking for a partner "
+                 "with big puppy eyes, lanterns and bunting, "
+                 "festive amber and plum palette, warm lantern light, funny endearing mood, " + STYLE)),
+    # ── 15. 십 만들어 더하기 — 피노키오 구슬 상자 ──
+    dict(n="s15",
+         prompt=(f"{BOY} at a workbench sliding marbles into a neat wooden tray while extra marbles wait beside it, "
+                 "a warm workshop with shavings and tools, one marble rolling toward the tray, "
+                 "walnut brown and marble blue palette, cozy workshop light, focused clever mood, " + STYLE)),
+    # ── 16. 십 헤쳐 빼기 — 늑대 만두 접시 ──
+    dict(n="s16",
+         prompt=(f"{WOLF} sheepishly holding chopsticks over an emptying plate of dumplings at a picnic table, "
+                 f"{P1} pointing at the plate in mock outrage, steam curls, "
+                 "cream and forest green palette, soft afternoon light, comic caught-in-the-act mood, " + STYLE)),
+    # ── 17. 세 수 더하기 — 병아리 행렬 ──
+    dict(n="s17",
+         prompt=("three small parades of fluffy yellow chicks marching from different paths to join one happy "
+                 "gathering at a feeder, a mother hen conducting like a maestro, farmyard, "
+                 "sunflower yellow and grass green palette, bright midday light, converging cheerful mood, " + STYLE)),
+    # ── 18. 시계 보기 — 신데렐라 자정 시계 ──
+    dict(n="s18",
+         prompt=(f"{RAGS} looking up in awe at a huge friendly grandfather clock with an ornate face and swinging "
+                 "pendulum, a little mouse pointing at the clock hands, candlelit hall, "
+                 "midnight blue and brass gold palette, dramatic candlelight, ticking urgent-but-fun mood, " + STYLE)),
+    # ── 19. 길이 재기 — 거북이와 토끼 줄자 ──
+    dict(n="s19",
+         prompt=(f"{TORT} and {HARE} stretching a striped measuring ribbon between them to measure a giant "
+                 "carrot lying on the grass, both squinting carefully, clover meadow, "
+                 "carrot orange and clover green palette, clear bright daylight, careful curious mood, " + STYLE)),
+    # ── 20. 숫자표 탐험 — 피노키오 보물 지도 ──
+    dict(n="s20",
+         prompt=(f"{BOY} and {GIRL} crouching over a big checkered game board path winding through a meadow like "
+                 "a treasure map, wooden pawns on squares, a little flag at the end, "
+                 "parchment cream and meadow green palette, adventurous afternoon light, explorer mood, " + STYLE)),
 ]
 
 assert len({s["n"] for s in SCENES}) == len(SCENES)
