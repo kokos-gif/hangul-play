@@ -1,21 +1,67 @@
-# 한글 조합 놀이 + 수 놀이
+# 한글 조합 놀이 + 수 놀이 + 과학 놀이 + 음악 놀이 + 미술 놀이 + AI 탐험대 + 코딩 놀이터
 
-6살 아이용 학습 앱 두 개. 각각 **파일 하나**만 갤럭시탭에 넣으면 완전 오프라인으로 동작한다
+6~7살 아이용 학습 앱 일곱 개. 각각 **파일 하나**만 갤럭시탭에 넣으면 완전 오프라인으로 동작한다
 (삽화·음성·코드 전부 내장, 외부 참조 0건).
 
-- `index_g.html` — 한글 : 자유 놀이 · 그림 낱말(퀴즈 69) · 🔤 첫소리 · ✍️ 써보기 · 📖 동화
+- `index_g.html` — 한글 : 자유 놀이 · 그림 낱말(퀴즈 99) · 🔤 첫소리 · ✍️ 써보기 · 📖 동화
 - `math.html` — 수학 : 10섹터 (직산→세기→양·숫자→비교→순서→가르기→덧셈→뺄셈→10보수→숫자쓰기).
   CCSS 유치원 표준 대조 완료. 빌드/문제/레벨2 계획 = `build/math/` (`build_math.py`, `PLAN.md` 참조).
   음성 검수 : `python review_tts.py` → check_tts.html 열어 듣고 → redo.txt 저장 → `python tts_math.py redo.txt` → 재빌드.
-- `science.html` — 과학 : NGSS 유치원~1학년 성취기준 10섹터 (아기와엄마 1-LS3 · 먹이 K-LS1 ·
+- `science.html` — 과학 : NGSS 유치원~1학년 핵심 개념과 연결한 10섹터 (아기와엄마 1-LS3 · 먹이 K-LS1 ·
   서식지 K-ESS3 · 몸의비밀 1-LS1 · 날씨 K-ESS2/3 · 해와그늘 K-PS3 · 낮과밤 1-ESS1 ·
   그림자 1-PS4-2 · 힘 K-PS2 · 소리 1-PS4-1). 빌드 = `build/science/build_science.py`.
   엔진 3종(3지선다·두 바구니·그림자)이 content.py 데이터로 움직인다 — 문제 수정은 content.py 만.
+  NGSS 표기는 성취기준을 앱만으로 달성한다는 뜻이 아니라 **핵심 개념 연결**을 뜻한다.
+- `music.html` — 음악 : 만 6~7세용 10섹터(일정박·멈춤 반응·리듬 모방·빠르기·셈여림·음높이·
+  가락 방향·같고 다름·말 리듬·4칸 작곡). Web Audio로 소리를 즉석 합성하며 완전 오프라인으로 동작한다.
+  연구 근거와 설계 = `build/music/PLAN.md`, 빌드 = `build/music/build_music.py`.
+- `art.html` — 미술 : Art Institute of Chicago가 CC0 퍼블릭 도메인으로 공개한 해외 명화 12점으로
+  관찰·색·선·모양·공간·빛·이야기·기법·비교·큐레이션을 익히는 10섹터 80라운드.
+  작품 출처와 연구 근거 = `build/art/PLAN.md`, 빌드 = `build/art/build_art.py`.
+- `ai.html` — AI : AI4K12 K–2 초안 지침과 CSTA Level 1A에 연결한 10섹터 80라운드.
+  인식·센서·학습자료·분류·시험·딥러닝·LLM·공정성·사실 확인·개인정보 안전을 외부 AI 접속 없이 익힌다.
+  연구 근거와 설계 = `build/ai/PLAN.md`, 빌드 = `build/ai/build_ai.py`.
+- `coding.html` — 코딩 : CSTA Level 1A(K–2, 만 5~7세)에 연결한 10섹터 80라운드.
+  정확한 명령·순서·방향·반복·조건 맛보기·문제 분해·디버깅·자료 저장·이야기 계획·책임 있는 제작을 익힌다.
+  연구 근거와 설계 = `build/coding/PLAN.md`, 빌드 = `build/coding/build_coding.py`.
+
+## 음성 — Supertonic 3 완전 로컬 모드
+
+현재 폴더의 일곱 앱은 API 키나 인터넷 호출 없이 로컬 Supertonic 3로 음성을 만든다.
+기본 목소리는 한국어 여성 `F1`, 속도 0.95, 품질 10단계이며 설정은 `build/tts_config.json` 한 곳에서 관리한다.
+모델 원본은 `%USERPROFILE%\.cache\supertonic3`에서 읽고, 앱에는 재생용 MP3만 내장한다.
+
+```powershell
+# 전체 과목의 기존 음성을 로컬 음성으로 처음 교체할 때
+.\tts_local.cmd all --reset
+
+# 이후 새 문장만 추가
+.\tts_local.cmd all
+
+# 한 과목만 생성하거나 특정 문장을 다시 생성
+.\tts_local.cmd music
+.\tts_local.cmd math --redo build\math\redo.txt
+```
+
+기존 과목 폴더의 `tts_math.py` 같은 명령도 같은 공통 로컬 엔진을 호출한다. 중간에 종료해도
+한 묶음마다 저장하므로 다시 실행하면 이어서 만든다. 생성 이력과 공급자 정보는
+`assets/tts_manifest.json`에 기록되어 서로 다른 공급자의 음성이 실수로 섞이지 않게 한다.
+
+새 PC에서는 다음처럼 환경을 준비한다. MP3 변환용 `ffmpeg`가 PATH에 있어야 하며, Supertonic 3 모델은
+`~/.cache/supertonic3`에 미리 받아 두거나 현재 PC의 캐시를 복사한다. 제작 중 모델을 자동 다운로드하지
+않으므로 네트워크가 끊겨 있어도 동작하고, 모델 누락 시에는 합성을 시작하지 않는다.
+
+```powershell
+python -m venv .venv-supertonic
+.\.venv-supertonic\Scripts\python.exe -m pip install -r build\requirements-tts.txt
+```
+
+Supertonic 모델의 OpenRAIL-M 이용 조건과 음성 스타일의 동의·사칭 금지 조건은 배포 전 함께 확인한다.
 
 ## 동화 넣고 빼기
 
 ```
-build/include.json   ←  ["cinderella", "pinocchio"]  원하는 조합으로 고친다
+build/include.json   ←  ["mermaid", "pigs3", "tortoise"]  원하는 조합으로 고친다
 ```
 
 ```bash
@@ -26,26 +72,26 @@ python build.py      #  → ../index_g.html
 빌드가 알아서 하는 것 : 낱말이 DICT 에 있는지 검사(없으면 중단) · 동화끼리 겹치는 낱말 경고 ·
 **미포함 동화의 음성 자동 제외** · 삽화 webp 변환 + ComfyUI 메타데이터 제거.
 
-준비된 동화 (`build/stories/`, 편당 약 1.7MB):
+준비된 동화 (`build/stories/`):
 
 | key | 제목 | 낱말 |
 |---|---|---|
-| cinderella | 👠 신데렐라 | 불 쥐 달 요정 호박 말 손 시계 구두 반지 |
-| pinocchio | 🪆 피노키오 | 나무 인형 별 요정 책 여우 코 바다 고래 집 |
-| mermaid | 🧜 인어공주 | 바다 인어 돌고래 돛단배 왕자 문어 발 성 하트 해 |
-| pigs3 | 🐷 아기돼지 삼형제 | 돼지 새 나무 집 늑대 문 불 물 밥 꽃 |
-| tortoise | 🐢 토끼와 거북이 | 토끼 거북이 해 산 나무 개미 달팽이 왕관 무지개 하트 |
+| cinderella | 👠 신데렐라 (현재 미포함) | 불 쥐 달 요정 호박 말 손 시계 구두 반지 |
+| mermaid | 🧜 인어공주 (현재 포함·장당 2이미지) | 바다 인어 돌고래 돛단배 왕자 문어 발 성 하트 해 |
+| pigs3 | 🐷 아기돼지 삼형제 (현재 포함·장당 2이미지) | 돼지 새 나무 집 늑대 문 불 물 밥 꽃 |
+| tortoise | 🐢 토끼와 거북이 (현재 포함·장당 2이미지) | 토끼 거북이 해 산 나무 개미 달팽이 왕관 무지개 하트 |
 | bremen | 🎸 브레멘 음악대 | 말 강아지 고양이 닭 달 집 기타 북 문 종 |
 
-용량 기준 : 6편 전부 약 12.6MB. 갤럭시탭 Advanced2(3GB RAM) 실질 목표 15MB, 상한 20MB.
+피노키오는 새 삽화로 다시 만들 예정이라 현재 프로젝트에서 제거했다. 현재 포함한 3편은 각 10장 이야기이며,
+한 장의 낭독 중간에 그림이 한 번 바뀌어 편당 실제 이미지 20장을 사용한다.
 
 ## 새 동화 만들기
 
 1. `build/stories/<key>.py` 작성 — 기존 파일 형식 그대로 (TITLE·EMOJI·KEY·PAGES 10장).
    장마다 카메라·시간대·조명·색조를 다르게 지정할 것 (안 그러면 10장이 비슷하게 나온다).
    낱말은 반드시 `code.html` 의 DICT 에 있는 것으로.
-2. 삽화 생성 (ComfyUI 켜 둘 것) : `python gen.py 1 <key>` → `assets/img/<key>/`
-   ※ Lightning 4step 은 시드를 바꿔도 구도가 거의 같아 후보를 여러 장 뽑을 이유가 없다.
+2. 삽화 생성 (ComfyUI 켜 둘 것) : `python gen.py 2 <key>` → `assets/img/<key>/`
+   장당 2이미지 전환을 쓸 동화는 모듈에 `FRAMES = 2`를 두고, 서로 다른 후보가 두 장 이상 있어야 한다.
 3. 음성 생성 : `python tts_extra.py <key>` → `assets/voice.json` 에 추가 (있는 문장은 건너뜀)
 4. `include.json` 에 key 추가 → `python build.py`
 
@@ -56,8 +102,10 @@ build/            빌드 도구 (깃에 포함)
   code.html         앱 본체 (토큰 3개 자리에 빌드가 데이터 주입)
   build.py          조립
   gen.py            ComfyUI 삽화 생성 (qwen 2512 + Lightning 4step, 1024×768)
-  tts_extra.py      ElevenLabs 음성 생성 (voice uyVNoMrnUku1dZyVEXwD)
-  make_voice.mjs    전체 음성 일괄 생성 (초기 구축용)
+  tts_supertonic.py 공통 Supertonic 3 로컬 음성 엔진
+  tts_config.json   목소리·속도·품질·출력 설정
+  tts_extra.py      동화 음성 호환 실행기
+  make_voice.mjs    기존 Node 명령 호환 실행기
   sheet.py          삽화 후보 고르기 시트 (후보 여러 장일 때만)
   stories/*.py      이야기 모듈
   include.json      담을 동화 목록
@@ -66,13 +114,29 @@ assets/           생성 자산 (깃 제외 — PNG 원본 67MB + voice.json 5.8
 index_g.html      빌드 결과 (깃 제외)
 ```
 
-`assets/` 를 잃어버리면 : 삽화는 `gen.py`, 음성은 `tts_extra.py` + `make_voice.mjs` 로 재생성
-(ElevenLabs 약 2,400자, ComfyUI 편당 10~20분).
+`assets/` 를 잃어버리면 : 삽화는 `gen.py`, 음성은 루트의 `tts_local.cmd all --reset`으로 재생성한다.
+음성은 로컬에서 비용 없이 만들며, ComfyUI 삽화는 편당 약 10~20분 걸린다.
+
+## 검사와 배포 빌드
+
+```bash
+python build/validate.py --assets  # 문제 구조·조사·음성 누락 검사
+$env:STRICT_VOICE='1'             # PowerShell: 음성 누락 시 빌드 중단
+python build/math/build_math.py
+python build/science/build_science.py
+python build/music/build_music.py
+python build/art/build_art.py
+python build/ai/build_ai.py
+python build/coding/build_coding.py
+```
+
+`assets/` 와 완성 HTML은 용량 때문에 깃에서 제외된다. 다른 PC에서도 같은 결과를 재현하려면
+이 폴더와 배포 HTML을 별도로 백업하고, 배포본에는 SHA-256 체크섬을 함께 보관한다.
 
 ## 주의 (한 번 밟은 함정들)
 
 - **써보기 채점** : 채점 마스크는 `SCORE_W=0`(글자 심만). 표시용 굵기(GUIDE)로 채점하면
   완벽하게 따라 써도 coverage 상한이 0.46 이라 통과가 불가능하다.
 - **자판 그리드** : `auto-fit` 필수. `auto-fill` 은 빈 트랙을 만들어 키를 좁게 가둔다.
-- ElevenLabs 키는 TTS 전용 제한키 — 목소리 목록 조회(`voices_read`)가 안 된다.
+- 음성 스타일을 바꾸면 과목마다 섞지 말고 `tts_local.cmd all --reset --voice F2`처럼 전체를 다시 만든다.
 - 갤럭시탭은 dpr 2 라 CSS 뷰포트가 960×560. `--u` 는 setU() 가 계산해 CSS 변수로 넣는다.

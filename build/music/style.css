@@ -1,0 +1,42 @@
+/* 음악 앱 전용 조작 요소 */
+.musicbox{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:calc(1.6*var(--u));min-height:0}
+.listenbtn,.musicbtn{border:none;border-radius:calc(2*var(--u));padding:calc(1.2*var(--u)) calc(2.2*var(--u));
+  background:#7751bd;color:#fff;font:inherit;font-size:calc(2.5*var(--u));font-weight:bold;
+  box-shadow:0 calc(.5*var(--u)) 0 #51338b;cursor:pointer}
+.listenbtn:active,.musicbtn:active{transform:translateY(calc(.3*var(--u)))}
+.listenbtn:disabled,.musicbtn:disabled{opacity:.45;transform:none}
+.musicchoices{display:flex;gap:calc(1.5*var(--u));justify-content:center;flex-wrap:wrap}
+.musicchoice{min-width:calc(15*var(--u));min-height:calc(9*var(--u));padding:calc(1*var(--u));
+  border-radius:calc(2*var(--u));background:#fff;color:#5b367f;font:inherit;
+  font-size:calc(2.3*var(--u));font-weight:bold;box-shadow:0 calc(.5*var(--u)) 0 #c4afe8}
+.musicchoice .mi{display:block;font-size:calc(4*var(--u));line-height:1.2}
+.musicchoice.bad{background:#ffe5e5;color:#b43e3e;animation:shake .35s}
+.musicchoice.hint{outline:calc(.5*var(--u)) solid #f1ba39;animation:pulse .75s infinite}
+.musicchoice.off{opacity:.35;pointer-events:none}
+.beatlights{display:flex;gap:calc(1.2*var(--u));min-height:calc(5*var(--u));align-items:center}
+.beatlight{width:calc(3.7*var(--u));height:calc(3.7*var(--u));border-radius:50%;background:#ddd0ee;
+  box-shadow:inset 0 calc(-.4*var(--u)) 0 rgba(0,0,0,.1)}
+.beatlight.on{background:#ffc94a;transform:scale(1.18)}
+.tapbtn{width:calc(23*var(--u));height:calc(15*var(--u));border-radius:50%;background:#ff88b8;color:#fff;
+  font:inherit;font-size:calc(3.2*var(--u));font-weight:900;box-shadow:0 calc(.8*var(--u)) 0 #d5578c}
+.tapbtn:active{transform:translateY(calc(.5*var(--u)));box-shadow:0 calc(.3*var(--u)) 0 #d5578c}
+.tapbtn:disabled{opacity:.42;transform:none}
+.cue{width:calc(16*var(--u));height:calc(16*var(--u));border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:calc(7*var(--u));background:#e9e1f6;color:#5b367f;transition:.12s}
+.cue.go{background:#d9f6df;color:#24803b;transform:scale(1.06)}
+.cue.stop{background:#ffe0e0;color:#b43939}
+.pattern{display:flex;gap:calc(.7*var(--u));align-items:center;justify-content:center}
+.pattern span{width:calc(3.5*var(--u));height:calc(3.5*var(--u));border-radius:calc(.7*var(--u));
+  display:flex;align-items:center;justify-content:center;background:#ede6f8;color:#7652b5;font-weight:900}
+.pattern span.hit{background:#ffc94a;color:#6b4910;border-radius:50%}
+.pattern span.now{outline:calc(.45*var(--u)) solid #7751bd;transform:scale(1.15)}
+.comparetag{font-size:calc(3*var(--u));font-weight:900;color:#7751bd;min-height:calc(4*var(--u))}
+.tapcount{font-size:calc(3.2*var(--u));font-weight:900;color:#7751bd;min-height:calc(4.5*var(--u));letter-spacing:calc(.5*var(--u))}
+.composer{display:flex;gap:calc(1.2*var(--u));align-items:center}
+.stepbtn{width:calc(9*var(--u));height:calc(10*var(--u));border-radius:calc(1.6*var(--u));
+  background:#eee7f8;color:#7d6aa0;font:inherit;font-size:calc(2*var(--u));font-weight:900;
+  box-shadow:0 calc(.45*var(--u)) 0 #c7b5e5}
+.stepbtn.on{background:#ffbd4a;color:#6a4210;box-shadow:0 calc(.45*var(--u)) 0 #d49427}
+.stepbtn.playing,.stepbtn.now{outline:calc(.5*var(--u)) solid #7751bd;transform:scale(1.1)}
+.musicnote{font-size:calc(8*var(--u));line-height:1;color:#7751bd;filter:drop-shadow(0 calc(.4*var(--u)) 0 #d4c2ef)}

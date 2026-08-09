@@ -1,0 +1,49 @@
+/* AI 탐험대 전용 화면 */
+.aibox{width:100%;height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:calc(1.25*var(--u));color:#233b70}
+.aicard,.aifocus,.aitag,.trainstrip{border-radius:calc(1.8*var(--u));background:#fff;
+  box-shadow:0 calc(.45*var(--u)) 0 #b7c9ef;padding:calc(1.2*var(--u)) calc(2*var(--u));font-weight:800}
+.aifocus{min-width:calc(22*var(--u));text-align:center;font-size:calc(5.7*var(--u));line-height:1.2;
+  background:linear-gradient(145deg,#fff,#eef5ff);color:#314d8c}
+.aifocus.small{font-size:calc(4.2*var(--u));padding:calc(.8*var(--u)) calc(2*var(--u))}
+.aifocus.tiny{font-size:calc(3.3*var(--u));max-width:calc(55*var(--u))}
+.aitag{font-size:calc(2.05*var(--u));background:#e7efff;color:#38538e;box-shadow:none;padding:calc(.65*var(--u)) calc(1.5*var(--u))}
+.aitag.warn{background:#fff1c9;color:#805300}.aitag.safe{background:#dcf5e5;color:#22643b}
+.aitag.feature{background:#fff0c7;color:#6c4c06}
+.aichoices{display:flex;justify-content:center;gap:calc(1.25*var(--u));flex-wrap:wrap;max-width:100%}
+.aichoice{min-width:calc(15*var(--u));min-height:calc(7.2*var(--u));max-width:calc(27*var(--u));
+  padding:calc(.9*var(--u)) calc(1.4*var(--u));border-radius:calc(1.7*var(--u));background:#fff;
+  color:#2f4d88;font:inherit;font-size:calc(2.05*var(--u));line-height:1.25;font-weight:900;
+  box-shadow:0 calc(.55*var(--u)) 0 #9eb6e6;transition:.12s}
+.aichoice:active{transform:translateY(calc(.35*var(--u)))}
+.aichoice.good,.dataset.good{background:#dff7e6;color:#23663c;box-shadow:0 calc(.45*var(--u)) 0 #8dc69f}
+.aichoice.bad,.dataset.bad{background:#ffe4e4;color:#a73535;animation:shake .35s}
+.aichoice.hint,.dataset.hint{outline:calc(.5*var(--u)) solid #ffbe35;animation:pulse .8s infinite}
+.aichoice.off,.dataset.off{opacity:.34;pointer-events:none}
+.traincard{min-width:calc(18*var(--u));display:flex;flex-direction:column;align-items:center;font-size:calc(6*var(--u))}
+.traincard small{font-size:calc(2*var(--u));color:#6b82b2}
+.trainstrip{font-size:calc(2.8*var(--u));background:#f6f8ff;color:#2d4c86;text-align:center}
+.aiarrow{font-size:calc(2*var(--u));color:#6c82ad;font-weight:900}
+.testflow{display:flex;align-items:center;justify-content:center;gap:calc(1.1*var(--u));width:100%}
+.flowcard{max-width:calc(25*var(--u));min-height:calc(8*var(--u));display:flex;align-items:center;justify-content:center;
+  text-align:center;background:#e9efff;color:#36528d;border-radius:calc(1.6*var(--u));padding:calc(1*var(--u));
+  font-size:calc(2.1*var(--u));font-weight:900}
+.flowcard.new{background:#fff1c9;color:#725109}.flowarrow{font-size:calc(3*var(--u));font-weight:900;color:#6e84b1}
+.layers{display:flex;align-items:center;justify-content:center;gap:calc(.6*var(--u));width:100%}
+.layer{width:calc(12*var(--u));min-height:calc(10*var(--u));display:flex;flex-direction:column;justify-content:center;
+  gap:calc(.7*var(--u));text-align:center;background:linear-gradient(145deg,#dfebff,#cbdcff);border-radius:calc(2*var(--u));
+  color:#385995;box-shadow:0 calc(.45*var(--u)) 0 #9bb4e2}
+.layer span{font-size:calc(2*var(--u));letter-spacing:calc(.25*var(--u));color:#5d79b0}.layer b{font-size:calc(1.8*var(--u))}
+.layerarrow{font-size:calc(2.4*var(--u));color:#8094bc;font-weight:900}
+.examples{display:flex;gap:calc(.7*var(--u));flex-wrap:wrap;justify-content:center;max-width:100%}
+.examples span{padding:calc(.6*var(--u)) calc(1*var(--u));border-radius:calc(1.2*var(--u));background:#edf2ff;
+  color:#405b92;font-size:calc(1.8*var(--u));font-weight:800}
+.stem{display:flex;align-items:center;gap:calc(1*var(--u));padding:calc(1.1*var(--u)) calc(1.8*var(--u));
+  border-radius:calc(1.8*var(--u));background:#fff5d9;box-shadow:0 calc(.4*var(--u)) 0 #e8c56f}
+.stem b{font-size:calc(3.1*var(--u));color:#5c438e}.stem i{font-size:calc(1.8*var(--u));font-style:normal;color:#7c6a91}
+.datasets{display:flex;gap:calc(1.6*var(--u));justify-content:center;width:100%}
+.dataset{width:calc(25*var(--u));min-height:calc(10*var(--u));padding:calc(1*var(--u));border-radius:calc(1.8*var(--u));
+  background:#fff;color:#304d87;box-shadow:0 calc(.55*var(--u)) 0 #a5b9e4;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:calc(.5*var(--u));font:inherit}
+.dataset small{font-size:calc(1.6*var(--u));color:#7185ad}.dataset strong{font-size:calc(2.7*var(--u));line-height:1.25}
+

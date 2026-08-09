@@ -1,6 +1,6 @@
 # 최종 조립.  code.html + 동화(본문·삽화) + voice.json  ->  index_g.html
 #
-#   include.json  : 빌드에 넣을 동화 이름 목록   ["cinderella", "pinocchio"]
+#   include.json  : 빌드에 넣을 동화 이름 목록   ["mermaid", "pigs3", "tortoise"]
 #   picks.json    : 동화별로 고른 후보 번호      {"cinderella": {"01": 1, ...}, ...}
 #
 # 동화를 넣고 빼려면 include.json 만 고치고 다시 돌리면 된다.
@@ -45,9 +45,16 @@ for key in include:
             b = io.BytesIO(); im.save(b, "WEBP", quality=QUALITY, method=6)
             tot_webp += len(b.getvalue())
             imgs[key][slot] = "data:image/webp;base64," + base64.b64encode(b.getvalue()).decode()
-        put(p["n"], f"{p['n']}_{v}.png")
-        if frames2:                               # 두 번째 그림 : 같은 장의 _1 (gen.py 2 로 뽑음)
-            put(p["n"] + "b", f"{p['n']}_1.png")
+        first_name = f"{p['n']}_{v}.png"
+        put(p["n"], first_name)
+        if frames2:
+            # 대표 이미지와 다른 후보를 두 번째 장면으로 넣는다.
+            # 예전 방식은 대표가 _1일 때 같은 그림을 두 번 넣을 수 있었다.
+            candidates = sorted((ASSETS / "img" / key).glob(f"{p['n']}_*.png"))
+            second = next((f.name for f in candidates if f.name != first_name), None)
+            if not second:
+                print(f"[중단] {key}/{p['n']} 두 번째 그림 후보 없음"); sys.exit(1)
+            put(p["n"] + "b", second)
 
         lines = ",\n        ".join(q(l) for l in p["lines"])
         pages_js.append(f"      {{img:'{p['n']}.png', word:{q(p['word'])}, lines:[\n        {lines}]}}")

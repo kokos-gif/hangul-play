@@ -1,0 +1,1 @@
+@echo off & if exist "%~dp0.venv-supertonic\Scripts\python.exe" ("%~dp0.venv-supertonic\Scripts\python.exe" -X utf8 "%~dp0build\tts_supertonic.py" %*) else (echo Supertonic environment not found & exit /b 1)

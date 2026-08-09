@@ -2,6 +2,10 @@
 index_g.html
 math.html
 science.html
+music.html
+art.html
+ai.html
+coding.html
 _preview.html
 _test*.html
 *.bak_*
@@ -15,3 +19,4 @@ assets/
 build/pick_*.html
 
 __pycache__/
+.venv-supertonic/

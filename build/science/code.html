@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>과학 놀이</title>
 <style>
 /* 수학 앱과 같은 뼈대. 갤럭시탭 Advanced2 : dpr 2 → CSS 뷰포트 960x560. */
@@ -11,6 +11,13 @@
 html,body{width:100%;height:100%;overflow:hidden;background:#eef7ee;
   font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif}
 button{font-family:inherit;border:none;cursor:pointer;background:none}
+button:focus-visible{outline:3px solid #245d18;outline-offset:3px}
+@media (orientation:portrait){
+  body::after{content:'📱 ↻\A가로로 돌려 주세요';white-space:pre;position:fixed;inset:0;z-index:9999;
+    display:flex;align-items:center;justify-content:center;text-align:center;background:#eef7ee;
+    color:#2e5a1a;font-size:clamp(28px,7vw,48px);font-weight:bold;line-height:1.6}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 #app{width:100%;height:100%;display:flex;flex-direction:column}
 
@@ -107,7 +114,7 @@ button{font-family:inherit;border:none;cursor:pointer;background:none}
     <button id="backBtn">← 뒤로</button>
     <div id="topTitle">🔬 과학 놀이</div>
     <div id="prog"></div>
-    <button id="sndBtn">🔊</button>
+    <button id="sndBtn" aria-label="소리 끄기" title="소리 끄기/켜기">🔊</button>
   </div>
 
   <div id="menu" class="show"><div id="mgrid"></div></div>
@@ -309,6 +316,7 @@ $('backBtn').onclick = () => {
 $('sndBtn').onclick = function(){
   soundOn = !soundOn;
   this.textContent = soundOn ? '🔊' : '🔇';
+  this.setAttribute('aria-label', soundOn ? '소리 끄기' : '소리 켜기');
   if(!soundOn){ stopAudio(); try{ speechSynthesis.cancel(); }catch(e){} }
 };
 

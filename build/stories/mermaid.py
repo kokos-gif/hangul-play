@@ -4,6 +4,7 @@
 TITLE = "인어공주"
 EMOJI = "🧜"
 KEY   = "mermaid"
+FRAMES = 2  # 장마다 서로 다른 두 그림을 사용해 낭독 중간에 장면 전환
 
 GIRL = ("a cute chibi little mermaid girl with long flowing coral-pink hair, big sparkling aqua eyes, "
         "round rosy cheeks, a shimmering emerald-green fish tail with sparkly scales, a seashell top")

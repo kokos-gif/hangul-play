@@ -2,6 +2,7 @@
 TITLE = "아기돼지 삼형제"
 EMOJI = "🐷"
 KEY   = "pigs3"
+FRAMES = 2  # 장마다 서로 다른 두 그림을 사용해 낭독 중간에 장면 전환
 
 P1 = "a cute chibi piglet in a yellow straw hat and green overalls"
 P2 = "a cute chibi piglet in a blue cap and red suspenders"

@@ -2,6 +2,7 @@
 TITLE = "토끼와 거북이"
 EMOJI = "🐢"
 KEY   = "tortoise"
+FRAMES = 2  # 장마다 서로 다른 두 그림을 사용해 낭독 중간에 장면 전환
 
 HARE = ("a cute chibi white rabbit with long floppy ears, a red racing scarf, "
         "big confident blue eyes and a cocky grin")

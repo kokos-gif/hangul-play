@@ -31,9 +31,15 @@ if missing:
 
 vf = ASSETS / "voice_science.json"
 voice = json.loads(vf.read_text(encoding="utf-8")) if vf.exists() else {}
-miss_v = [t for t in utterances() if t not in voice]
+want = utterances()
+miss_v = [t for t in want if t not in voice]
 if miss_v:
     print(f"[경고] 음성 없는 발화 {len(miss_v)}개: {miss_v[:5]} ...")
+    if os.environ.get("STRICT_VOICE") == "1": sys.exit(1)
+stale_v = [t for t in voice if t not in set(want)]
+if stale_v:
+    print(f"음성 거르기 : 사용하지 않는 발화 {len(stale_v)}개 제외")
+voice = {t: voice[t] for t in want if t in voice}
 
 blocks = {
     "{/*__DATA_BLOCK__*/}":  json.dumps(data(), ensure_ascii=False),

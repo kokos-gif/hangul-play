@@ -33,6 +33,14 @@
        color:var(--ink); background:linear-gradient(170deg,var(--bg),var(--bg2));
        display:flex; align-items:center; justify-content:center;
        user-select:none; overflow:hidden}
+  button:focus-visible{outline:3px solid #245fa8; outline-offset:3px}
+  @media (orientation:portrait){
+    body::after{content:'📱 ↻\A가로로 돌려 주세요'; white-space:pre; position:fixed; inset:0; z-index:9999;
+      display:flex; align-items:center; justify-content:center; text-align:center;
+      background:linear-gradient(170deg,var(--bg),var(--bg2)); color:var(--ink);
+      font-size:clamp(28px,7vw,48px); font-weight:900; line-height:1.6}
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
   /* 4:3 무대 */
   .gwrap{width:calc(var(--wu)*var(--u)); height:calc(75*var(--u));
@@ -287,8 +295,8 @@
       <button class="tab" id="tabFirst">🔤 첫소리</button>
       <button class="tab" id="tabWrite">✍️ 써보기</button>
       <button class="tab" id="tabStory">📖 동화</button>
-      <button class="iconbtn" id="btnSound" title="소리 끄기/켜기">🔊</button>
-      <button class="iconbtn" id="btnCfg" title="목소리 설정">⚙️</button>
+      <button class="iconbtn" id="btnSound" aria-label="소리 끄기" title="소리 끄기/켜기">🔊</button>
+      <button class="iconbtn" id="btnCfg" aria-label="목소리 설정" title="목소리 설정">⚙️</button>
     </div>
   </header>
 
@@ -481,7 +489,17 @@ const QUIZ = [
   '코','소','새','개미','나비','사과','바지','모자','우유','오리','포도','토끼','기차','하마',
   '여우','가지','거미','무지개','바나나','파인애플','곰','별','산','집','눈','손','발','물','불','책',
   '문','빵','꽃','공','양말','가방','수박','딸기','우산','연필','신발','선물','강아지','고양이','병아리',
-  '자전거','코끼리','호랑이','아이스크림'];
+  '자전거','코끼리','호랑이','아이스크림',
+  /* 만 7세 확장 낱말 30개: 긴 낱말·겹받침 전 단계·다양한 첫소리를 고르게 연습한다. */
+  '무당벌레','개구리','거북이','물고기','상어','고래','돌고래','문어','오징어','독수리',
+  '부엉이','펭귄','공작','앵무새','얼룩말','사슴','코뿔소','낙타','다람쥐','고슴도치',
+  '박쥐','캥거루','공룡','유니콘','복숭아','망고','브로콜리','옥수수','버섯','소방차'];
+
+/* 새로 열 때마다 시작 낱말과 이후 순서를 바꾼다. */
+for(let i = QUIZ.length - 1; i > 0; i--){
+  const j = Math.floor(Math.random() * (i + 1));
+  [QUIZ[i], QUIZ[j]] = [QUIZ[j], QUIZ[i]];
+}
 
 /* 첫소리 찾기에 쓸 낱말.
    첫 자음이 기본 자음인 것만 골라서, 자판을 기본 14개로 유지한다(키가 크고 누르기 쉽다). */
@@ -1128,6 +1146,7 @@ $('btnExtra').onclick = () => { S.showExtra = !S.showExtra; renderPad(); };
 $('btnSound').onclick = e => {
   soundOn = !soundOn;
   e.currentTarget.textContent = soundOn ? '🔊' : '🔈';
+  e.currentTarget.setAttribute('aria-label', soundOn ? '소리 끄기' : '소리 켜기');
   e.currentTarget.classList.toggle('off', !soundOn);
   if(!soundOn){
     stopAudio();
@@ -1160,9 +1179,10 @@ document.addEventListener('keydown', e => {
 const W = {
   on:false, mode:'word', story:null, page:0, finished:false,
   word:'', si:0, passed:false, tries:0, bestCov:0,
-  size:0, drawing:false, checkTimer:null
+  size:0, drawing:false, checkTimer:null, advanceTimer:null
 };
-const PEN = 0.072, GUIDE = 0.060;
+/* 안내 글자의 추가 굵기를 6%에서 1.2%로 줄여 실제 펜 획과 비슷하게 보이게 한다. */
+const PEN = 0.072, GUIDE = 0.012;
 const WFONT = '"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif';
 
 const wcv = $('wcv');
@@ -1265,7 +1285,8 @@ function wRender(){
    ▶ 이제 채점은 심(SCORE_W=0, 굵히지 않은 글자)만 대상으로 한다.
      보이는 안내 글자는 그대로 굵게(GUIDE) 둬서 아이가 보기 쉽게 유지한다. */
 const SCORE_W = 0;
-const PASS_COV = 0.55, PASS_IOU = 0.25, PASS_RATIO = 3.0;
+/* 손글씨는 인쇄 글자의 면 전체를 칠하는 작업이 아니므로 중심 획을 따라가면 통과시킨다. */
+const PASS_COV = 0.42, PASS_IOU = 0.20, PASS_RATIO = 3.5;
 const MAX_TRY = 5, MIN_TRY_COV = 0.25;
 /* 여러 번 시도해도 안 되면 그냥 넘겨 주되(아이가 지치지 않도록),
    글자를 절반만 쓴 상태까지 통과시키면 안 된다. 통과선의 85% 는 넘겨야 봐준다. */
@@ -1360,7 +1381,13 @@ function wNextSyllable(){
       $('wmsg').textContent = '잘 썼어요! 다음 장으로 갈게요 📖';
       setTimeout(storyNextPage, 1400);
     }else{
-      $('wmsg').textContent = '낱말을 다 썼어요! 🎉';
+      $('wmsg').textContent = '낱말을 다 썼어요! 다음 낱말로 갈게요 🎉';
+      const completed = W.word;
+      clearTimeout(W.advanceTimer);
+      W.advanceTimer = setTimeout(() => {
+        if(!W.on || W.mode !== 'word' || W.word !== completed || W.si < completed.length) return;
+        nextWriteWord();
+      }, 1400);
     }
     return;
   }
@@ -1391,6 +1418,7 @@ function wPaintWord(){
 }
 
 function wOpen(word){
+  clearTimeout(W.advanceTimer);
   W.on = true; W.mode = 'word'; W.story = null; W.word = word; W.si = 0; W.finished = false;
   narrToken++;
   $('write').classList.add('on');
@@ -1407,6 +1435,7 @@ function wOpen(word){
 function storyOpen(id, page){
   const st = STORIES[id];
   if(!st) return;
+  clearTimeout(W.advanceTimer);
   W.on = true; W.mode = 'story'; W.story = id; W.page = page || 0;
   $('write').classList.add('on');
   $('write').classList.add('story');          // 왼쪽에 장면 그림이 들어가는 모드
@@ -1510,6 +1539,7 @@ function wClose(){
   W.on = false;
   narrToken++;
   clearTimeout(W.checkTimer);
+  clearTimeout(W.advanceTimer);
   W.drawing = false;
   $('write').classList.remove('on');
   $('write').classList.remove('reading');
@@ -1558,10 +1588,14 @@ $('wClear').onclick = () => { ictx.clearRect(0,0,W.size,W.size);
                               W.passed = false; W.tries = 0; W.bestCov = 0; clearTimeout(W.checkTimer);
                               $('wmsg').textContent = '「' + W.word[W.si] + '」' + eulReul(W.word[W.si]) + ' 따라 써 보세요'; $('wmsg').className = 'wmsg'; wRender(); };
 $('wSkip').onclick  = () => wNextSyllable();
-$('wNext').onclick  = () => {
-  if(W.mode === 'story') return storyNextPage();
+function nextWriteWord(){
+  clearTimeout(W.advanceTimer);
   S.quizIdx = (QUIZ.indexOf(W.word) + 1 + QUIZ.length) % QUIZ.length;
   wOpen(QUIZ[S.quizIdx]);
+}
+$('wNext').onclick  = () => {
+  if(W.mode === 'story') return storyNextPage();
+  nextWriteWord();
 };
 $('wSpeak').onclick = () => {
   if(W.mode !== 'story') return speak(W.word);

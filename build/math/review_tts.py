@@ -2,7 +2,7 @@
 #   python review_tts.py   ->  check_tts.html (브라우저로 열기)
 #
 # 자동 의심 표시 : mp3 길이가 글자 수 대비 너무 길거나 짧으면 ⚠ 로 맨 위에 올린다.
-#   (ElevenLabs 오류의 대부분 = 웅얼거림/반복/침묵 → 길이가 어긋난다)
+#   (TTS 오류의 대부분 = 웅얼거림/반복/침묵 → 길이가 어긋난다)
 # 고른 것은 [불량 목록 저장] 버튼으로 redo.txt 다운로드 → build/math 에 놓고
 #   python tts_math.py redo.txt   로 그 클립만 다시 굽는다 (재생성만으로 대개 고쳐짐).
 import base64, json, pathlib, sys

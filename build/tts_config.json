@@ -1,0 +1,11 @@
+{
+  "provider": "supertonic3",
+  "model": "supertonic-3",
+  "model_cache": "~/.cache/supertonic3",
+  "voice": "F1",
+  "language": "ko",
+  "steps": 10,
+  "speed": 0.95,
+  "batch_size": 4,
+  "output": {"codec": "mp3", "sample_rate": 22050, "bitrate": "32k", "channels": 1}
+}
