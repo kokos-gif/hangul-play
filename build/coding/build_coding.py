@@ -9,12 +9,19 @@ import sys
 HERE = pathlib.Path(__file__).parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE))
-from content import data, utterances
+VERSION = os.environ.get("CODING_VERSION", "1.0")
+if VERSION == "2.0":
+    from content_v2 import data, utterances
+elif VERSION == "1.0":
+    from content import data, utterances
+else:
+    raise SystemExit(f"[중단] 알 수 없는 CODING_VERSION: {VERSION}")
 
-DEST = pathlib.Path(os.environ.get("CODING_OUT", str(ROOT / "coding.html")))
+DEFAULT_NAME = "coding_v2.html" if VERSION == "2.0" else "coding.html"
+DEST = pathlib.Path(os.environ.get("CODING_OUT", str(ROOT / DEFAULT_NAME)))
 ASSETS = ROOT / "assets"
 
-SCENES = [
+SCENES_V2 = [
     ("s01", "정확한 명령", "🗣️", "🎯", "무엇을 몇 번 할지 분명하게"),
     ("s02", "순서대로", "1️⃣", "3️⃣", "처음부터 차례차례"),
     ("s03", "방향 로봇", "🤖", "⭐", "화살표로 길을 찾아요"),
@@ -26,6 +33,20 @@ SCENES = [
     ("s09", "이야기 코딩", "🏁", "📖", "신호와 장면을 이어요"),
     ("s10", "꼬마 개발자", "🧑‍💻", "🚀", "계획하고 시험하고 나눠요"),
 ]
+
+SCENES_V1 = [
+    ("s01", "한 동작씩", "👆", "🎯", "바로 할 수 있게 한 동작씩"),
+    ("s02", "처음부터 차례로", "1️⃣", "3️⃣", "그림을 순서대로 놓아요"),
+    ("s03", "몸으로 따라 해요", "👏", "🙌", "그림 명령을 몸으로 해 봐요"),
+    ("s04", "화살표 길찾기", "🤖", "⭐", "화살표로 별까지 가요"),
+    ("s05", "다시 한 번", "🔁", "👏", "같은 동작을 다시 해요"),
+    ("s06", "신호가 오면 시작", "🏁", "▶️", "신호 뒤에 행동을 시작해요"),
+    ("s07", "작게 나눠요", "🔷", "👆", "큰일을 작은 동작으로"),
+    ("s08", "다른 곳 찾아요", "🐞", "🔧", "한 동작씩 보고 고쳐요"),
+    ("s09", "그림 이야기 코딩", "🥚", "🐥", "처음과 끝을 그림으로 이어요"),
+    ("s10", "만들고 다시 해요", "🧒", "🚀", "만들고 해 보고 고쳐요"),
+]
+SCENES = SCENES_V2 if VERSION == "2.0" else SCENES_V1
 
 
 def scene_svg(title, left, right, caption, variant=False):
@@ -48,7 +69,9 @@ def uri(svg):
 
 
 code = (HERE.parent / "science" / "code.html").read_text(encoding="utf-8")
-code = code.replace("과학 놀이", "코딩 놀이터").replace("🔬", "🔷").replace("sciDone", "codingDone")
+APP_TITLE = "코딩 놀이터 v2.0" if VERSION == "2.0" else "쉬운 코딩 놀이터"
+DONE_KEY = "codingDoneV2" if VERSION == "2.0" else "codingDoneV1"
+code = code.replace("과학 놀이", APP_TITLE).replace("🔬", "🔷").replace("sciDone", DONE_KEY)
 for old, new in {
     "#eef7ee": "#eaf8f6", "#d8eed0": "#d7efec", "#8ec87a": "#69bdb6",
     "#2e5a1a": "#205b61", "#9cc888": "#8dc9c4", "#245d18": "#1d666b",
@@ -73,7 +96,7 @@ for key, title, left, right, caption in SCENES:
     imgs[key + "b"] = uri(scene_svg(title, right, left, caption, True))
 imgs["fin"] = uri(scene_svg("코딩 완료!", "🏅", "🔷", "계획하고 고치는 꼬마 개발자", False))
 
-voice_file = ASSETS / "voice_coding.json"
+voice_file = ASSETS / ("voice_coding_v2.json" if VERSION == "2.0" else "voice_coding.json")
 voice_all = json.loads(voice_file.read_text(encoding="utf-8")) if voice_file.exists() else {}
 want = utterances()
 missing = [text for text in want if text not in voice_all]
@@ -92,5 +115,5 @@ for token, blob in {
     code = code.replace(token, blob)
 
 DEST.write_text(code, encoding="utf-8")
-print(f"코딩 벡터 삽화 {len(imgs)}장, 목소리 {len(voice)}개")
+print(f"코딩 v{VERSION} 벡터 삽화 {len(imgs)}장, 목소리 {len(voice)}개")
 print(f"{DEST}  {DEST.stat().st_size / 1048576:.2f} MB")

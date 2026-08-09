@@ -18,6 +18,13 @@ QUALITY = 88
 
 code = (HERE.parent / "science" / "code.html").read_text(encoding="utf-8")
 code = code.replace("과학 놀이", "미술 놀이").replace("🔬", "🎨").replace("sciDone", "artDone")
+viewport = '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
+csp = (viewport + '\n<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; '
+       "img-src data:; media-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
+       "connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'\">")
+if code.count(viewport) != 1:
+    print("[중단] 보안 정책 삽입 위치가 달라졌습니다."); raise SystemExit(1)
+code = code.replace(viewport, csp)
 for old, new in {
     "#eef7ee": "#fbf4e8", "#d8eed0": "#f1ddc2", "#8ec87a": "#d09a62",
     "#2e5a1a": "#6d3b28", "#9cc888": "#c99663", "#245d18": "#6d3b28",

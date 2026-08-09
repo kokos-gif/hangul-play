@@ -6,10 +6,11 @@ import sys
 HERE = pathlib.Path(__file__).parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE))
-from content import SECTORS, utterances
+from content import SECTORS, data, utterances
 
 ENGINES = {"pick", "sequence", "path", "loop", "condition", "debug", "memory", "event", "project"}
 errors = []
+if data().get("version") != "1.0" or data().get("age") != 5: errors.append("v1.0 만 5세 설정이 아님")
 if len(SECTORS) != 10: errors.append(f"영역 수 {len(SECTORS)}")
 if len({s["key"] for s in SECTORS}) != len(SECTORS): errors.append("중복 key")
 for sector in SECTORS:
@@ -17,7 +18,10 @@ for sector in SECTORS:
     if len(sector["rounds"]) != 8: errors.append(f"{sector['key']}: {len(sector['rounds'])}라운드")
     for i, item in enumerate(sector["rounds"], 1):
         if not item.get("q"): errors.append(f"{sector['key']} {i}: 질문 없음")
+        elif len(item["q"])>25: errors.append(f"{sector['key']} {i}: 5세 질문이 너무 김")
+        if not item.get("fact"): errors.append(f"{sector['key']} {i}: 짧은 설명 없음")
         if "opts" in item and item.get("a") not in item["opts"]: errors.append(f"{sector['key']} {i}: 정답 없음")
+        if "opts" in item and (len(item["opts"])!=2 or max(map(len,item["opts"]))>12): errors.append(f"{sector['key']} {i}: 선택지는 짧은 두 개여야 함")
         if sector["engine"] == "sequence" and len(item["cards"]) != len(item["icons"]): errors.append(f"{sector['key']} {i}: 카드/아이콘 수")
         if sector["engine"] == "path":
             w,h=item["size"]

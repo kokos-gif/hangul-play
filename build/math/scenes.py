@@ -5,11 +5,13 @@ import pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent / "stories"))
 
 from pigs3     import P1, P2, P3, PIGS, WOLF
-from pinocchio import BOY
 from mermaid   import GIRL
 from tortoise  import HARE, TORT
 from bremen    import BAND
 from cinderella import RAGS
+
+BOY = ("a cheerful cute chibi school-age child with short chestnut hair, big warm brown eyes, "
+       "round rosy cheeks, a sunny yellow shirt and blue overalls")
 
 STYLE = ("children's storybook illustration, cute chibi style, soft rounded shapes, adorable and charming, "
          "masterpiece, best quality, highly detailed, no text, no watermark, no signature")
@@ -36,7 +38,7 @@ SCENES = [
                  "falling colorful confetti and balloons, sparkling stars around, golden festive light, "
                  "vivid rainbow palette, triumphant happy mood, " + STYLE)),
 
-    # ── 1. 번쩍 세기 (직산) — 피노키오 · 밤하늘 별 ──
+    # ── 1. 번쩍 세기 (직산) — 꼬마 탐험가 · 밤하늘 별 ──
     dict(n="s01",
          prompt=(f"{BOY} sitting on a grassy hilltop at night pointing up excitedly at big sparkling "
                  "golden stars in a deep blue sky, a crescent moon, fireflies around, "

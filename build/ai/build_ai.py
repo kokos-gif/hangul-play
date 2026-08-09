@@ -9,13 +9,20 @@ import sys
 HERE = pathlib.Path(__file__).parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE))
-from content import data, utterances
+VERSION = os.environ.get("AI_VERSION", "1.0")
+if VERSION == "2.0":
+    from content_v2 import data, utterances
+elif VERSION == "1.0":
+    from content import data, utterances
+else:
+    raise SystemExit(f"[중단] 알 수 없는 AI_VERSION: {VERSION}")
 
-DEST = pathlib.Path(os.environ.get("AI_OUT", str(ROOT / "ai.html")))
+DEFAULT_NAME = "ai_v2.html" if VERSION == "2.0" else "ai.html"
+DEST = pathlib.Path(os.environ.get("AI_OUT", str(ROOT / DEFAULT_NAME)))
 ASSETS = ROOT / "assets"
 
 
-SCENES = [
+SCENES_V2 = [
     ("s01", "AI일까?", "🤖", "🔍", "도구의 작동 방법을 살펴봐요"),
     ("s02", "기계의 감각", "📷", "🎤", "센서가 신호를 자료로 바꿔요"),
     ("s03", "예시가 선생님", "🏷️", "📚", "예시와 이름표로 가르쳐요"),
@@ -27,6 +34,20 @@ SCENES = [
     ("s09", "그럴듯해도 확인", "🔎", "✅", "중요한 사실은 다시 확인해요"),
     ("s10", "안전한 AI 약속", "🛡️", "🤝", "사람이 질문하고 확인하고 책임져요"),
 ]
+
+SCENES_V1 = [
+    ("s01", "사람이 가르쳐요", "🧑", "🤖", "AI는 사람이 만든 도구예요"),
+    ("s02", "보고 들어요", "📷", "🎤", "카메라와 마이크로 받아요"),
+    ("s03", "같은 것 모아요", "🍎", "📦", "같은 종류를 함께 모아요"),
+    ("s04", "예시를 보고 골라요", "👀", "✨", "먼저 본 그림을 따라 골라요"),
+    ("s05", "새 카드도 해 봐요", "🆕", "🔍", "처음 보는 그림으로 살펴봐요"),
+    ("s06", "틀릴 수도 있어요", "🤖", "❌", "틀리면 사람이 다시 살펴봐요"),
+    ("s07", "말을 이어 봐요", "💬", "🍎", "앞말을 보고 다음 말을 골라요"),
+    ("s08", "여러 모습 보여줘요", "🌈", "📚", "다른 모습도 함께 보여줘요"),
+    ("s09", "한 번 더 물어봐요", "❓", "🧑", "중요한 말은 어른과 확인해요"),
+    ("s10", "어른과 안전하게", "🛡️", "🤝", "내 정보는 소중하게 지켜요"),
+]
+SCENES = SCENES_V2 if VERSION == "2.0" else SCENES_V1
 
 
 def scene_svg(title, left, right, caption, variant=False):
@@ -57,7 +78,9 @@ def data_uri(svg):
 
 # 수학·과학·음악과 같은 검증된 화면 셸을 공유한다.
 code = (HERE.parent / "science" / "code.html").read_text(encoding="utf-8")
-code = code.replace("과학 놀이", "AI 탐험대").replace("🔬", "🤖").replace("sciDone", "aiDone")
+APP_TITLE = "AI 탐험대 v2.0" if VERSION == "2.0" else "쉬운 AI 놀이터"
+DONE_KEY = "aiDoneV2" if VERSION == "2.0" else "aiDoneV1"
+code = code.replace("과학 놀이", APP_TITLE).replace("🔬", "🤖").replace("sciDone", DONE_KEY)
 for old, new in {
     "#eef7ee": "#edf4ff", "#d8eed0": "#dce8ff", "#8ec87a": "#82a9ea",
     "#2e5a1a": "#284a83", "#9cc888": "#9fb8e5", "#245d18": "#244a8a",
@@ -83,7 +106,7 @@ for key, title, left, right, caption in SCENES:
     imgs[key + "b"] = data_uri(scene_svg(title, right, left, caption, True))
 imgs["fin"] = data_uri(scene_svg("탐험 완료!", "🏅", "🤖", "확인하고 책임지는 AI 탐험가", False))
 
-voice_file = ASSETS / "voice_ai.json"
+voice_file = ASSETS / ("voice_ai_v2.json" if VERSION == "2.0" else "voice_ai.json")
 voice_all = json.loads(voice_file.read_text(encoding="utf-8")) if voice_file.exists() else {}
 want = utterances()
 missing_voice = [text for text in want if text not in voice_all]
@@ -103,5 +126,5 @@ for token, blob in blocks.items():
     code = code.replace(token, blob)
 
 DEST.write_text(code, encoding="utf-8")
-print(f"AI 벡터 삽화 {len(imgs)}장, 목소리 {len(voice)}개")
+print(f"AI v{VERSION} 벡터 삽화 {len(imgs)}장, 목소리 {len(voice)}개")
 print(f"{DEST}  {DEST.stat().st_size / 1048576:.2f} MB")

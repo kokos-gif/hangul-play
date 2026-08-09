@@ -17,15 +17,15 @@ def eun(w):  return w + ("은" if _bat(w) else "는")
 def wa(w):   return w + ("과" if _bat(w) else "와")
 def eul(w):  return w + ("을" if _bat(w) else "를")
 
-# ── 2. 먹이 주기 : 고정 라운드 (who 이모지, item 이모지, 개수, 문장) ──
+# ── 2. 먹이 주기 : 캐릭터가 겹치지 않는 8라운드 (진입할 때 순서를 섞는다) ──
 FEED = [
-    dict(who="🐷", item="🍎", n=3,  text="첫째 돼지에게 사과 세 개를 주자!"),
-    dict(who="🐷", item="🍓", n=5,  text="둘째 돼지에게 딸기 다섯 개를 주자!"),
-    dict(who="🐷", item="🍪", n=7,  text="셋째 돼지에게 쿠키 일곱 개를 주자!"),
+    dict(who="🐿️", item="🍎", n=3,  text="다람쥐에게 사과 세 개를 주자!"),
+    dict(who="🐼", item="🍓", n=5,  text="판다에게 딸기 다섯 개를 주자!"),
+    dict(who="🐵", item="🍪", n=7,  text="원숭이에게 쿠키 일곱 개를 주자!"),
     dict(who="🐰", item="🥕", n=6,  text="토끼에게 당근 여섯 개를 주자!"),
     dict(who="🐢", item="🍇", n=9,  text="거북이에게 포도 아홉 개를 주자!"),
     dict(who="🧜", item="🐚", n=10, text="인어공주에게 조개 열 개를 주자!"),
-    dict(who="👦", item="🍬", n=12, text="피노키오에게 사탕 열두 개를 주자!"),
+    dict(who="🧒", item="🍬", n=12, text="아이에게 사탕 열두 개를 주자!"),
     dict(who="🐺", item="🥟", n=15, text="늑대에게 만두 열다섯 개를 주자!"),
 ]
 
@@ -63,12 +63,19 @@ for t in range(3, 8):
     for a in range(1, t):
         SPLIT[f"{t}-{a}"] = f"{eun(NATIVE[t-1])} {wa(NATIVE[a-1])} {NATIVE[t-a-1]}!"
 SPLIT_ROUNDS = [3, 4, 5, 5, 6, 6, 7, 7]          # 라운드별 합계
+SPLIT_THEMES = [
+    dict(item="🍎", who=["🐰", "🐻"]), dict(item="🍓", who=["🐵", "🐼"]),
+    dict(item="🍊", who=["🐧", "🐤"]), dict(item="🍇", who=["🦊", "🐢"]),
+    dict(item="🍒", who=["🐱", "🐶"]), dict(item="🍉", who=["🦁", "🐘"]),
+    dict(item="🍐", who=["🦒", "🦓"]), dict(item="🍑", who=["🐨", "🦘"]),
+]
 
 # ── 9. 10 만들기 : 보수 문장  "일곱과 셋을 모으면 열!" ──
 TEN = {a: f"{wa(NATIVE[a-1])} {eul(NATIVE[10-a-1])} 모으면 열!" for a in range(1, 10)}
 
 # ── 10. 숫자 쓰기 + 5. 계단에서 재사용 : "숫자 삼, 셋!" (1~20) ──
 DIGIT = [f"숫자 {SINO[i]}, {NATIVE[i]}!" for i in range(20)]
+ANSWER = ["정답은 영!"] + [f"정답은 {NATIVE[i]}!" for i in range(20)]
 
 # ════════════════════════════════════════════════════════════
 # 레벨 2 (6.5~7세 · 초1) — CCSS 1학년 표준 매핑
@@ -161,7 +168,7 @@ INTRO = [
     "진주 개수랑 숫자를 짝지어 봐!",
     "어느 쪽이 더 많을까? 잘 보고 골라 봐!",
     "계단에서 숫자가 사라졌어! 찾아 줄래?",
-    "치즈를 두 접시에 나눠 담아 보자!",
+    "과일을 두 접시에 나눠 담아 보자!",
     "이야기를 듣고 모두 몇 개인지 맞혀 봐!",
     "이야기를 듣고 몇 개 남았는지 맞혀 봐!",
     "진주를 모아 열 개짜리 목걸이를 만들자!",
@@ -190,7 +197,7 @@ PHRASE = {
     "tenQ":     "몇 개 더 있으면 열이 될까?",
     "matchQ1":  "진주가 몇 개인지 숫자를 골라 봐!",
     "matchQ2":  "숫자만큼 진주가 있는 쪽을 골라 봐!",
-    "splitDo":  "접시를 눌러서 치즈를 나눠 줘!",
+    "splitDo":  "둥근 접시를 눌러서 과일을 나눠 줘!",
     "zero":     "맞았어! 하나도 안 남았어!",
     "traceRe":  "괜찮아, 다시 한번 써 볼까?",
 }
@@ -202,6 +209,7 @@ def utterances():
         if t and t not in want: want.append(t)
     for t in NATIVE: add(t)
     for t in DIGIT: add(t)
+    for t in ANSWER: add(t)
     add("영")
     for r in FEED: add(r["text"])
     for r in ADD:  add(r["text"])
@@ -227,9 +235,9 @@ def utterances():
 
 # ── 앱에 주입할 데이터 블록 (build_math.py 가 JSON 으로 심는다) ──
 def data():
-    return dict(level=2, native=NATIVE, sino=SINO, digit=DIGIT,
+    return dict(level=2, native=NATIVE, sino=SINO, digit=DIGIT, answer=ANSWER,
                 feed=FEED, add=ADD, sub=SUB,
-                split=SPLIT, splitRounds=SPLIT_ROUNDS, ten=TEN,
+                split=SPLIT, splitRounds=SPLIT_ROUNDS, splitThemes=SPLIT_THEMES, ten=TEN,
                 intro=INTRO + INTRO2, praise=PRAISE, retry=RETRY, phrase=PHRASE,
                 teen=TEEN, tensWord=TENS_WORD, skip=SKIP,
                 oddRounds=ODD_ROUNDS, oddFact=ODD_FACT, oddQ=ODD_Q, oddA=ODD_A, oddB=ODD_B,

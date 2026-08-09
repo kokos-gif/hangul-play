@@ -4,6 +4,7 @@
     python build/validate.py --assets   # 현재 음성 캐시의 누락도 검사
 """
 import importlib.util
+import collections
 import json
 import pathlib
 import re
@@ -93,6 +94,21 @@ for item in math.BORROW:
     check(f"빼기 {math.eun(divisor)} " in item["fact"],
           f"수학 받아내림 조사 오류: {item['fact']}")
 check(len(math.utterances()) == len(set(math.utterances())), "수학 발화가 중복되었습니다.")
+check(len(math.FEED) == 8 and len({item["who"] for item in math.FEED}) == 8,
+      "수학 먹이 주기는 서로 다른 캐릭터 8개여야 합니다.")
+check(len(math.SPLIT_THEMES) == 8 and len({item["item"] for item in math.SPLIT_THEMES}) == 8,
+      "수학 접시 나누기는 서로 다른 과일 8종이어야 합니다.")
+check(len(math.ANSWER) == 21, "수학 정답 발화는 0~20까지 있어야 합니다.")
+math_source = (BUILD / "math" / "code.html").read_text(encoding="utf-8")
+check("G.roundOrder = shuffle" in math_source and "ENGINES[G.sec.id](problem" in math_source,
+      "수학 모든 메뉴의 라운드 순서가 무작위화되지 않았습니다.")
+check("countAlong(" not in math_source, "수학 정답 뒤 전수 카운트 연출이 남아 있습니다.")
+check("speechSynthesis.speak" not in math_source and "id=\"welcomeBtn\"" in math_source,
+      "수학 환영 음성이 로컬 음성 전용 시작 버튼을 사용하지 않습니다.")
+check("border-radius:50%" in math_source and "D.splitThemes" in math_source,
+      "수학 접시 모양 또는 과일·캐릭터 테마가 적용되지 않았습니다.")
+check("speak(D.answer[ans]" in math_source,
+      "수학 이야기 계산 정답을 바로 읽는 코드가 없습니다.")
 
 # 과학: 엔진별 정답과 보기의 구조
 check(len(science.SECTORS) == 10, "과학 섹터는 10개여야 합니다.")
@@ -136,32 +152,46 @@ for sector in music.SECTORS:
             check(0 <= item["min"] <= item["max"] <= 4, f"{where} 작곡 조건 범위가 잘못됐습니다.")
 check(len(music.utterances()) == len(set(music.utterances())), "음악 발화가 중복되었습니다.")
 
-# 미술: 퍼블릭 도메인 명화 12점, 10영역·80라운드, 정답과 보기 구조
-check(len(art.ARTWORKS) == 12, "미술 명화는 12점이어야 합니다.")
+# 미술: 퍼블릭 도메인 명화 20점, 1·2단계 각 10영역, 감상과 드로잉 구조
+check(len(art.ARTWORKS) == 20, "미술 명화는 20점이어야 합니다.")
 art_ids = [item["id"] for item in art.ARTWORKS.values()]
 check(len(art_ids) == len(set(art_ids)), "미술 작품 ID가 중복되었습니다.")
-check(len(art.SECTORS) == 10, "미술 영역은 10개여야 합니다.")
+check(len(art.SECTORS) == 20, "미술 영역은 20개여야 합니다.")
+check(sum(sector.get("level", 1) == 1 for sector in art.SECTORS) == 10 and
+      sum(sector.get("level", 1) == 2 for sector in art.SECTORS) == 10,
+      "미술 단계별 영역은 각각 10개여야 합니다.")
 art_keys = [sector["key"] for sector in art.SECTORS]
 check(len(art_keys) == len(set(art_keys)), "미술 영역 key가 중복되었습니다.")
-check({sector["engine"] for sector in art.SECTORS} == {"memory", "palette", "quiz", "compare", "curate"},
+check({sector["engine"] for sector in art.SECTORS} == {"memory", "palette", "quiz", "compare", "curate", "studio"},
       "미술 엔진 구성을 확인하세요.")
 used_art = set()
+art_uses = collections.Counter()
 for sector in art.SECTORS:
-    check(len(sector["rounds"]) == 8, f"미술 {sector['key']} 라운드는 8개여야 합니다.")
+    expected_rounds = 8 if sector.get("level", 1) == 1 else 6
+    check(len(sector["rounds"]) == expected_rounds,
+          f"미술 {sector['key']} 라운드는 {expected_rounds}개여야 합니다.")
     for index, item in enumerate(sector["rounds"], 1):
         where = f"미술 {sector['key']} {index}번"
         if sector["engine"] in {"compare", "curate"}:
             check(item["a"] in art.ARTWORKS and item["b"] in art.ARTWORKS and item["a"] != item["b"],
                   f"{where} 비교 작품을 확인하세요.")
             used_art.update([item["a"], item["b"]])
+            art_uses.update([item["a"], item["b"]])
         else:
             check(item["art"] in art.ARTWORKS, f"{where} 작품 key가 없습니다.")
             used_art.add(item["art"])
-        if sector["engine"] != "curate":
+            art_uses.update([item["art"]])
+        if sector["engine"] == "studio":
+            check(bool(item.get("guide")) and bool(item.get("q")) and bool(item.get("fact")),
+                  f"{where} 드로잉 안내를 확인하세요.")
+            check(8 <= item.get("brush", 0) <= 48, f"{where} 펜 굵기를 확인하세요.")
+        elif sector["engine"] != "curate":
             values = [option["value"] for option in item["opts"]]
             check(len(values) == 3 and len(values) == len(set(values)) and item["ans"] in values,
                   f"{where} 정답·보기 구성을 확인하세요.")
-check(used_art == set(art.ARTWORKS), "미술 명화 12점이 콘텐츠에서 모두 사용되어야 합니다.")
+check(used_art == set(art.ARTWORKS), "미술 명화 20점이 콘텐츠에서 모두 사용되어야 합니다.")
+check(art_uses["wave"] <= sum(art_uses.values()) / len(art_uses),
+      "호쿠사이 큰 파도 작품이 평균보다 자주 등장합니다.")
 check(len(art.utterances()) == len(set(art.utterances())), "미술 발화가 중복되었습니다.")
 
 # 현재 프로젝트에는 외부 유료 TTS 호출 경로가 남아 있으면 안 된다.
@@ -243,6 +273,6 @@ if ERRORS:
 
 print(f"검사 통과: 수학 발화 {len(math.utterances())}개, 과학 발화 {len(science.utterances())}개, "
       f"음악 10섹터·80라운드·발화 {len(music.utterances())}개, "
-      f"미술 명화 12점·10영역·80라운드·발화 {len(art.utterances())}개, "
+      f"미술 명화 20점·20영역·140라운드·발화 {len(art.utterances())}개, "
       f"AI 10영역·80활동·발화 {len(ai.utterances())}개, "
       f"코딩 10영역·80활동·발화 {len(coding.utterances())}개")

@@ -21,6 +21,19 @@ button:focus-visible{outline:3px solid #2f63d8;outline-offset:3px}
 
 #app{width:100%;height:100%;display:flex;flex-direction:column}
 
+/* 첫 터치로 로컬 음성을 재생하는 환영 화면. 자동재생 차단 뒤 시스템 음성으로 바뀌는 일을 막는다. */
+#welcome{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(145deg,#fff4d8,#ffe0ac)}
+#welcome.hide{display:none}
+.welcomeCard{width:min(78vw,720px);background:#fff;border-radius:calc(3*var(--u));
+  padding:calc(4*var(--u));display:flex;flex-direction:column;align-items:center;gap:calc(2.2*var(--u));
+  box-shadow:0 calc(1*var(--u)) calc(3*var(--u)) rgba(120,80,20,.2);text-align:center}
+.welcomeIcon{font-size:calc(11*var(--u));line-height:1}
+#welcomeMsg{font-size:calc(4*var(--u));line-height:1.45;font-weight:bold;color:#6a3a00}
+#welcomeBtn{padding:calc(1.5*var(--u)) calc(4*var(--u));border-radius:calc(2*var(--u));
+  background:#ffb84d;box-shadow:0 calc(.6*var(--u)) 0 #d89020;
+  font-size:calc(3.2*var(--u));font-weight:bold;color:#5d3300}
+
 /* ── 상단바 ── */
 #top{flex:0 0 calc(7*var(--u));display:flex;align-items:center;gap:calc(1.5*var(--u));
   padding:0 calc(2*var(--u));background:#ffe9c7;border-bottom:calc(.4*var(--u)) solid #f5c26b}
@@ -130,9 +143,11 @@ button:focus-visible{outline:3px solid #2f63d8;outline-offset:3px}
   justify-content:center;max-width:calc(48*var(--u))}
 #splitPile .obj{font-size:calc(5*var(--u))}
 .splitrow{display:flex;gap:calc(4*var(--u))}
-.plate{width:calc(21*var(--u));min-height:calc(15*var(--u));background:#fff;
-  border-radius:calc(2.4*var(--u));box-shadow:0 calc(.6*var(--u)) 0 #e8b95e;
-  display:flex;flex-direction:column;align-items:center;padding:calc(1*var(--u));
+.plate{width:calc(22*var(--u));height:calc(14*var(--u));
+  background:radial-gradient(ellipse at center,#fff 48%,#fff4d8 50%,#f5c26b 72%,#e4a847 74%);
+  border:calc(.35*var(--u)) solid #dfa13b;border-radius:50%;
+  box-shadow:inset 0 0 0 calc(.75*var(--u)) rgba(255,255,255,.8),0 calc(.6*var(--u)) 0 #c98b2c;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(1*var(--u));
   transition:transform .1s}
 .plate:active{transform:scale(.95)}
 .plate .who{font-size:calc(4.5*var(--u))}
@@ -239,6 +254,13 @@ button:focus-visible{outline:3px solid #2f63d8;outline-offset:3px}
 </style>
 </head>
 <body>
+<div id="welcome" role="dialog" aria-label="수 놀이 시작">
+  <div class="welcomeCard">
+    <div class="welcomeIcon">🔢✨</div>
+    <div id="welcomeMsg">수 놀이에 온 걸 환영해!<br>무슨 놀이를 할까?</div>
+    <button id="welcomeBtn">놀이 고르기 ▶</button>
+  </div>
+</div>
 <div id="app">
   <div id="top">
     <button id="backBtn">← 뒤로</button>
@@ -286,7 +308,7 @@ function setU(){
 setU();
 window.addEventListener('resize', () => { setU(); if(G.sec && G.sec.id === 'write') sizeCanvas(); });
 
-/* ── 소리 : 프리렌더 음성 → 없으면 기계음 (한글 앱과 동일 이중 경로) ── */
+/* ── 소리 : Supertonic으로 미리 만든 로컬 음성만 사용한다. ── */
 let soundOn = true, curAudio = null;
 function stopAudio(){
   if(!curAudio) return;
@@ -297,26 +319,18 @@ function stopAudio(){
 function speak(text, onEnd){
   if(!soundOn || !text){ if(onEnd) onEnd(); return; }
   const src = VOICE_B64[text];
-  if(!src){ stopAudio(); return sysSpeak(text, onEnd); }
+  if(!src){ console.warn('로컬 음성 없음:', text); if(onEnd) onEnd(); return; }
   stopAudio();
   try{ speechSynthesis.cancel(); }catch(e){}
   try{
     const a = new Audio(src);
     curAudio = a;
-    const fin = () => { if(curAudio === a) curAudio = null; if(onEnd) onEnd(); };
+    let ended = false;
+    const fin = () => { if(ended) return; ended = true; if(curAudio === a) curAudio = null; if(onEnd) onEnd(); };
     a.onended = fin;
-    a.onerror = () => { if(curAudio === a) curAudio = null; sysSpeak(text, onEnd); };
+    a.onerror = fin;
     const p = a.play();
-    if(p && p.catch) p.catch(() => { if(curAudio === a) curAudio = null; sysSpeak(text, onEnd); });
-  }catch(e){ sysSpeak(text, onEnd); }
-}
-function sysSpeak(text, onEnd){
-  try{
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'ko-KR'; u.rate = .9;
-    if(onEnd){ u.onend = onEnd; u.onerror = onEnd; }
-    speechSynthesis.speak(u);
+    if(p && p.catch) p.catch(fin);
   }catch(e){ if(onEnd) onEnd(); }
 }
 let actx = null;
@@ -351,7 +365,7 @@ const SECTORS = [
   {id:'match',   level:1, title:'숫자 짝꿍',    img:'s03', rounds:8,  intro:2},
   {id:'compare', level:1, title:'누가 더 많아?', img:'s04', rounds:8,  intro:3},
   {id:'order',   level:1, title:'사라진 숫자',  img:'s05', rounds:8,  intro:4},
-  {id:'split',   level:1, title:'접시 나누기',  img:'s06', rounds:8,  intro:5},
+  {id:'split',   level:1, title:'접시 나누기',  img:'s04b',rounds:8,  intro:5},
   {id:'add',     level:1, title:'이야기 덧셈',  img:'s07', rounds:10, intro:6},
   {id:'sub',     level:1, title:'이야기 뺄셈',  img:'s08', rounds:10, intro:7},
   {id:'ten',     level:1, title:'10 만들기',    img:'s09', rounds:8,  intro:8},
@@ -385,7 +399,7 @@ function setLevel(l){
 /* ── 진행 상태 ──
    epoch = 화면 세대. 판이 걸어 둔 타이머가 화면 전환 뒤에 발화해 다음 판을 건드리는 사고를 막는다:
    흐름용 타이머는 전부 later() 로 걸고(세대가 바뀌면 무시), 판 완료는 roundEp 로 한 번 더 검증한다. */
-const G = {sec:null, round:0, busy:false, wrongs:0, epoch:0, roundEp:0};
+const G = {sec:null, round:0, roundOrder:[], busy:false, wrongs:0, epoch:0, roundEp:0};
 function later(fn, ms){
   const ep = G.epoch;
   setTimeout(() => { if(G.epoch === ep) fn(); }, ms);
@@ -431,20 +445,6 @@ function numRow(opts, ans, onOk){
     row.appendChild(b);
   });
   return row;
-}
-
-/* 개체를 하나씩 짚으며 세어 준다 : 하나! 둘! 셋! ... */
-function countAlong(els, cb){
-  let i = 0;
-  const step = () => {
-    if(i >= els.length){ if(cb) cb(); return; }
-    els[i].classList.add('cnt');
-    if(i > 0) els[i-1].classList.remove('cnt');
-    beep(600 + i*40, .12, 'triangle');
-    speak(nativeSay(i+1), () => later(step, 120));
-    i++;
-  };
-  step();
 }
 
 function objSpan(em, cls){
@@ -507,6 +507,8 @@ function bubble(t){ $('sbubble').textContent = t; }
 function startSector(sec){
   G.epoch++;                       /* 이전 화면의 타이머 무효화 */
   G.sec = sec; G.round = 0;
+  G.roundOrder = shuffle(Array.from({length:sec.rounds}, (_, i) => i));
+  G.tenOrder = null; G.teenOrder = null;
   $('menu').classList.remove('show');
   $('stage').classList.add('show');
   $('backBtn').style.visibility = 'visible';
@@ -525,7 +527,8 @@ function nextRound(){
   if(!G.sec) return;
   if(G.round >= G.sec.rounds) return finishSector();
   G.busy = false; G.wrongs = 0; G.roundEp = G.epoch;
-  ENGINES[G.sec.id](G.round);
+  const problem = G.roundOrder[G.round];
+  ENGINES[G.sec.id](problem === undefined ? G.round : problem);
 }
 /* 음성 콜백 사슬(칭찬→완료)로도 불리므로 세대 검증이 꼭 필요하다 */
 function roundDone(){
@@ -596,8 +599,7 @@ ENGINES.flash = function(r){
   };
   const row = numRow(choices(n, 1, 5), n, () => {
     cloud.style.display = 'none';
-    const stars = [].slice.call(box.querySelectorAll('.fstar'));
-    countAlong(stars, () => praise(roundDone));
+    speak(digitSay(n), () => praise(roundDone));
   });
   /* 틀리면 다시 한 번 보여준다 */
   row.addEventListener('click', e => {
@@ -679,7 +681,7 @@ ENGINES.match = function(r){
         if(G.busy) return;
         if(v === n){
           G.busy = true;
-          countAlong([].slice.call(b.querySelectorAll('.obj')), () => praise(roundDone));
+          speak(digitSay(n), () => praise(roundDone));
         }else{ b.classList.add('bad'); b.style.opacity = .4; b.style.pointerEvents = 'none'; retryVoice(); }
       };
       row.appendChild(b);
@@ -727,8 +729,7 @@ ENGINES.compare = function(r){
       if(G.busy) return;
       if(ansSide === side){
         G.busy = true;
-        if(numeral) speak(digitSay(n), () => praise(roundDone));
-        else countAlong([].slice.call(d.querySelectorAll('.objbox .obj')), () => praise(roundDone));
+        speak(digitSay(n), () => praise(roundDone));
       }else{ d.classList.add('bad'); retryVoice(); }
     };
     return d;
@@ -774,15 +775,16 @@ ENGINES.order = function(r){
   speak(D.phrase.missQ);
 };
 
-/* ── 6. 접시 나누기 : 접시를 눌러 치즈를 나눈다. 어떤 가르기든 정답 ── */
+/* ── 6. 접시 나누기 : 라운드마다 다른 과일과 두 캐릭터를 쓴다. 어떤 가르기든 정답 ── */
 ENGINES.split = function(r){
   const total = D.splitRounds[r % D.splitRounds.length];
+  const theme = D.splitThemes[r % D.splitThemes.length];
   const pa = $('parea');
   pa.innerHTML = '';
   bubble(D.phrase.splitDo);
   const pile = document.createElement('div');
   pile.id = 'splitPile';
-  for(let i = 0; i < total; i++) pile.appendChild(objSpan('🧀'));
+  for(let i = 0; i < total; i++) pile.appendChild(objSpan(theme.item));
   const row = document.createElement('div');
   row.className = 'splitrow';
   const counts = [0, 0];
@@ -790,14 +792,14 @@ ENGINES.split = function(r){
   const mk = idx => {
     const p = document.createElement('button');
     p.className = 'plate';
-    const w = document.createElement('div'); w.className = 'who'; w.textContent = '🐭';
+    const w = document.createElement('div'); w.className = 'who'; w.textContent = theme.who[idx];
     const bx = document.createElement('div'); bx.className = 'pbox';
     p.appendChild(w); p.appendChild(bx);
     boxes.push(bx);
     p.onclick = () => {
       if(G.busy || !pile.firstChild) return;
       pile.removeChild(pile.firstChild);
-      bx.appendChild(objSpan('🧀', 'pop'));
+      bx.appendChild(objSpan(theme.item, 'pop'));
       counts[idx]++;
       beep(520 + counts[idx]*40, .1, 'triangle');
       if(!pile.firstChild){
@@ -810,7 +812,7 @@ ENGINES.split = function(r){
           speak(D.phrase.splitDo);
           const full = boxes[counts[0] > 0 ? 0 : 1];
           later(() => {
-            while(full.firstChild){ full.removeChild(full.firstChild); pile.appendChild(objSpan('🧀')); }
+            while(full.firstChild){ full.removeChild(full.firstChild); pile.appendChild(objSpan(theme.item)); }
             counts[0] = counts[1] = 0;
           }, 900);
         }
@@ -841,7 +843,7 @@ function storyRound(q, isAdd){
     /* 이야기의 사건을 눈앞에서 보여준다 : 더 오거나, 떠나거나 */
     let k = 0;
     const tick = () => {
-      if(k >= q.b){ later(askAnswer, 500); return; }
+      if(k >= q.b){ later(askAnswer, 250); return; }
       if(isAdd){
         box.appendChild(objSpan(q.item, 'pop'));
         beep(650 + k*40, .12, 'triangle');
@@ -852,9 +854,9 @@ function storyRound(q, isAdd){
         beep(500 - k*40, .12, 'sine');
       }
       k++;
-      later(tick, 450);
+      later(tick, 220);
     };
-    later(tick, 350);
+    later(tick, 200);
   });
 
   function askAnswer(){
@@ -862,8 +864,7 @@ function storyRound(q, isAdd){
     speak(D.phrase[qKey]);
     pa.appendChild(numRow(choices(ans, 0, 10), ans, () => {
       if(ans === 0){ chime(); speak(D.phrase.zero, roundDone); return; }
-      const alive = [].slice.call(box.children).filter(el => !el.classList.contains('gone'));
-      countAlong(alive, () => praise(roundDone));
+      speak(D.answer[ans], () => praise(roundDone));
     }));
   }
 }
@@ -1288,7 +1289,7 @@ ENGINES.triple = function(r){
           const qKey = 'allQ' + q.q;
           bubble(D.phrase[qKey]); speak(D.phrase[qKey]);
           pa.appendChild(numRow(choices(ans, 5, 10), ans, () => {
-            countAlong([].slice.call(box.children), () => praise(roundDone));
+            speak(D.answer[ans], () => praise(roundDone));
           }));
         }, 400);
         return;
@@ -1296,9 +1297,9 @@ ENGINES.triple = function(r){
       box.appendChild(objSpan(q.item, 'pop'));
       beep(600 + added*40, .12, 'triangle');
       added++;
-      later(tick, added === q.n[1] ? 750 : 400);
+      later(tick, added === q.n[1] ? 400 : 220);
     };
-    later(tick, 350);
+    later(tick, 200);
   });
 };
 
@@ -1374,7 +1375,7 @@ ENGINES.length = function(r){
     for(let i = 0; i < rd.n; i++) b.appendChild(document.createElement('span'));
     pa.appendChild(b);
     pa.appendChild(numRow(choices(rd.n, 3, 10), rd.n, () => {
-      countAlong([].slice.call(b.children), () => praise(roundDone));
+      speak(digitSay(rd.n), () => praise(roundDone));
     }));
     speak(D.lenQB);
   }
@@ -1411,7 +1412,11 @@ ENGINES.grid = function(r){
 
 /* ── 시작 ── */
 renderMenu();
-speak(D.phrase.welcome);   /* 첫 터치 전이라 막히면 조용히 넘어간다 */
+$('welcomeMsg').innerHTML = D.phrase.welcome.replace('! ', '!<br>');
+$('welcomeBtn').onclick = () => {
+  $('welcome').classList.add('hide');
+  speak(D.phrase.welcome);             /* 사용자 터치 안에서 Supertonic 음성을 재생 */
+};
 </script>
 </body>
 </html>

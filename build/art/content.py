@@ -35,11 +35,33 @@ ARTWORKS = {
                      year="1879년", country="프랑스", id=81558),
     "garden": dict(title="시인의 정원", original="The Poet's Garden", artist="빈센트 반 고흐",
                    year="1888년", country="네덜란드·프랑스", id=14586),
+    "morisot": dict(title="화장하는 여인", original="Woman at Her Toilette", artist="베르트 모리조",
+                    year="1875~1880년", country="프랑스", id=11723),
+    "flowers": dict(title="꽃이 있는 정물", original="Still Life with Flowers", artist="오딜롱 르동",
+                    year="1905년", country="프랑스", id=110982),
+    "herring": dict(title="청어 그물", original="The Herring Net", artist="윈즐로 호머",
+                    year="1885년", country="미국", id=25865),
+    "ballet": dict(title="파리 오페라의 발레", original="Ballet at the Paris Opéra", artist="에드가 드가",
+                   year="1877년", country="프랑스", id=61603),
+    "winter": dict(title="겨울 사랑", original="Love of Winter", artist="조지 벨로스",
+                   year="1914년", country="미국", id=109780),
+    "temple": dict(title="오래된 신전", original="The Old Temple", artist="위베르 로베르",
+                    year="1787~1788년", country="프랑스", id=57048),
+    "musicLesson": dict(title="음악 수업", original="The Music Lesson", artist="헤라르트 테르보르흐",
+                        year="1670년경", country="네덜란드", id=512),
+    "lark": dict(title="종달새의 노래", original="The Song of the Lark", artist="쥘 브르통",
+                 year="1884년", country="프랑스", id=94841),
 }
 
 PRAISE = ["눈을 오래 머물렀구나!", "그림 속 근거를 잘 찾았어!", "멋진 명화 탐정이야!", "색과 선을 꼼꼼히 보았어!"]
 RETRY = ["한 번 더 천천히 살펴보자.", "그림 속 단서를 다시 찾아보자.", "괜찮아. 눈으로 길을 따라가 보자."]
-PHRASE = {"listen": "설명 다시 듣기", "again": "다시 듣기", "play": "보기 시작", "finish": "선택 완료"}
+PHRASE = {"listen": "설명 다시 듣기", "again": "다시 듣기", "play": "보기 시작", "finish": "선택 완료",
+          "drawFirst": "손가락이나 펜으로 먼저 그림을 그려 보자.",
+          "welcome": "미술 놀이에 온 걸 환영해! 어떤 놀이를 해 볼까?",
+          "level1": "명화를 보고 찾는 1단계야.",
+          "level2": "명화를 보고 직접 만드는 2단계야.",
+          "done": "미술 놀이 하나를 멋지게 끝냈어!",
+          "allDone": "이 단계의 미술 놀이를 모두 끝냈어! 멋진 꼬마 예술가야!"}
 
 SECTORS = [
     dict(key="detective", engine="memory", title="명화 탐정", img="wave",
@@ -74,9 +96,9 @@ SECTORS = [
     dict(key="palette", engine="palette", title="색깔 연구소", img="lilies",
          intro="명화에서 먼저 눈에 들어오는 색과 서로 돋보이게 하는 색을 찾아보자!",
          rounds=[
-             dict(art="wave", q="큰 파도에서 가장 넓게 보이는 차가운 색은 무엇일까?", ans="blue",
+             dict(art="herring", q="바다와 파도에서 가장 넓게 보이는 차가운 색은 무엇일까?", ans="blue",
                   opts=[O("blue","파랑",color="#2f6fab"),O("red","빨강",color="#d85146"),O("yellow","노랑",color="#efc54a")],
-                  fact="깊고 차가운 파랑이 파도의 힘을 크게 보여 줘. 흰 거품과도 또렷이 대비돼."),
+                  fact="깊고 차가운 파랑과 초록이 거친 바다의 움직임을 크게 보여 줘."),
              dict(art="bedroom", q="침대와 의자에서 많이 보이는 따뜻한 색은 무엇일까?", ans="yellow",
                   opts=[O("yellow","노랑",color="#d6a936"),O("purple","보라",color="#74548e"),O("gray","회색",color="#8a8a8a")],
                   fact="노랑과 주황빛 가구가 파란 벽과 만나 서로 더 선명해 보여."),
@@ -103,9 +125,9 @@ SECTORS = [
     dict(key="line", engine="quiz", title="선을 따라가요", img="portrait",
          intro="곧은 선, 굽은 선, 비스듬한 선이 눈을 어디로 데려가는지 따라가 보자!",
          rounds=[
-             dict(art="wave", q="파도 끝의 하얀 거품은 어떤 선처럼 구불구불할까?", ans="curve",
+             dict(art="ballet", q="무용수의 팔과 치마는 어떤 선처럼 부드럽게 이어질까?", ans="curve",
                   opts=[O("curve","굽은 선","〰️"),O("straight","곧은 선","➖"),O("zigzag","네모 선","⬜")],
-                  fact="반복되는 굽은 선이 파도가 말려 올라가고 움직이는 느낌을 만들어."),
+                  fact="팔과 치마의 굽은 선이 춤이 계속 이어지는 느낌을 만들어."),
              dict(art="paris", q="건물과 길이 만나는 곳에는 어떤 선이 많이 보일까?", ans="diagonal",
                   opts=[O("diagonal","비스듬한 선","↗️"),O("circle","동그란 선","⭕"),O("wave","물결선","〰️")],
                   fact="비스듬한 길의 선들이 멀리 있는 교차로 쪽으로 눈을 이끌어."),
@@ -144,9 +166,9 @@ SECTORS = [
              dict(art="bath", q="물그릇을 위에서 보면 어떤 모양에 가까울까?", ans="oval",
                   opts=[O("oval","타원","⬭"),O("triangle","세모","▲"),O("cross","십자","✚")],
                   fact="비스듬히 내려다보면 둥근 그릇이 길쭉한 타원처럼 보여."),
-             dict(art="wave", q="멀리 있는 후지산의 윤곽은 어떤 기본 모양과 닮았을까?", ans="triangle",
+             dict(art="lark", q="들판 아래로 지는 해는 어떤 기본 모양과 닮았을까?", ans="circle",
                   opts=[O("triangle","세모","▲"),O("circle","원","●"),O("rect","네모","■")],
-                  fact="작은 세모꼴 산과 커다란 파도 모양이 서로 크기를 비교하게 해."),
+                  fact="둥근 해가 들판 끝에 걸려 있어. 같은 원도 색과 위치에 따라 저녁 해가 돼."),
              dict(art="paris", q="거리의 우산들이 반복해서 만드는 모양은 무엇일까?", ans="round",
                   opts=[O("round","둥근 모양","◠"),O("star","별 모양","★"),O("heart","하트","♥")],
                   fact="둥근 우산들이 비 오는 거리 전체를 하나의 반복 무늬처럼 이어 줘."),
@@ -161,9 +183,9 @@ SECTORS = [
     dict(key="space", engine="quiz", title="가까이 멀리", img="paris",
          intro="큰 것은 가까이, 작게 보이는 것은 멀리! 겹침과 길의 방향으로 공간을 읽어 보자!",
          rounds=[
-             dict(art="wave", q="후지산이 파도보다 아주 작게 보이는 까닭은 무엇일까?", ans="far",
-                  opts=[O("far","아주 멀리 있어서","🏔️"),O("tiny","원래 손바닥만 해서","•"),O("hidden","밤이라서","🌙")],
-                  fact="멀리 있는 것은 작게 보여. 호쿠사이는 커다란 앞쪽 파도와 작은 먼 산을 대비했어."),
+             dict(art="temple", q="신전 안쪽의 사람과 기둥이 작게 보이는 까닭은 무엇일까?", ans="far",
+                  opts=[O("far","아주 멀리 있어서","🏛️"),O("tiny","원래 손바닥만 해서","•"),O("hidden","밤이라서","🌙")],
+                  fact="멀리 있는 것은 작게 보여. 커다란 앞 기둥과 작은 먼 사람을 비교해 보자."),
              dict(art="paris", q="화면 맨 앞의 두 사람은 뒤쪽 사람보다 어떻게 보일까?", ans="bigger",
                   opts=[O("bigger","더 크게","🔍"),O("smaller","더 작게","🔹"),O("same","똑같게","↔️")],
                   fact="가까운 사람을 크게, 먼 사람을 작게 그리면 깊은 거리가 느껴져."),
@@ -208,9 +230,9 @@ SECTORS = [
              dict(art="portrait", q="얼굴 한쪽만 새까맣게 사라지지 않고 고르게 보이는 빛은?", ans="soft",
                   opts=[O("soft","부드럽게 퍼진 빛","🕯️"),O("flash","번쩍이는 섬광","⚡"),O("none","빛이 하나도 없음","⬛")],
                   fact="부드럽게 퍼진 빛 속에서도 수염과 뺨의 색 차이로 얼굴 모양을 나타냈어."),
-             dict(art="wave", q="하얀 파도 거품이 파란 바다 위에서 밝게 보이는 까닭은?", ans="contrast",
+             dict(art="musicLesson", q="하얀 옷이 어두운 방에서 밝게 보이는 까닭은?", ans="contrast",
                   opts=[O("contrast","밝고 어두운 색이 맞닿아서","◐"),O("sound","큰 소리가 나서","🔊"),O("heat","뜨거워서","🔥")],
-                  fact="밝은 흰색과 짙은 파랑의 큰 차이가 파도 거품을 번쩍이듯 돋보이게 해."),
+                  fact="밝은 흰색과 어두운 갈색의 큰 차이가 연주하는 사람을 또렷하게 보여 줘."),
              dict(art="acrobats", q="곡예사의 밝은 옷이 뒤쪽 관중보다 잘 보이는 까닭은?", ans="focus",
                   opts=[O("focus","앞쪽이 더 밝고 선명해서","🔦"),O("tiny","사람이 아주 작아서","•"),O("fog","안개가 짙어서","🌫️")],
                   fact="화가는 앞의 두 곡예사를 밝고 또렷하게, 뒤의 관중은 흐리게 그려 주인공을 정했어."),
@@ -245,8 +267,8 @@ SECTORS = [
                   fact="정물화는 물건을 놓고 모양, 색, 위치를 자세히 관찰해 그린 작품이야."),
          ]),
 
-    dict(key="technique", engine="quiz", title="화가의 손길", img="sunday",
-         intro="작은 점, 짧은 붓자국, 굵은 윤곽선처럼 화가가 남긴 손의 흔적을 찾아보자!",
+    dict(key="technique", engine="quiz", title="점·선·붓자국", img="sunday",
+         intro="그림 가까이에서 점과 선과 붓자국을 찾아보자!",
          rounds=[
              dict(art="sunday", q="쇠라는 작은 무엇을 촘촘히 찍어 색을 섞어 보이게 했을까?", ans="dots",
                   opts=[O("dots","색점","•••"),O("paper","종이 조각","📄"),O("sand","모래","🏖️")],
@@ -326,14 +348,201 @@ SECTORS = [
 ]
 
 
+# 2단계는 정답 맞히기보다 명화를 본 뒤 손가락·펜으로 직접 만드는 과정이다.
+# 화면에는 짧은 행동 안내만 보이고, q와 fact는 로컬 음성이 읽는다.
+def S(art, q, guide, fact, palette=None, brush=18):
+    item = {"art": art, "q": q, "guide": guide, "fact": fact, "brush": brush}
+    if palette:
+        item["palette"] = palette
+    return item
+
+
+STUDIO_SECTORS = [
+    dict(key="trace", level=2, engine="studio", title="명화 선 따라가기", img="portrait",
+         intro="명화 속 선을 눈으로 찾고, 손가락이나 펜으로 천천히 따라가 보자!",
+         rounds=[
+             S("bedroom", "침대와 액자의 곧은 선을 따라 그려 보자.", "rectangles",
+               "곧은 선이 만나면 방과 가구의 네모 모양을 만들 수 있어."),
+             S("lilies", "수련 잎처럼 둥근 선을 여러 번 그려 보자.", "circles",
+               "크기가 다른 둥근 선이 모이면 연못 위 수련처럼 보여."),
+             S("musicLesson", "악기와 의자에서 곧고 굽은 선을 찾아 그려 보자.", "arches",
+               "테르보르흐의 음악 수업에는 악기의 굽은 선과 가구의 곧은 선이 함께 보여."),
+             S("portrait", "얼굴 둘레의 빙글도는 붓자국을 따라가 보자.", "spiral",
+               "짧게 도는 선을 이어 그리면 그림이 꿈틀대는 느낌이 나."),
+             S("wheat", "밀 더미처럼 둥글게 솟은 선을 그려 보자.", "arches",
+               "아래는 넓고 위는 둥근 선이 포근한 밀 더미 모양을 만들었어."),
+             S("garden", "나무처럼 아래에서 위로 자라는 선을 그려 보자.", "vertical",
+               "위로 향하는 선에 짧은 잎 선을 더하면 자라는 나무가 돼."),
+         ]),
+
+    dict(key="shapeDraw", level=2, engine="studio", title="모양으로 그려요", img="apples",
+         intro="동그라미와 네모와 세모를 이어서 새로운 그림을 만들어 보자!",
+         rounds=[
+             S("apples", "동그라미로 사과 세 개를 그려 보자.", "threeCircles",
+               "같은 동그라미도 크기와 색을 바꾸면 서로 다른 사과가 돼."),
+             S("bedroom", "큰 네모와 작은 네모로 방을 꾸며 보자.", "roomShapes",
+               "큰 네모는 침대, 작은 네모는 액자처럼 바뀔 수 있어."),
+             S("sunday", "반원 모양을 이어 우산을 그려 보자.", "umbrellas",
+               "둥근 반원 아래에 곧은 선을 더하면 우산이 완성돼."),
+             S("bath", "길쭉한 동그라미로 물그릇을 그려 보자.", "oval",
+               "동그라미를 옆으로 늘이면 위에서 본 그릇 같은 타원이 돼."),
+             S("sisters", "작은 동그라미를 이어 꽃을 그려 보자.", "flower",
+               "가운데 동그라미 둘레에 작은 꽃잎 모양을 반복했구나."),
+             S("ballet", "동그라미와 긴 선으로 춤추는 사람을 그려 보자.", "people",
+               "머리는 동그라미, 몸과 팔다리는 선으로 시작해 춤 동작을 만들 수 있어."),
+         ]),
+
+    dict(key="colorPlay", level=2, engine="studio", title="색으로 느껴요", img="lilies",
+         intro="명화의 색을 골라 선을 겹쳐 보고, 네가 좋아하는 색도 더해 보자!",
+         rounds=[
+             S("lilies", "파랑과 초록으로 물결을 그려 보자.", "waves",
+               "파랑과 초록 선이 겹치니 시원하고 잔잔한 연못처럼 보여.", ["#3273b8", "#3f9564", "#72b9c6", "#f2d96b"]),
+             S("sisters", "빨강과 주황으로 따뜻한 꽃을 그려 보자.", "flower",
+               "빨강과 주황처럼 가까운 따뜻한 색이 꽃을 환하게 만들었어.", ["#cf4949", "#ef873d", "#f4c84b", "#4b8b5a"]),
+             S("wheat", "노랑과 보라로 햇빛과 그림자를 그려 보자.", "arches",
+               "밝은 노랑 옆에 보라를 놓으니 빛과 그림자가 더 잘 보여.", ["#e4b842", "#f3d96c", "#72528f", "#4e75a8"]),
+             S("portrait", "초록과 주황으로 빙글도는 선을 그려 보자.", "spiral",
+               "서로 다른 초록과 주황이 만나 얼굴 주변이 힘차게 움직여.", ["#317a70", "#69a477", "#d36e3f", "#efb34d"]),
+             S("paris", "회색과 파랑으로 비 오는 선을 그려 보자.", "rain",
+               "차분한 회색과 파랑의 긴 선이 비 오는 날씨를 들려줘.", ["#566879", "#8196a5", "#aebbc2", "#33475b"]),
+             S("flowers", "여러 밝은 색으로 꽃을 가득 그려 보자.", "flower",
+               "르동처럼 밝고 어두운 여러 색을 함께 쓰면 꽃다발이 꿈처럼 보여.", ["#c44366", "#ee8b45", "#e5c957", "#5b8f62", "#536da5"]),
+         ]),
+
+    dict(key="mirror", level=2, engine="studio", title="반쪽을 완성해요", img="sisters",
+         intro="가운데 선을 보고, 왼쪽 모양과 어울리게 오른쪽 반쪽을 완성해 보자!",
+         rounds=[
+             S("sisters", "꽃의 반대쪽 꽃잎을 완성해 보자.", "mirrorFlower",
+               "가운데를 기준으로 양쪽 모양이 닮으면 균형 잡힌 꽃이 돼."),
+             S("apples", "사과의 오른쪽 반쪽을 완성해 보자.", "mirrorApple",
+               "왼쪽의 둥근 선을 살펴보고 반대쪽에도 이어 주었구나."),
+             S("bath", "물그릇의 오른쪽 반쪽을 이어 그려 보자.", "mirrorBowl",
+               "양쪽 끝이 같은 높이에서 만나니 둥근 그릇이 완성됐어."),
+             S("morisot", "의자의 오른쪽 반쪽을 완성해 보자.", "mirrorChair",
+               "모리조의 부드러운 붓자국을 보고 양쪽의 넓이와 높이를 비교했구나."),
+             S("acrobats", "사람의 오른쪽 팔과 다리를 그려 보자.", "mirrorPerson",
+               "몸 가운데를 기준으로 팔과 다리를 더해 사람을 완성했어."),
+             S("lilies", "수련 잎의 오른쪽 반쪽을 완성해 보자.", "mirrorLeaf",
+               "반쪽 곡선을 이어 부드럽고 넓은 수련 잎을 만들었어."),
+         ]),
+
+    dict(key="nearFar", level=2, engine="studio", title="가까이·멀리 그려요", img="paris",
+         intro="가까운 것은 크게, 멀리 있는 것은 작게 그려서 깊은 공간을 만들어 보자!",
+         rounds=[
+             S("paris", "가까운 우산은 크게, 먼 우산은 작게 그려 보자.", "nearFar",
+               "같은 우산도 크기를 다르게 그리면 가까움과 멀어짐이 보여."),
+             S("sunday", "가까운 사람과 먼 사람을 크기가 다르게 그려 보자.", "nearFarPeople",
+               "앞 사람은 크게, 뒤 사람은 작게 그려 넓은 공원을 만들었어."),
+             S("garden", "앞에는 큰 잎, 뒤에는 작은 잎을 그려 보자.", "nearFarLeaves",
+               "큰 잎이 작은 잎을 조금 가리면 앞뒤가 더 잘 느껴져."),
+             S("sisters", "가까운 꽃과 멀리 있는 배를 그려 보자.", "nearFar",
+               "앞의 큰 꽃과 뒤의 작은 배가 깊은 풍경을 만들었어."),
+             S("temple", "가까운 기둥은 크게, 먼 사람은 작게 그려 보자.", "nearFarPeople",
+               "로베르처럼 크기가 다른 기둥과 사람을 그리니 오래된 신전이 깊게 이어져 보여."),
+             S("bedroom", "멀리 모이는 바닥선을 따라 그려 보자.", "diagonal",
+               "두 선 사이가 점점 좁아지면 방 안쪽이 멀리 느껴져."),
+         ]),
+
+    dict(key="faces", level=2, engine="studio", title="표정을 그려요", img="portrait",
+         intro="눈썹과 눈과 입의 선을 바꾸어 여러 가지 마음을 그려 보자!",
+         rounds=[
+             S("portrait", "위로 올라간 입을 그려 웃는 얼굴을 만들어 보자.", "face",
+               "입꼬리가 올라간 선을 보니 기쁜 마음이 느껴져."),
+             S("sisters", "둥근 눈과 작은 미소를 그려 보자.", "face",
+               "눈과 입을 천천히 보고 부드러운 표정을 만들었어."),
+             S("bath", "돌보는 사람의 편안한 표정을 그려 보자.", "face",
+               "부드러운 눈썹과 입 선에서 차분하고 다정한 마음이 보여."),
+             S("acrobats", "공연을 마친 신나는 표정을 그려 보자.", "face",
+               "크게 웃는 입과 힘찬 눈썹이 신나는 기분을 보여 줘."),
+             S("paris", "비 오는 날의 조용한 표정을 그려 보자.", "face",
+               "작은 입과 차분한 눈으로 조용한 날씨의 마음을 표현했어."),
+             S("morisot", "거울을 보는 차분한 표정을 그려 보자.", "face",
+               "부드러운 눈과 입 선으로 조용하고 차분한 마음을 표현했어."),
+         ]),
+
+    dict(key="lightDraw", level=2, engine="studio", title="빛과 그림자", img="wheat",
+         intro="빛이 오는 쪽을 찾고, 반대쪽으로 길어지는 그림자를 그려 보자!",
+         rounds=[
+             S("lark", "떠오르는 해와 긴 아침빛을 그려 보자.", "light",
+               "브르통처럼 낮은 해에서 뻗는 빛을 그리니 이른 아침이 되었어."),
+             S("paris", "젖은 길에 반짝이는 빛을 그려 보자.", "reflection",
+               "아래로 길게 이어진 밝은 선이 젖은 길의 반짝임처럼 보여."),
+             S("lilies", "물 위에 비친 하늘빛을 짧은 선으로 그려 보자.", "waves",
+               "물 위의 짧은 색 선이 흔들리는 빛을 보여 줘."),
+             S("winter", "눈밭에 반짝이는 겨울 햇빛을 그려 보자.", "sunRays",
+               "벨로스처럼 밝은 색과 빠른 선을 더하니 눈밭이 신나게 움직여."),
+             S("bedroom", "창문에서 방으로 들어오는 빛을 그려 보자.", "sunRays",
+               "창문에서 바닥으로 이어지는 선이 방 안의 빛길이 되었어."),
+             S("apples", "사과 아래에 짧은 그림자를 그려 보자.", "lightObject",
+               "사과 아래의 어두운 모양이 사과를 탁자 위에 놓이게 해 줘."),
+         ]),
+
+    dict(key="marks", level=2, engine="studio", title="점·붓자국 놀이", img="sunday",
+         intro="점, 짧은 선, 긴 선을 반복해서 서로 다른 느낌을 만들어 보자!",
+         rounds=[
+             S("sunday", "작은 색점을 톡톡 찍어 보자.", "dots",
+               "작은 점을 가까이 반복하니 멀리서 새로운 색처럼 어울려 보여.", brush=12),
+             S("portrait", "짧은 선을 빙글빙글 이어 보자.", "spiral",
+               "짧은 붓자국의 방향을 바꾸니 화면이 살아 움직이는 것 같아.", brush=14),
+             S("herring", "짧고 거친 바닷물 선을 겹쳐 보자.", "texture",
+               "호머처럼 짧은 선을 여러 방향으로 겹쳐 거친 바다를 만들었어.", brush=10),
+             S("lilies", "넓은 색 선을 물결처럼 겹쳐 보자.", "waves",
+               "넓고 부드러운 색 자국이 흔들리는 물처럼 보여.", brush=30),
+             S("bedroom", "굵은 선으로 네모의 둘레를 그려 보자.", "rectangles",
+               "굵은 윤곽선이 가구 모양을 또렷하고 힘차게 만들었어.", brush=26),
+             S("flowers", "작은 꽃잎을 반복해 무늬를 만들어 보자.", "pattern",
+               "르동의 꽃처럼 같은 모양을 반복하니 화려한 꽃무늬가 생겼어.", brush=14),
+         ]),
+
+    dict(key="nextScene", level=2, engine="studio", title="다음 장면 그리기", img="acrobats",
+         intro="명화를 보고 잠시 뒤에 일어날 일을 상상해서 자유롭게 그려 보자!",
+         rounds=[
+             S("ballet", "무용수들이 다음에 할 동작을 그려 보자.", "free",
+               "드가의 춤추는 몸짓을 보고 새로운 동작과 이야기를 상상했구나."),
+             S("winter", "눈놀이가 끝난 뒤 공원의 모습을 그려 보자.", "free",
+               "벨로스의 신나는 겨울 공원을 보고 다음 장면을 상상했구나."),
+             S("bedroom", "이 방에 놓고 싶은 물건을 하나 그려 보자.", "free",
+               "네가 고른 물건을 더해 반 고흐의 방을 새로운 공간으로 바꾸었어."),
+             S("temple", "오래된 신전에서 발견할 것을 그려 보자.", "free",
+               "로베르의 오래된 건물에서 보이지 않는 곳까지 상상해 새 이야기를 만들었어."),
+             S("herring", "배가 항구에 닿은 다음 장면을 그려 보자.", "free",
+               "호머의 바다와 배를 보고 안전하게 돌아온 다음 이야기를 만들었어."),
+             S("lark", "노래하는 새가 날아오는 장면을 그려 보자.", "free",
+               "그림 밖의 종달새를 상상해 소리가 들리는 장면을 만들었어."),
+         ]),
+
+    dict(key="gallery2", level=2, engine="curate", title="나의 명화 전시", img="sisters",
+         intro="두 명화를 천천히 보고 오늘 전시하고 싶은 한 점을 골라 보자! 답은 모두 좋아.",
+         rounds=[
+             dict(a="morisot", b="flowers", q="사람과 꽃 중 무엇을 더 보고 싶니?",
+                  fact="네가 고른 장소의 색과 모양을 가족에게 손가락으로 가리켜 보자."),
+             dict(a="musicLesson", b="temple", q="음악 수업과 오래된 신전 중 어디가 좋니?",
+                  fact="좋아하는 것을 고르고 가장 먼저 보인 색도 하나 찾아보자."),
+             dict(a="winter", b="lark", q="눈밭과 아침 들판 중 어디를 걷고 싶니?",
+                  fact="날씨와 빛이 다른 두 그림에서 네 마음에 든 쪽을 잘 골랐어."),
+             dict(a="ballet", b="herring", q="춤추는 무대와 흔들리는 배 중 무엇이 재미있니?",
+                  fact="표정이나 몸짓 중 무엇을 보고 골랐는지 손으로 가리켜 보자."),
+             dict(a="garden", b="sunday", q="정원과 공원 중 어디를 걷고 싶니?",
+                  fact="두 그림의 식물과 길을 비교하며 너만의 산책 장소를 골랐어."),
+             dict(a="bath", b="lilies", q="사람 이야기와 자연 이야기 중 무엇이 좋니?",
+                  fact="정답은 하나가 아니야. 네가 오래 보고 싶은 이야기가 좋은 선택이야."),
+         ]),
+]
+
+
+for sector in SECTORS:
+    sector["level"] = 1
+SECTORS.extend(STUDIO_SECTORS)
+
+
 def data():
     artworks = {}
     for key, item in ARTWORKS.items():
         artworks[key] = {**item,
-            "credit": "Art Institute of Chicago 소장 · 퍼블릭 도메인 이미지 via Wikimedia Commons",
+            "credit": "Art Institute of Chicago 소장 · AIC CC0 · 검증된 Commons 미러",
             "url": f"https://www.artic.edu/artworks/{item['id']}",
         }
-    return {"level": 1, "sectors": SECTORS, "artworks": artworks,
+    return {"level": 2, "sectors": SECTORS, "artworks": artworks,
             "praise": PRAISE, "retry": RETRY, "phrase": PHRASE}
 
 

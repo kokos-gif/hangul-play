@@ -32,7 +32,7 @@ if missing:
 vf = ASSETS / "voice_math.json"
 voice = json.loads(vf.read_text(encoding="utf-8")) if vf.exists() else {}
 if not voice:
-    print("[경고] voice_math.json 이 비어 있음 — 기계음 폴백으로 동작")
+    print("[경고] voice_math.json 이 비어 있음 — 시스템 음성 폴백 없이 무음으로 동작")
 
 # 앱이 말하는 문장이 전부 구워져 있는지 검사하고, 더는 쓰지 않는 클립은 결과물에서 제외한다.
 want = utterances()

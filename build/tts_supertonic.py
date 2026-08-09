@@ -34,6 +34,8 @@ SUBJECTS = {
     "art": ("미술", BUILD / "art" / "content.py", "voice_art.json"),
     "ai": ("AI", BUILD / "ai" / "content.py", "voice_ai.json"),
     "coding": ("코딩", BUILD / "coding" / "content.py", "voice_coding.json"),
+    "ai_v2": ("AI v2.0", BUILD / "ai" / "content_v2.py", "voice_ai_v2.json"),
+    "coding_v2": ("코딩 v2.0", BUILD / "coding" / "content_v2.py", "voice_coding_v2.json"),
 }
 ALL_TARGETS = ["hangul", *SUBJECTS]
 
