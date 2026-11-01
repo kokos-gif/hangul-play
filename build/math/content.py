@@ -70,7 +70,7 @@ SPLIT_THEMES = [
     dict(item="🍎", who=["🐰", "🐻"]), dict(item="🍓", who=["🐵", "🐼"]),
     dict(item="🍊", who=["🐧", "🐤"]), dict(item="🍇", who=["🦊", "🐢"]),
     dict(item="🍒", who=["🐱", "🐶"]), dict(item="🍉", who=["🦁", "🐘"]),
-    dict(item="🍐", who=["🦒", "🦓"]), dict(item="🍑", who=["🐨", "🦘"]),
+    dict(item="🍐", who=["🦒", "🦓"]), dict(item="🍑", who=["🐨", "🐒"]),
 ]
 
 # ── 9. 10 만들기 : 보수 문장  "일곱과 셋을 모으면 열!" ──

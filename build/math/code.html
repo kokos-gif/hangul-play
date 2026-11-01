@@ -1013,7 +1013,7 @@ ENGINES.write = function(r){
   const btns = document.createElement('div');
   btns.className = 'wbtns';
   const clr = document.createElement('button');
-  clr.className = 'wbtn'; clr.textContent = '🧹 지우기';
+  clr.className = 'wbtn'; clr.textContent = '🔄 지우기';
   clr.onclick = () => { if(!G.busy) drawGuide(); };
   btns.appendChild(clr);
   pa.appendChild(btns);

@@ -86,10 +86,12 @@ run_subject_validator("코딩", BUILD / "coding" / "validate_coding.py")
 
 # 갤럭시탭 Advanced2(안드로이드 8.1)의 Emoji 5 글꼴보다 늦게 추가된
 # 그림문자는 □로 깨질 수 있다. 프로젝트에서 실제로 발견된 문자들을 회귀 방지한다.
-POST_EMOJI5 = set("🟡🟢🟥🟦🟫🤏🥵🦮🦺🧊🧩🧪🧭🧱🧸🧼🧽🪆🪑🪞🪟🪨🪵🪽🫥🫧")
+POST_EMOJI5 = set("🟡🟢🟥🟦🟫🤏🥵🦮🦺🧊🧩🧪🧭🧱🧸🧼🧽🪆🪑🪞🪟🪨🪵🪽🫥🫧"
+                  "🧲🧈🧂🧁🧃🧴🧶🧵🧹🧯🦷🦠🦚🦜🦘🦢🪣🪙🦴🥽🧻🧺🦩🦥🦦🦨🪱🪲🪳🪴🫐🫑")  # 이모지 11 이후
 emoji_sources = [
     *BUILD.glob("*/content.py"), *BUILD.glob("*/engines.js"),
     *BUILD.glob("*/build_*.py"), BUILD / "math" / "code.html",
+    *BUILD.glob("science3/*/content.py"), BUILD / "science3" / "common.js", BUILD / "ai" / "teach.js",
 ]
 for path in emoji_sources:
     if not path.exists():
@@ -217,7 +219,7 @@ for sector in science.SECTORS:
 check(len(science.utterances()) == len(set(science.utterances())), "과학 발화가 중복되었습니다.")
 science_source = (BUILD / "science" / "code.html").read_text(encoding="utf-8")
 check("rounds:sec.seq?sec.rounds.slice():shuffle(sec.rounds.slice())" in science_source and
-      "scienceDone'+ACTIVE_LEVEL" in science_source and "class=\"leveltab" in science_source,
+      "localStorage.setItem(DONE_KEY+ACTIVE_LEVEL" in science_source and "class=\"leveltab" in science_source,
       "과학 단계별 기록 또는 실험 순서 무작위화가 없습니다.")
 science_html_path = ROOT / "science.html"
 if science_html_path.exists():
@@ -427,12 +429,43 @@ if "--assets" in sys.argv:
             check((ROOT / "assets" / "img" / "art" / f"{key}.jpg").exists(),
                   f"미술 작품 이미지가 없습니다: {key}.jpg")
 
+# 과학 v3.0 분야별 앱 : 각 10과정(1·2단계 5개씩)·과정별 8판, 엔진 존재, NGSS 수행기대 빠짐없이
+SCI3_REQUIRED = {
+    "matter": ["2-PS1-1", "2-PS1-2", "2-PS1-3", "2-PS1-4"],
+    "physics": ["K-PS2-1", "K-PS2-2", "K-PS3-1", "1-PS4-1", "1-PS4-2", "1-PS4-3", "1-PS4-4"],
+    "life": ["K-LS1-1", "K-ESS3-1", "1-LS1-1", "1-LS1-2", "1-LS3-1", "2-LS2-1", "2-LS2-2", "2-LS4-1"],
+    "earth": ["K-ESS2-1", "K-ESS3-2", "1-ESS1-1", "1-ESS1-2", "2-ESS1-1", "2-ESS2-1", "2-ESS2-2", "2-ESS2-3"],
+    "eng": ["K-2-ETS1-1", "K-2-ETS1-2", "K-2-ETS1-3", "K-PS3-2", "K-ESS2-2", "K-ESS3-3"],
+    "basic": ["SEP 2", "SEP 3", "SEP 4", "SEP 5", "SEP 7", "CCC 1", "CCC 2"],
+}
+sci3_engine_src = (BUILD / "science" / "engines.js").read_text(encoding="utf-8") +     (BUILD / "science3" / "common.js").read_text(encoding="utf-8")
+sci3_done = []
+for content_path in sorted((BUILD / "science3").glob("*/content.py")):
+    key = content_path.parent.name
+    mod = load(f"sci3_{key}_validate", content_path)
+    secs = mod.SECTORS
+    check(len(secs) == 10 and sum(s["level"] == 1 for s in secs) == 5, f"과학 v3 {key}: 10과정·단계별 5개여야 합니다.")
+    check(len({s["key"] for s in secs}) == 10, f"과학 v3 {key}: 과정 key 가 겹칩니다.")
+    for sec in secs:
+        check(len(sec["rounds"]) == 8, f"과학 v3 {key}/{sec['key']}: 판은 8개여야 합니다.")
+        check(bool(sec.get("home")), f"과학 v3 {key}/{sec['key']}: 집에서 해 보기가 없습니다.")
+        for rd in sec["rounds"]:
+            eng = rd.get("eng", sec["engine"])
+            check(f"ENGINES.{eng}=" in sci3_engine_src or f"ENGINES.{eng} =" in sci3_engine_src,
+                  f"과학 v3 {key}/{sec['key']}: 엔진 {eng} 이 없습니다.")
+    standards = " ".join(s["standard"] for s in secs)
+    for pe in SCI3_REQUIRED.get(key, []):
+        check(pe in standards, f"과학 v3 {key}: 수행기대 {pe} 를 다루는 과정이 없습니다.")
+    check(len(mod.utterances()) == len(set(mod.utterances())), f"과학 v3 {key}: 발화가 겹칩니다.")
+    sci3_done.append(f"{key} {len(mod.utterances())}발화")
+
 if ERRORS:
     print("검사 실패")
     for error in ERRORS:
         print(f"  - {error}")
     raise SystemExit(1)
 
+print(f"과학 v3 : {', '.join(sci3_done) or '아직 없음'}")
 print(f"검사 통과: 수학 발화 {len(math.utterances())}개, 과학 발화 {len(science.utterances())}개, "
       f"음악 20과정·160활동·발화 {len(music.utterances())}개, "
       f"미술 명화 20점·20영역·140라운드·발화 {len(art.utterances())}개, "

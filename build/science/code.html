@@ -69,8 +69,10 @@ const G={sec:null,round:0,busy:false,wrongs:0,epoch:0,roundEp:0,redo:[],inRedo:f
 function later(fn,ms){const ep=G.epoch;setTimeout(()=>{if(G.epoch===ep)fn()},ms)}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 let ACTIVE_LEVEL=1;const SECTORS=D.sectors;
-function loadDone(level){try{return JSON.parse(localStorage.getItem('scienceDone'+level)||'{}')}catch(e){return{}}}
-function saveDone(m){try{localStorage.setItem('scienceDone'+ACTIVE_LEVEL,JSON.stringify(m))}catch(e){}}
+/* 선택 기능 D.doneKey : 앱마다 진행 기록을 따로 둔다(파일로 열면 저장소를 함께 쓰므로) */
+const DONE_KEY=D.doneKey||'scienceDone';
+function loadDone(level){try{return JSON.parse(localStorage.getItem(DONE_KEY+level)||'{}')}catch(e){return{}}}
+function saveDone(m){try{localStorage.setItem(DONE_KEY+ACTIVE_LEVEL,JSON.stringify(m))}catch(e){}}
 let DONE=loadDone(ACTIVE_LEVEL);
 function updateLevelTabs(){document.querySelectorAll('.leveltab').forEach(b=>b.classList.toggle('on',Number(b.dataset.level)===ACTIVE_LEVEL))}
 function setLevel(level){ACTIVE_LEVEL=level;DONE=loadDone(level);updateLevelTabs();renderMenu()}
