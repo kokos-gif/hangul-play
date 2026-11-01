@@ -17,10 +17,13 @@ code = (HERE / "code.html").read_text(encoding="utf-8")
 
 imgs, tot_png, tot_webp = {}, 0, 0
 missing = []
+# 레벨 3 메뉴 그림은 없어도 된다 — engines.js 가 그림문자 카드로 대신 그린다.
+OPTIONAL = {f"s{i}" for i in range(21, 31)}
+optional_missing = []
 for s in SCENES:
     src = ASSETS / "img" / "math" / f"{s['n']}.png"
     if not src.exists():
-        missing.append(s["n"]); continue
+        (optional_missing if s["n"] in OPTIONAL else missing).append(s["n"]); continue
     tot_png += src.stat().st_size
     im = Image.open(src).convert("RGB")          # ComfyUI 프롬프트 메타데이터 제거
     b = io.BytesIO(); im.save(b, "WEBP", quality=QUALITY, method=6)
@@ -28,6 +31,8 @@ for s in SCENES:
     imgs[s["n"]] = "data:image/webp;base64," + base64.b64encode(b.getvalue()).decode()
 if missing:
     print(f"[중단] 삽화 없음: {missing}  (gen_math.py 먼저)"); sys.exit(1)
+if optional_missing:
+    print(f"[알림] 레벨 3 메뉴 그림 없음 {len(optional_missing)}장 — 그림문자 카드로 대신 표시")
 
 vf = ASSETS / "voice_math.json"
 voice = json.loads(vf.read_text(encoding="utf-8")) if vf.exists() else {}
@@ -44,6 +49,10 @@ stale_v = [t for t in voice if t not in set(want)]
 if stale_v:
     print(f"음성 거르기 : 사용하지 않는 발화 {len(stale_v)}개 제외")
 voice = {t: voice[t] for t in want if t in voice}
+
+# 레벨 3 엔진·스타일은 따로 두고 조립할 때 끼운다 (code.html 이 너무 커지지 않게)
+code = code.replace("/*__SHAPES_JS__*/", (HERE / "engines.js").read_text(encoding="utf-8"), 1)
+code = code.replace("/*__SHAPES_CSS__*/", (HERE / "shapes.css").read_text(encoding="utf-8"), 1)
 
 blocks = {
     "{/*__DATA_BLOCK__*/}":  json.dumps(data(), ensure_ascii=False),

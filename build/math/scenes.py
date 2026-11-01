@@ -198,6 +198,58 @@ SCENES = [
          prompt=(f"{BOY} and {GIRL} crouching over a big checkered game board path winding through a meadow like "
                  "a treasure map, wooden pawns on squares, a little flag at the end, "
                  "parchment cream and meadow green palette, adventurous afternoon light, explorer mood, " + STYLE)),
+
+    # ══ 레벨 3 : 모양·규칙 탐험 — 메뉴 카드 분위기만. 앱 속 도형은 코드가 SVG 로 정확하게 그린다 ══
+    # ── 21. 모양 탐정 — 돋보기 탐정 ──
+    dict(n="s21",
+         prompt=(f"{BOY} dressed as a little detective with a deerstalker cap, peering through a big magnifying glass "
+                 "at colorful wooden toy blocks of different shapes scattered on a rug, cozy playroom, "
+                 "warm honey and teal palette, soft morning window light, curious sleuthing mood, " + STYLE)),
+    # ── 22. 뾰족한 곳·곧은 선 — 별 스티커 붙이기 ──
+    dict(n="s22",
+         prompt=(f"{GIRL} kneeling at a low craft table, pressing shiny gold star stickers onto the corners of a "
+                 "big paper cut-out shape, crayons around, close-up eye-level shot, "
+                 "lavender and gold palette, bright overhead classroom light, focused proud mood, " + STYLE)),
+    # ── 23. 막대로 만들기 — 나뭇가지 모양 만들기 ──
+    dict(n="s23",
+         prompt=(f"{P1} and {P2} laying straight twigs and sticks on the forest floor to build a simple outline shape "
+                 "together, fallen leaves around, top-down bird's-eye view, "
+                 "autumn orange and moss green palette, dappled forest light, teamwork building mood, " + STYLE)),
+    # ── 24. 모양 퍼즐 — 큰 블록 퍼즐 ──
+    dict(n="s24",
+         prompt=(f"{BOY} and {GIRL} fitting big chunky wooden puzzle blocks into a picture board on the floor, "
+                 "one block held mid-air while turning it, wide low-angle shot, "
+                 "primary red, blue and yellow palette, cheerful afternoon light, eureka puzzle mood, " + STYLE)),
+    # ── 25. 상자·기둥·공 — 언덕 굴리기 ──
+    dict(n="s25",
+         prompt=(f"{HARE} and {TORT} on a gentle grassy slope watching a striped ball and a round drum roll downhill "
+                 "while a cardboard box sits still at the top, wide side view, "
+                 "spring green and sky blue palette, breezy clear daylight, playful experiment mood, " + STYLE)),
+    # ── 26. 어디에 있을까 — 숨바꼭질 ──
+    dict(n="s26",
+         prompt=(f"a little fluffy brown teddy bear peeking out from behind a toy chest while {GIRL} searches under "
+                 "a small table, cozy bedroom, three-quarter view, "
+                 "peach and mint palette, golden late-afternoon light, giggly hide-and-seek mood, " + STYLE)),
+    # ── 27. 무늬 이어 가기 — 구슬 꿰기 ──
+    dict(n="s27",
+         prompt=(f"{GIRL} threading big colorful wooden beads onto a long string in a repeating pattern, "
+                 "a little bowl of beads beside her, close-up on hands and beads, "
+                 "candy pink and turquoise palette, soft diffused light, calm concentrating mood, " + STYLE)),
+    # ── 28. 반복 덩어리 — 북과 종 행진 ──
+    dict(n="s28",
+         prompt=(f"{BAND} marching in a little parade, one beating a small drum and one ringing a bell in turn, "
+                 "musical notes floating in the air, village path, wide tracking shot, "
+                 "royal blue and brass gold palette, festive sunny light, rhythmic marching mood, " + STYLE)),
+    # ── 29. 나누고 세기 — 장난감 정리 ──
+    dict(n="s29",
+         prompt=(f"{PIGS} tidying a playroom by putting toys into three colorful baskets, one holding up a toy "
+                 "deciding where it goes, wide interior shot, "
+                 "red, blue and yellow basket palette, bright tidy morning light, organized helpful mood, " + STYLE)),
+    # ── 30. 무겁다·많이 들어간다 — 시소 저울과 물병 ──
+    dict(n="s30",
+         prompt=(f"{BOY} at a kitchen counter comparing a big balloon and a small stone on an old-fashioned balance "
+                 "scale, a tall thin jug and a wide bowl of water beside, eye-level shot, "
+                 "cream and cobalt blue palette, cool clear kitchen light, surprised discovery mood, " + STYLE)),
 ]
 
 assert len({s["n"] for s in SCENES}) == len(SCENES)

@@ -110,8 +110,20 @@ check(len(math.SPLIT_THEMES) == 8 and len({item["item"] for item in math.SPLIT_T
       "수학 접시 나누기는 서로 다른 과일 8종이어야 합니다.")
 check(len(math.ANSWER) == 21, "수학 정답 발화는 0~20까지 있어야 합니다.")
 math_source = (BUILD / "math" / "code.html").read_text(encoding="utf-8")
-check("G.roundOrder = shuffle" in math_source and "ENGINES[G.sec.id](problem" in math_source,
-      "수학 모든 메뉴의 라운드 순서가 무작위화되지 않았습니다.")
+check("if(!sec.seq) shuffle(G.roundOrder)" in math_source and "ENGINES[G.sec.id](problem" in math_source,
+      "수학 1·2단계 메뉴의 라운드 순서가 무작위화되지 않았습니다.")
+# 수학 레벨 3 (모양·규칙) : 10과정 × 8판, 학습궤적 순서(seq)·재출제(redo)·화면 밖 놀이·엔진 등록
+l3_rows = re.findall(r"\{id:'(\w+)',\s*level:3,[^}]*rounds:8,[^}]*seq:true, redo:true\}", math_source)
+check(len(l3_rows) == 10, f"수학 레벨 3 과정은 seq·redo 가 붙은 10개여야 합니다: {len(l3_rows)}개")
+math_engines = (BUILD / "math" / "engines.js").read_text(encoding="utf-8")
+for sid in l3_rows:
+    check(f"ENGINES.{sid} = function" in math_engines, f"수학 레벨 3 엔진이 없습니다: {sid}")
+check(len(math.INTRO3) == 10 and len(math.HOME3) == 10, "수학 레벨 3 안내·화면 밖 놀이는 10개씩이어야 합니다.")
+check(len(math.INTRO + math.INTRO2 + math.INTRO3) == 30, "수학 안내 문장은 30개여야 합니다.")
+check("/*__SHAPES_JS__*/" in math_source and "/*__SHAPES_CSS__*/" in math_source,
+      "수학 레벨 3 엔진·스타일 삽입 자리가 없습니다.")
+check("http" not in math_engines.replace("http://www.w3.org/2000/svg", ""),
+      "수학 레벨 3 엔진에 외부 주소가 있습니다.")
 check("countAlong(" not in math_source, "수학 정답 뒤 전수 카운트 연출이 남아 있습니다.")
 check("speechSynthesis.speak" not in math_source and "id=\"welcomeBtn\"" in math_source,
       "수학 환영 음성이 로컬 음성 전용 시작 버튼을 사용하지 않습니다.")

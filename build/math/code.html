@@ -251,6 +251,10 @@ button:focus-visible{outline:3px solid #2f63d8;outline-offset:3px}
 #ovlCard img{width:calc(48*var(--u));height:calc(36*var(--u));object-fit:cover;
   border-radius:calc(2*var(--u))}
 #ovlMsg{font-size:calc(3.6*var(--u));font-weight:bold;color:#7a4a12}
+/* 레벨 3 : 보호자용 '화면 밖 놀이' 한 줄 (읽어 주지 않는다) */
+#ovlHome{max-width:calc(52*var(--u));font-size:calc(2.2*var(--u));line-height:1.45;color:#5a6a3a;background:#f2f8e6;border-radius:calc(1.2*var(--u));padding:calc(1*var(--u)) calc(1.6*var(--u))}
+#ovlHome:empty{display:none}
+/*__SHAPES_CSS__*/
 </style>
 </head>
 <body>
@@ -273,6 +277,7 @@ button:focus-visible{outline:3px solid #2f63d8;outline-offset:3px}
     <div id="lvlrow">
       <button class="lvbtn" data-l="1">⭐ 1단계</button>
       <button class="lvbtn" data-l="2">⭐⭐ 2단계</button>
+      <button class="lvbtn" data-l="3">🔷 모양·규칙</button>
     </div>
     <div id="mgrid"></div>
   </div>
@@ -287,7 +292,7 @@ button:focus-visible{outline:3px solid #2f63d8;outline-offset:3px}
 </div>
 
 <div id="ovl"><div id="ovlCard">
-  <img id="ovlImg" alt=""><div id="ovlMsg"></div>
+  <img id="ovlImg" alt=""><div id="ovlMsg"></div><div id="ovlHome"></div>
   <button class="gobtn" id="ovlBtn">🏠 메뉴로</button>
 </div></div>
 
@@ -381,9 +386,22 @@ const SECTORS = [
   {id:'clock',   level:2, title:'시계 보기',      img:'s18', rounds:8, intro:17},
   {id:'length',  level:2, title:'길이 재기',      img:'s19', rounds:8, intro:18},
   {id:'grid',    level:2, title:'숫자표 탐험',    img:'s20', rounds:8, intro:19},
+  /* 레벨 3 = 모양·규칙 탐험. 더 어려운 단계가 아니라 같은 나이(만 5~6세)의 다른 영역이다.
+     seq : 학습궤적 순서를 지키려고 판 순서를 섞지 않는다(내용은 엔진이 매번 새로 만든다).
+     redo : 두 번 틀린 판의 쉬운 변형을 과정 끝에 한 번 더 낸다(IES 권고 3). home : D.home3 번호. */
+  {id:'shapeFind', level:3, title:'모양 탐정',        img:'s21', rounds:8, intro:20, home:0, seq:true, redo:true},
+  {id:'corners',   level:3, title:'뾰족한 곳·곧은 선', img:'s22', rounds:8, intro:21, home:1, seq:true, redo:true},
+  {id:'sticks',    level:3, title:'막대로 만들기',    img:'s23', rounds:8, intro:22, home:2, seq:true, redo:true},
+  {id:'puzzle',    level:3, title:'모양 퍼즐',        img:'s24', rounds:8, intro:23, home:3, seq:true, redo:true},
+  {id:'solids',    level:3, title:'상자·기둥·공',     img:'s25', rounds:8, intro:24, home:4, seq:true, redo:true},
+  {id:'where',     level:3, title:'어디에 있을까',    img:'s26', rounds:8, intro:25, home:5, seq:true, redo:true},
+  {id:'pattern',   level:3, title:'무늬 이어 가기',   img:'s27', rounds:8, intro:26, home:6, seq:true, redo:true},
+  {id:'unit',      level:3, title:'반복 덩어리',      img:'s28', rounds:8, intro:27, home:7, seq:true, redo:true},
+  {id:'sort',      level:3, title:'나누고 세기',      img:'s29', rounds:8, intro:28, home:8, seq:true, redo:true},
+  {id:'measure',   level:3, title:'무겁다·많이 들어간다', img:'s30', rounds:8, intro:29, home:9, seq:true, redo:true},
 ];
 
-/* ── 현재 단계(1단계=만6세 / 2단계=6.5~7세) · 진행 저장은 단계별로 나눈다 ── */
+/* ── 현재 단계(1단계=만6세 / 2단계=6.5~7세 / 3=모양·규칙 만5~6세) · 진행 저장은 단계별로 나눈다 ── */
 let CUR = 1;
 try{ CUR = Math.min(LEVEL, +(localStorage.getItem('mathLevel')||1) || 1); }catch(e){}
 function loadDone(){ try{ return JSON.parse(localStorage.getItem('mathDone' + CUR)||'{}'); }catch(e){ return {}; } }
@@ -399,7 +417,7 @@ function setLevel(l){
 /* ── 진행 상태 ──
    epoch = 화면 세대. 판이 걸어 둔 타이머가 화면 전환 뒤에 발화해 다음 판을 건드리는 사고를 막는다:
    흐름용 타이머는 전부 later() 로 걸고(세대가 바뀌면 무시), 판 완료는 roundEp 로 한 번 더 검증한다. */
-const G = {sec:null, round:0, roundOrder:[], busy:false, wrongs:0, epoch:0, roundEp:0};
+const G = {sec:null, round:0, roundOrder:[], busy:false, wrongs:0, epoch:0, roundEp:0, redo:[], inRedo:false};
 function later(fn, ms){
   const ep = G.epoch;
   setTimeout(() => { if(G.epoch === ep) fn(); }, ms);
@@ -465,7 +483,7 @@ function showMenu(){
   G.sec = null;
   $('stage').classList.remove('show');
   $('menu').classList.add('show');
-  $('topTitle').textContent = '🔢 수 놀이';
+  $('topTitle').textContent = '🔢 수 놀이 v' + D.version;
   $('prog').innerHTML = '';
   $('backBtn').style.visibility = 'hidden';
   renderMenu();
@@ -477,7 +495,7 @@ function renderMenu(){
   });
   const g = $('mgrid');
   g.innerHTML = '';
-  const base = CUR === 2 ? 10 : 0;
+  const base = (CUR - 1) * 10;
   SECTORS.filter(s => s.level === CUR).forEach((s, i) => {
     const c = document.createElement('button');
     c.className = 'mcard';
@@ -507,7 +525,9 @@ function bubble(t){ $('sbubble').textContent = t; }
 function startSector(sec){
   G.epoch++;                       /* 이전 화면의 타이머 무효화 */
   G.sec = sec; G.round = 0;
-  G.roundOrder = shuffle(Array.from({length:sec.rounds}, (_, i) => i));
+  G.roundOrder = Array.from({length:sec.rounds}, (_, i) => i);
+  if(!sec.seq) shuffle(G.roundOrder);
+  G.redo = []; G.inRedo = false;
   G.tenOrder = null; G.teenOrder = null;
   $('menu').classList.remove('show');
   $('stage').classList.add('show');
@@ -525,7 +545,15 @@ function startSector(sec){
 }
 function nextRound(){
   if(!G.sec) return;
-  if(G.round >= G.sec.rounds) return finishSector();
+  if(G.round >= G.sec.rounds){
+    if(!G.redo.length) return finishSector();
+    /* 재출제 : 별은 더 주지 않고, 같은 유형의 쉬운 변형(easy=true)을 낸다 */
+    const p = G.redo.shift();
+    G.inRedo = true; G.busy = true; G.wrongs = 0; G.roundEp = G.epoch;
+    $('parea').innerHTML = '';
+    bubble(D.l3.redo);
+    return speak(D.l3.redo, () => later(() => { G.busy = false; ENGINES[G.sec.id](p, true); }, 300));
+  }
   G.busy = false; G.wrongs = 0; G.roundEp = G.epoch;
   const problem = G.roundOrder[G.round];
   ENGINES[G.sec.id](problem === undefined ? G.round : problem);
@@ -533,6 +561,7 @@ function nextRound(){
 /* 음성 콜백 사슬(칭찬→완료)로도 불리므로 세대 검증이 꼭 필요하다 */
 function roundDone(){
   if(G.epoch !== G.roundEp) return;
+  if(G.sec.redo && !G.inRedo && G.wrongs >= 2 && G.redo.length < 2) G.redo.push(G.roundOrder[G.round]);
   const st = $('prog').children[G.round];
   if(st) st.classList.add('on');
   G.round++;
@@ -544,6 +573,7 @@ function finishSector(){
   const all = SECTORS.filter(s => s.level === CUR).every(s => DONE[s.id]);
   const msg = all ? D.phrase.allDone : D.phrase.done;
   $('ovlMsg').textContent = msg;
+  $('ovlHome').textContent = G.sec.home === undefined ? '' : '🏡 집에서 해 보기 : ' + D.home3[G.sec.home];
   $('ovl').classList.add('show');
   chime(); speak(msg);
 }
@@ -1410,7 +1440,10 @@ ENGINES.grid = function(r){
   speak(D.phrase.missQ);
 };
 
+/*__SHAPES_JS__*/
+
 /* ── 시작 ── */
+$('topTitle').textContent = '🔢 수 놀이 v' + D.version;
 renderMenu();
 $('welcomeMsg').innerHTML = D.phrase.welcome.replace('! ', '!<br>');
 $('welcomeBtn').onclick = () => {
