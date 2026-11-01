@@ -4,6 +4,7 @@ import io
 import json
 import os
 import pathlib
+import re
 import sys
 from PIL import Image
 
@@ -25,6 +26,101 @@ for old, new in {
     "#2e5a1a": "#5b367f", "#9cc888": "#b99be8", "#245d18": "#5b367f",
 }.items():
     code = code.replace(old, new)
+
+
+def replace_once(old, new, label):
+    global code
+    count = code.count(old)
+    if count != 1:
+        print(f"[중단] {label} 교체 위치를 {count}회 찾음")
+        sys.exit(1)
+    code = code.replace(old, new)
+
+
+# 음악은 1·2단계 각각 10과정을 같은 5×2 메뉴에서 보여 준다.
+replace_once(
+    '<div id="menu" class="show"><div id="mgrid"></div></div>',
+    '<div id="menu" class="show"><div id="levelTabs">'
+    '<button class="leveltab on" data-level="1">1단계 · 소리 탐험</button>'
+    '<button class="leveltab" data-level="2">2단계 · 멜로디 만들기</button>'
+    '</div><div id="mgrid"></div></div>',
+    "단계 메뉴",
+)
+
+# 공통 과학 셸의 기기 내장 TTS 대체 경로를 음악 앱에서는 제거한다.
+# 음성 파일이 없으면 조용히 다음 동작으로 이어지며 엄격 빌드가 누락을 따로 막는다.
+speech_pattern = re.compile(
+    r"function speak\(text, onEnd\)\{.*?\n\}\nfunction sysSpeak\(text, onEnd\)\{.*?\n\}\nlet actx = null;",
+    re.S,
+)
+speech_replacement = """function speak(text, onEnd){
+  if(!soundOn || !text){ if(onEnd) onEnd(); return; }
+  const src = VOICE_B64[text];
+  if(!src){ stopAudio(); if(onEnd) onEnd(); return; }
+  stopAudio();
+  try{
+    const a = new Audio(src); curAudio = a;
+    const fin = () => { if(curAudio === a) curAudio = null; if(onEnd) onEnd(); };
+    a.onended = fin;
+    a.onerror = fin;
+    const p = a.play();
+    if(p && p.catch) p.catch(fin);
+  }catch(e){ if(onEnd) onEnd(); }
+}
+let actx = null;"""
+code, speech_count = speech_pattern.subn(speech_replacement, code)
+if speech_count != 1:
+    print(f"[중단] 로컬 음성 전용 교체 위치를 {speech_count}회 찾음")
+    sys.exit(1)
+
+replace_once(
+    "const LEVEL = D.level || 1;\nconst SECTORS = D.sectors;",
+    "let ACTIVE_LEVEL = 1;\nconst SECTORS = D.sectors;",
+    "단계 데이터",
+)
+replace_once(
+    "function loadDone(){ try{ return JSON.parse(localStorage.getItem('musicDone' + LEVEL)||'{}'); }catch(e){ return {}; } }\n"
+    "function saveDone(m){ try{ localStorage.setItem('musicDone' + LEVEL, JSON.stringify(m)); }catch(e){} }\n"
+    "let DONE = loadDone();",
+    "function loadDone(level){ try{ return JSON.parse(localStorage.getItem('musicDone' + level)||'{}'); }catch(e){ return {}; } }\n"
+    "function saveDone(m){ try{ localStorage.setItem('musicDone' + ACTIVE_LEVEL, JSON.stringify(m)); }catch(e){} }\n"
+    "let DONE = loadDone(ACTIVE_LEVEL);\n"
+    "function updateLevelTabs(){ document.querySelectorAll('.leveltab').forEach(b => b.classList.toggle('on', Number(b.dataset.level) === ACTIVE_LEVEL)); }\n"
+    "function setLevel(level){ ACTIVE_LEVEL = level; DONE = loadDone(level); updateLevelTabs(); renderMenu(); }",
+    "단계별 진행 기록",
+)
+replace_once(
+    "  G.epoch++;\n  G.sec = null;",
+    "  G.epoch++;\n  stopMusic();\n  G.sec = null;",
+    "메뉴 소리 중단",
+)
+replace_once(
+    "  renderMenu();\n}\nfunction renderMenu(){",
+    "  updateLevelTabs();\n  renderMenu();\n}\nfunction renderMenu(){",
+    "단계 탭 갱신",
+)
+replace_once(
+    "  SECTORS.forEach((s, i) => {",
+    "  SECTORS.filter(s => s.level === ACTIVE_LEVEL).forEach((s, i) => {",
+    "단계별 과정 표시",
+)
+replace_once(
+    "  G.sec = sec; G.round = 0;",
+    "  G.sec = Object.assign({}, sec, {rounds: shuffle(sec.rounds.slice())}); sec = G.sec; G.round = 0;",
+    "라운드 무작위화",
+)
+replace_once(
+    "  const all = SECTORS.every(s => DONE[s.key]);",
+    "  const all = SECTORS.filter(s => s.level === ACTIVE_LEVEL).every(s => DONE[s.key]);",
+    "단계 완료 판정",
+)
+replace_once(
+    "/* ── 시작 ── */\nrenderMenu();\nspeak(D.phrase.welcome);",
+    "/* ── 시작 ── */\n"
+    "document.querySelectorAll('.leveltab').forEach(b => b.onclick = () => setLevel(Number(b.dataset.level)));\n"
+    "updateLevelTabs();\nrenderMenu();\nspeak(D.phrase.welcome);",
+    "단계 탭 시작",
+)
 
 style = (HERE / "style.css").read_text(encoding="utf-8")
 marker = "</style>"
@@ -77,4 +173,3 @@ DEST.write_text(code, encoding="utf-8")
 print(f"삽화 {len(imgs)}장 : {tot_png/1048576:.1f} MB(png) -> {tot_webp/1048576:.2f} MB(webp)")
 print(f"목소리 {len(voice)}개")
 print(f"{DEST}  {DEST.stat().st_size/1048576:.2f} MB")
-

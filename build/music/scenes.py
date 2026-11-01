@@ -6,8 +6,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent.parent / "stories"))
 from bremen import BAND
 from mermaid import GIRL
 from pigs3 import P1, P2, P3, PIGS
-from pinocchio import BOY
 from tortoise import HARE, TORT
+
+BOY = ("a cheerful cute chibi school-age child with short chestnut hair, big warm brown eyes, "
+       "round rosy cheeks, a sunny yellow shirt and blue overalls")
 
 STYLE = ("children's storybook illustration, cute chibi style, soft rounded shapes, adorable and charming, "
          "masterpiece, best quality, highly detailed, no text, no watermark, no signature")
@@ -83,4 +85,3 @@ SCENES = [
 
 assert len(SCENES) == 22
 assert len({scene["n"] for scene in SCENES}) == len(SCENES)
-
