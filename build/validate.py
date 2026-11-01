@@ -216,7 +216,7 @@ for sector in science.SECTORS:
             check(1 <= item["target"] <= 3, f"{where} 비버 댐 목표를 확인하세요.")
 check(len(science.utterances()) == len(set(science.utterances())), "과학 발화가 중복되었습니다.")
 science_source = (BUILD / "science" / "code.html").read_text(encoding="utf-8")
-check("rounds:shuffle(sec.rounds.slice())" in science_source and
+check("rounds:sec.seq?sec.rounds.slice():shuffle(sec.rounds.slice())" in science_source and
       "scienceDone'+ACTIVE_LEVEL" in science_source and "class=\"leveltab" in science_source,
       "과학 단계별 기록 또는 실험 순서 무작위화가 없습니다.")
 science_html_path = ROOT / "science.html"

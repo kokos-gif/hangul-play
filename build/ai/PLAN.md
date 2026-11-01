@@ -55,7 +55,11 @@
 - v2.0 빌드: PowerShell에서 `$env:AI_VERSION='2.0'; python build/ai/build_ai.py`
 - v2.0 결과물: `ai_v2.html`
 
-## v1.1 정제안 (2026-11-01 · 승인 대기)
+## v1.1 정제 (✅ 2026-11-01 제작 완료)
+
+구현: `teach.js`(가르치는 로봇, build_ai.py 가 engines.js 뒤에 붙인다), `content.py` 의 `TEACH_PLAN·ASK_PLAN·HOME·TEACH_V`.
+공용 셸(`science/code.html`)에 켜야만 동작하는 기능 셋을 더했다: 판별 엔진(`eng`), 재출제(`D.redo`), 집에서 해 보기(`home`).
+확인: 960×560 에서 가르치기·고치기·이름표·흐림·까닭 찾기(세 까닭 모두 로봇이 먼저 틀림)·모르는 카드 판과 재출제를 끝까지 자동 플레이.
 
 ### 점검 결과
 

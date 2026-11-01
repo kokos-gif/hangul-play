@@ -31,6 +31,8 @@ button{font-family:inherit;border:none;cursor:pointer;background:none}button:foc
 #ovl{position:fixed;inset:0;display:none;z-index:50;background:rgba(13,66,61,.5);align-items:center;justify-content:center}#ovl.show{display:flex}
 #ovlCard{background:#fff;border-radius:calc(2.7*var(--u));padding:calc(2.2*var(--u));display:flex;flex-direction:column;align-items:center;gap:calc(1.4*var(--u));max-width:calc(58*var(--u))}
 #ovlCard img{width:calc(42*var(--u));height:calc(28*var(--u));object-fit:cover;border-radius:calc(1.7*var(--u))}#ovlMsg{font-size:calc(3.2*var(--u));font-weight:900;color:#175b58;text-align:center}
+/* 선택 기능 : 과정에 home 이 있으면 보호자용 '집에서 해 보기' 한 줄 (읽어 주지 않는다) */
+#ovlHome{font-size:calc(2.1*var(--u));line-height:1.45;color:#4a5a2a;background:#f2f8e6;border-radius:calc(1.2*var(--u));padding:calc(.9*var(--u)) calc(1.5*var(--u))}#ovlHome:empty{display:none}
 .gobtn{padding:calc(1.4*var(--u)) calc(3.6*var(--u));border-radius:calc(1.7*var(--u));background:#24a89d;box-shadow:0 calc(.55*var(--u)) 0 #14746d;font-size:calc(3*var(--u));font-weight:900;color:#fff}
 /*__SCI_STYLE__*/
 </style>
@@ -41,7 +43,7 @@ button{font-family:inherit;border:none;cursor:pointer;background:none}button:foc
   <div id="menu" class="show"><div id="levelTabs"><button class="leveltab on" data-level="1">1단계 · 관찰 실험</button><button class="leveltab" data-level="2">2단계 · 탐구 설계</button></div><div id="mgrid"></div></div>
   <div id="stage"><div id="spane"><img id="simg" alt=""><div id="sbubble"></div></div><div id="parea"></div></div>
 </div>
-<div id="ovl"><div id="ovlCard"><img id="ovlImg" alt=""><div id="ovlMsg"></div><button class="gobtn" id="ovlBtn">실험실 메뉴로</button></div></div>
+<div id="ovl"><div id="ovlCard"><img id="ovlImg" alt=""><div id="ovlMsg"></div><div id="ovlHome"></div><button class="gobtn" id="ovlBtn">실험실 메뉴로</button></div></div>
 <script>
 'use strict';
 const D={/*__DATA_BLOCK__*/};
@@ -63,7 +65,7 @@ let lastPraise=-1;function praise(onEnd){let i;do{i=Math.floor(Math.random()*D.p
 function retryVoice(){buzz();speak(D.retry[Math.floor(Math.random()*D.retry.length)])}
 function correctVoice(fact,onEnd){if(fact){chime();speak(fact,onEnd)}else praise(onEnd)}
 
-const G={sec:null,round:0,busy:false,wrongs:0,epoch:0,roundEp:0};
+const G={sec:null,round:0,busy:false,wrongs:0,epoch:0,roundEp:0,redo:[],inRedo:false};
 function later(fn,ms){const ep=G.epoch;setTimeout(()=>{if(G.epoch===ep)fn()},ms)}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 let ACTIVE_LEVEL=1;const SECTORS=D.sectors;
@@ -76,11 +78,12 @@ function showMenu(){G.epoch++;stopAudio();stopLabAudio();G.sec=null;$('stage').c
 function renderMenu(){const g=$('mgrid');g.innerHTML='';SECTORS.filter(s=>s.level===ACTIVE_LEVEL).forEach((s,i)=>{const c=document.createElement('button');c.className='mcard';const im=document.createElement('img');im.src=IMG[s.img]||'';im.alt=s.title;const t=document.createElement('div');t.className='mt';t.textContent=(i+1)+'. '+s.title;c.append(im,t);if(DONE[s.key]){const d=document.createElement('div');d.className='done';d.textContent='⭐';c.appendChild(d)}c.onclick=()=>startSector(s);g.appendChild(c)})}
 function setImg(key){const im=$('simg');if(im.dataset.k===key)return;im.dataset.k=key;im.style.opacity=0;setTimeout(()=>{im.src=IMG[key]||'';im.style.opacity=1},220)}
 function bubble(text){$('sbubble').textContent=text}
-function startSector(sec){G.epoch++;stopLabAudio();G.sec=Object.assign({},sec,{rounds:shuffle(sec.rounds.slice())});G.round=0;$('menu').classList.remove('show');$('stage').classList.add('show');$('backBtn').style.visibility='visible';$('topTitle').textContent=sec.title;$('simg').dataset.k='';setImg(sec.img);const p=$('prog');p.innerHTML='';for(let i=0;i<sec.rounds.length;i++){const star=document.createElement('span');star.textContent='⭐';p.appendChild(star)}bubble(sec.intro);speak(sec.intro,()=>later(nextRound,300))}
-function nextRound(){if(!G.sec)return;if(G.round>=G.sec.rounds.length)return finishSector();G.busy=false;G.wrongs=0;G.roundEp=G.epoch;stopLabAudio();if(G.round===Math.floor(G.sec.rounds.length/2)&&IMG[G.sec.img+'b'])setImg(G.sec.img+'b');ENGINES[G.sec.engine](G.sec.rounds[G.round])}
-function roundDone(){if(G.epoch!==G.roundEp)return;const st=$('prog').children[G.round];if(st)st.classList.add('on');G.round++;later(nextRound,800)}
+function startSector(sec){G.epoch++;stopLabAudio();G.sec=Object.assign({},sec,{rounds:sec.seq?sec.rounds.slice():shuffle(sec.rounds.slice())});G.round=0;G.redo=[];G.inRedo=false;$('menu').classList.remove('show');$('stage').classList.add('show');$('backBtn').style.visibility='visible';$('topTitle').textContent=sec.title;$('simg').dataset.k='';setImg(sec.img);const p=$('prog');p.innerHTML='';for(let i=0;i<sec.rounds.length;i++){const star=document.createElement('span');star.textContent='⭐';p.appendChild(star)}bubble(sec.intro);speak(sec.intro,()=>later(nextRound,300))}
+/* 선택 기능 D.redo : 두 번 틀린 판을 과정 끝에 쉬운 판(easy)으로 한 번 더 낸다(IES 권고 3). 별은 더 주지 않는다. */
+function nextRound(){if(!G.sec)return;if(G.round>=G.sec.rounds.length){if(!(D.redo&&G.redo.length))return finishSector();const r=G.redo.shift();G.inRedo=true;G.busy=true;G.wrongs=0;G.roundEp=G.epoch;$('parea').innerHTML='';bubble(D.phrase.redo);return speak(D.phrase.redo,()=>later(()=>{G.busy=false;ENGINES[r.eng||G.sec.engine](Object.assign({},r,{easy:true}))},300))}G.busy=false;G.wrongs=0;G.roundEp=G.epoch;stopLabAudio();if(G.round===Math.floor(G.sec.rounds.length/2)&&IMG[G.sec.img+'b'])setImg(G.sec.img+'b');const rr=G.sec.rounds[G.round];ENGINES[rr.eng||G.sec.engine](rr)}
+function roundDone(){if(G.epoch!==G.roundEp)return;if(D.redo&&!G.inRedo&&G.wrongs>=2&&G.redo.length<2)G.redo.push(G.sec.rounds[G.round]);const st=$('prog').children[G.round];if(st)st.classList.add('on');G.round++;later(nextRound,800)}
 function experimentDone(fact){if(G.busy)return;G.busy=true;correctVoice(fact,roundDone)}
-function finishSector(){DONE[G.sec.key]=true;saveDone(DONE);$('ovlImg').src=IMG.fin||'';const all=SECTORS.filter(s=>s.level===ACTIVE_LEVEL).every(s=>DONE[s.key]);const msg=all?D.phrase.allDone:D.phrase.done;$('ovlMsg').textContent=msg;$('ovl').classList.add('show');chime();speak(msg)}
+function finishSector(){DONE[G.sec.key]=true;saveDone(DONE);$('ovlImg').src=IMG.fin||'';const all=SECTORS.filter(s=>s.level===ACTIVE_LEVEL).every(s=>DONE[s.key]);const msg=all?D.phrase.allDone:D.phrase.done;$('ovlMsg').textContent=msg;$('ovlHome').textContent=G.sec.home?'🏡 집에서 해 보기 : '+G.sec.home:'';$('ovl').classList.add('show');chime();speak(msg)}
 $('ovlBtn').onclick=()=>{$('ovl').classList.remove('show');showMenu()};$('backBtn').onclick=()=>{$('ovl').classList.remove('show');showMenu()};
 $('sndBtn').onclick=function(){soundOn=!soundOn;this.textContent=soundOn?'🔊':'🔇';this.setAttribute('aria-label',soundOn?'소리 끄기':'소리 켜기');if(!soundOn){stopAudio();stopLabAudio()}};
 function labBox(cls){const pa=$('parea');pa.innerHTML='';const box=document.createElement('div');box.className='labbox '+(cls||'');pa.appendChild(box);return box}

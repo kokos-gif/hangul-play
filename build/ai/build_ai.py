@@ -9,10 +9,11 @@ import sys
 HERE = pathlib.Path(__file__).parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE))
-VERSION = os.environ.get("AI_VERSION", "1.0")
+VERSION = os.environ.get("AI_VERSION", "1.1")
 if VERSION == "2.0":
     from content_v2 import data, utterances
-elif VERSION == "1.0":
+elif VERSION in ("1.0", "1.1"):        # 1.0 은 1.1 로 대체됨 — 같은 content.py
+    VERSION = "1.1"
     from content import data, utterances
 else:
     raise SystemExit(f"[중단] 알 수 없는 AI_VERSION: {VERSION}")
@@ -88,7 +89,7 @@ def data_uri(svg):
 
 # 수학·과학·음악과 같은 검증된 화면 셸을 공유한다.
 code = (HERE.parent / "science" / "code.html").read_text(encoding="utf-8")
-APP_TITLE = "AI 탐험대 v2.0" if VERSION == "2.0" else "쉬운 AI 놀이터"
+APP_TITLE = "AI 탐험대 v2.0" if VERSION == "2.0" else "쉬운 AI 놀이터 v1.1"
 DONE_KEY = "aiDoneV2" if VERSION == "2.0" else "aiDoneV1"
 code = code.replace("과학 놀이", APP_TITLE).replace("🔬", "🤖").replace("sciDone", DONE_KEY)
 code = code.replace("과학 실험실", "AI 놀이터").replace("실험실 메뉴로", "AI 메뉴로")
@@ -107,6 +108,8 @@ if code.count("</style>") != 1:
 code = code.replace("</style>", style + "\n</style>")
 
 engines = (HERE / "engines.js").read_text(encoding="utf-8")
+if VERSION != "2.0":                      # v1.1 가르치는 로봇
+    engines += "\n" + (HERE / "teach.js").read_text(encoding="utf-8")
 marker = "/*__SCI_ENGINES__*/"
 if code.count(marker) != 1:
     print("[중단] 엔진 삽입 위치 오류"); sys.exit(1)

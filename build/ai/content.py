@@ -1,4 +1,4 @@
-"""AI 놀이터 v1.0 — 한글을 아직 잘 읽지 못하는 만 5세용 20영역·160활동.
+"""AI 놀이터 v1.1 — 한글을 아직 잘 읽지 못하는 만 5세용 20영역·160활동.
 
 질문은 음성으로 듣고 큰 그림과 짧은 낱말로 고른다. 딥러닝·LLM 같은 용어는
 평가하지 않고, 보고 듣기·모으기·예시로 배우기·오류·확인·안전만 놀이로 익힌다.
@@ -300,12 +300,106 @@ LEVEL2_SECTORS = [
 SECTORS.extend(LEVEL2_SECTORS)
 
 
+# ══ v1.1 : 아이가 직접 가르치고 시험하는 판 (PLAN.md 'v1.1 정제안', PopBots 2019) ══
+VERSION = "1.1"
+
+
+def TEACH(mode, wrong=False, n=4):
+    """가르치는 로봇 판. 카드·색은 engines.js 가 판마다 새로 만든다. wrong=True 면 로봇이 틀리는 예시 구성."""
+    return dict(eng="teach", mode=mode, wrong=wrong, n=n)
+
+
+_mix = [TEACH("sort"), TEACH("sort", True), TEACH("sort"), TEACH("sort", True), TEACH("sort", True)]
+TEACH_PLAN = {
+    "sorting": [TEACH("sort", False, 4)] * 5,           # 같은 것 모아 가르치기
+    "examples": _mix,
+    "newcard": _mix,
+    "mistakes": [TEACH("sort", True)] * 5,              # 로봇이 틀리는 걸 보고 고치기
+    "many": [TEACH("sort", True, 5)] * 5,               # 여러 모습 보여 주기
+    "clear": [TEACH("blur")] * 5,
+    "labels": [TEACH("mislabel")] * 5,
+    "balanced": [TEACH("sort", True, 6)] * 5,
+    "challenge": [TEACH("sort", True, 6)] * 3 + [TEACH("sort", False, 6)] * 2,
+    "cause": [TEACH("why")] * 5,
+    "improve": [TEACH("sort", True, 6)] * 5,
+    "helper": [TEACH("unknown")] * 2,                   # 배운 만큼만 알아요
+    "reason": [TEACH("unknown")] * 2,
+}
+# 누구에게 확인할까 (선택적 신뢰 연구: 몸이 없는 목소리의 믿을 만함을 판단하기 어렵다)
+ASK_PLAN = {
+    "check": [
+        P("AI가 버섯을 먹어도 된대. 누구에게 물을까?", "🤖 🍄 ?", ["🧑 어른에게", "🤖 AI에게 또"], "🧑 어른에게",
+          "먹는 것처럼 중요한 일은 꼭 믿는 어른에게 확인해!"),
+        P("공룡이 무엇을 먹었는지 확인하려면?", "🦕 ❓", ["📖 책 찾아보기", "🎲 아무거나 믿기"], "📖 책 찾아보기",
+          "책이나 어른처럼 믿을 수 있는 곳에서 다시 확인해!"),
+    ],
+    "made": [
+        P("AI가 만든 '하늘을 나는 강아지' 사진은?", "🐶 ☁️", ["🧑 어른과 확인", "⭕ 진짜라고 믿기"], "🧑 어른과 확인",
+          "진짜처럼 보여도 어른과 함께 진짜인지 확인해!"),
+        P("처음 듣는 소식을 AI가 말하면?", "🤖 📰", ["🧑 어른에게 물어", "📤 바로 퍼뜨려"], "🧑 어른에게 물어",
+          "확인하기 전에는 다른 사람에게 퍼뜨리지 않아!"),
+    ],
+}
+for _s in SECTORS:
+    _extra = TEACH_PLAN.get(_s["key"], []) + ASK_PLAN.get(_s["key"], [])
+    if _extra:
+        _s["rounds"] = _s["rounds"][:8 - len(_extra)] + [dict(x) for x in _extra]
+
+# 과정 끝 보호자용 '집에서 해 보기' (PLAN.md 표의 화면 밖 놀이)
+HOME = {
+    "helper": "장난감과 사람이 어떻게 다른지 함께 말해 보세요.",
+    "senses": "눈·귀와 카메라·마이크를 짝지어 보세요.",
+    "sorting": "실제 장난감을 종류대로 나눠 담아 보세요.",
+    "examples": "과일·동물 카드를 한 장씩 늘려 가며 '이건 어디 갈까?' 놀이를 해 보세요.",
+    "newcard": "처음 보는 물건을 보고 어느 무리에 넣을지 이야기해 보세요.",
+    "mistakes": "일부러 틀리게 나눈 장난감을 아이가 찾아 고치게 해 보세요.",
+    "wordplay": "가족끼리 '다음 말 잇기' 놀이를 해 보세요.",
+    "many": "색·크기가 다른 단추나 블록을 한 바구니에 모아 보세요.",
+    "check": "궁금한 것을 책이나 어른에게 '정말일까?' 하고 다시 물어보세요.",
+    "safe": "가족 AI 안전 약속을 그림으로 만들어 붙여 보세요.",
+    "goal": "장난감 로봇에게 한 가지 일만 부탁하는 놀이를 해 보세요.",
+    "clear": "흐린 사진과 밝은 사진을 나란히 놓고 어느 쪽이 잘 보이는지 비교해 보세요.",
+    "labels": "일부러 틀린 이름표를 붙인 카드를 아이가 고쳐 보게 하세요.",
+    "balanced": "다양한 모양의 단추를 골고루 한 바구니에 모아 보세요.",
+    "challenge": "닮은 물건 두 개를 놓고 다른 점을 찾아보세요.",
+    "cause": "틀린 까닭 카드를 뒤집으며 '왜 틀렸을까?'를 함께 찾아보세요.",
+    "made": "진짜 사진과 그린 그림을 비교하며 이야기해 보세요.",
+    "reason": "'왜 그렇게 골랐어?' 하고 서로 묻고 답해 보세요.",
+    "improve": "분류 규칙을 정하고 친구와 함께 고쳐 보세요.",
+    "promise": "가족 AI 약속 카드를 만들어 보세요.",
+}
+for _s in SECTORS:
+    _s["home"] = HOME[_s["key"]]
+
+TEACH_V = {
+    "sortQ": "카드를 알맞은 상자에 넣어서 로봇을 가르쳐 봐!",
+    "testGo": "이제 로봇이 처음 보는 카드를 맞혀 볼게!",
+    "judgeQ": "로봇이 맞혔을까, 틀렸을까?",
+    "right": "맞아! 로봇이 배운 대로 잘 골랐어!",
+    "wrongSeen": "맞아, 로봇이 틀렸어! 어떤 예시를 더 보여 줄까?",
+    "fixQ": "새 예시를 알맞은 상자에 넣어 줘!",
+    "still": "아직 헷갈려해! 다른 예시도 넣어 볼까?",
+    "fixed": "이번엔 맞혔어! 여러 모습을 보여 주니 잘 배웠어!",
+    "mislabelQ": "상자에 잘못 들어간 카드를 찾아 맞는 상자로 옮겨 줘!",
+    "mislabelFact": "이름표가 맞아야 로봇이 바르게 배워!",
+    "blurQ": "또렷한 카드만 골라서 상자에 넣어 줘!",
+    "blurBad": "흐린 카드는 잘 안 보여! 또렷한 카드를 골라 줘.",
+    "blurFact": "또렷한 그림으로 가르쳐야 로봇이 잘 배워!",
+    "whyQ": "로봇이 왜 틀렸을까?",
+    "whyVar": "같은 색만 보여 줬구나! 여러 색을 보여 주자.",
+    "whyLabel": "이름표가 틀렸구나! 맞는 상자로 옮기자.",
+    "whyBlur": "그림이 흐렸구나! 또렷한 그림으로 바꾸자.",
+    "unknownQ": "로봇은 두 가지만 배웠어. 처음 보는 친구를 보여 주면 어떻게 할까?",
+    "unknownFact": "로봇은 배운 것 중에서만 골라! 안 배운 건 몰라.",
+}
+
 PRAISE = ["잘 보고 골랐어!", "같은 것을 잘 찾았어!", "멈추고 확인했구나!", "안전한 선택이야!", "멋진 AI 탐험가야!"]
 RETRY = ["괜찮아. 그림을 다시 보자!", "한 번 더 천천히 골라 보자!", "어느 그림이 맞을까?"]
 PHRASE = {
     "welcome": "쉬운 AI 놀이터에 온 걸 환영해! 하고 싶은 단계를 골라 함께 놀아 보자!",
     "done": "AI 놀이 하나를 끝냈어! 정말 잘했어!",
     "allDone": "이 단계의 열 가지 AI 놀이를 모두 끝냈어! 안전하고 멋진 AI 탐험가야!",
+    "redo": "아까 놀이를 한 번 더 해 보자!",
 }
 
 
@@ -320,16 +414,16 @@ def utterances():
         add(sector["intro"])
         for item in sector["rounds"]:
             add(item.get("q")); add(item.get("fact"))
-    for text in PRAISE + RETRY + list(PHRASE.values()):
+    for text in PRAISE + RETRY + list(PHRASE.values()) + list(TEACH_V.values()):
         add(text)
     return out
 
 
 def data():
-    return dict(version="1.0", age=5, levels=[1, 2], sectors=SECTORS,
+    return dict(version=VERSION, age=5, levels=[1, 2], sectors=SECTORS, redo=True, teach=TEACH_V,
                 praise=PRAISE, retry=RETRY, phrase=PHRASE)
 
 
 if __name__ == "__main__":
     u = utterances()
-    print(f"AI v1.0 20영역·{sum(len(s['rounds']) for s in SECTORS)}활동, 발화 {len(u)}개, {sum(map(len, u)):,}자")
+    print(f"AI v{VERSION} 20영역·{sum(len(s['rounds']) for s in SECTORS)}활동, 발화 {len(u)}개, {sum(map(len, u)):,}자")

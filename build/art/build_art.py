@@ -16,7 +16,7 @@ DEST = pathlib.Path(os.environ.get("ART_OUT", str(ROOT / "art.html")))
 ASSETS = ROOT / "assets"
 QUALITY = 88
 
-code = (HERE.parent / "science" / "code.html").read_text(encoding="utf-8")
+code = (HERE.parent / "shell_legacy.html").read_text(encoding="utf-8")   # 과학 v2 개편 전 셸 고정본 (과학 셸이 바뀌어도 깨지지 않게)
 code = code.replace("과학 놀이", "미술 놀이").replace("🔬", "🎨").replace("sciDone", "artDone")
 viewport = '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
 csp = (viewport + '\n<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; '

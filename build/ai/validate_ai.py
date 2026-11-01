@@ -11,8 +11,12 @@ from content import SECTORS, data, utterances
 ENGINES = {"pick", "match", "label", "rule", "test", "layers", "nextword", "dataset", "verify", "safe"}
 errors = []
 
-if data().get("version") != "1.0" or data().get("age") != 5:
-    errors.append("v1.0 만 5세 설정이 아님")
+if data().get("version") != "1.1" or data().get("age") != 5:
+    errors.append("v1.1 만 5세 설정이 아님")
+# v1.1 가르치는 로봇 판 : 문장은 D.teach 고정 문장을 쓰고 카드는 teach.js 가 만든다
+TEACH_MODES = {"sort", "blur", "mislabel", "why", "unknown"}
+if not data().get("redo") or not data().get("teach"):
+    errors.append("v1.1 재출제·가르치는 로봇 문장 없음")
 
 if len(SECTORS) != 20:
     errors.append(f"영역 수 {len(SECTORS)} (기대 20)")
@@ -28,7 +32,13 @@ for sector in SECTORS:
         errors.append(f"{sector['key']}: 라운드 {len(sector['rounds'])}개")
     if len(sector["intro"]) > 125:
         errors.append(f"{sector['key']}: 소개가 너무 김")
+    if not sector.get("home"):
+        errors.append(f"{sector['key']}: 집에서 해 보기 없음")
     for i, item in enumerate(sector["rounds"], 1):
+        if item.get("eng") == "teach":
+            if item.get("mode") not in TEACH_MODES:
+                errors.append(f"{sector['key']} {i}: 알 수 없는 가르치기 방식 {item.get('mode')}")
+            continue
         if not item.get("q"):
             errors.append(f"{sector['key']} {i}: 질문 없음")
         elif len(item["q"]) > 25:

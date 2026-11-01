@@ -19,7 +19,7 @@ ASSETS = ROOT / "assets"
 QUALITY = 82
 
 # 수학·과학과 같은 검증된 화면 뼈대를 공유하고 음악 전용 스타일·엔진만 삽입한다.
-code = (HERE.parent / "science" / "code.html").read_text(encoding="utf-8")
+code = (HERE.parent / "shell_legacy.html").read_text(encoding="utf-8")   # 과학 v2 개편 전 셸 고정본 (과학 셸이 바뀌어도 깨지지 않게)
 code = code.replace("과학 놀이", "음악 놀이").replace("🔬", "🎵").replace("sciDone", "musicDone")
 for old, new in {
     "#eef7ee": "#f3edff", "#d8eed0": "#e6d8ff", "#8ec87a": "#a884e8",
