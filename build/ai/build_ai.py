@@ -46,6 +46,16 @@ SCENES_V1 = [
     ("s08", "여러 모습 보여줘요", "🌈", "📚", "다른 모습도 함께 보여줘요"),
     ("s09", "한 번 더 물어봐요", "❓", "🧑", "중요한 말은 어른과 확인해요"),
     ("s10", "어른과 안전하게", "🛡️", "🤝", "내 정보는 소중하게 지켜요"),
+    ("s11", "할 일을 정해요", "🎯", "☝️", "사람이 먼저 목표를 정해요"),
+    ("s12", "또렷하게 보여줘요", "📷", "✨", "밝고 알맞은 자료를 골라요"),
+    ("s13", "이름표를 살펴봐요", "🏷️", "✅", "그림과 이름이 맞는지 봐요"),
+    ("s14", "골고루 모아요", "📚", "🌈", "여러 모습과 크기를 모아요"),
+    ("s15", "어려운 카드도 시험해요", "🆕", "🔬", "헷갈리는 새 카드도 살펴봐요"),
+    ("s16", "왜 틀렸는지 찾아요", "❌", "🔍", "사진과 이름표를 하나씩 봐요"),
+    ("s17", "AI로 만든 것을 살펴봐요", "🖼️", "🔎", "진짜처럼 보여도 확인해요"),
+    ("s18", "고른 까닭을 말해요", "💬", "👀", "내가 본 단서를 말해요"),
+    ("s19", "함께 고쳐 나가요", "🔬", "🔧", "시험하고 다시 고쳐요"),
+    ("s20", "우리의 AI 약속", "🛡️", "🏠", "가족과 안전 약속을 지켜요"),
 ]
 SCENES = SCENES_V2 if VERSION == "2.0" else SCENES_V1
 
@@ -81,6 +91,8 @@ code = (HERE.parent / "science" / "code.html").read_text(encoding="utf-8")
 APP_TITLE = "AI 탐험대 v2.0" if VERSION == "2.0" else "쉬운 AI 놀이터"
 DONE_KEY = "aiDoneV2" if VERSION == "2.0" else "aiDoneV1"
 code = code.replace("과학 놀이", APP_TITLE).replace("🔬", "🤖").replace("sciDone", DONE_KEY)
+code = code.replace("과학 실험실", "AI 놀이터").replace("실험실 메뉴로", "AI 메뉴로")
+code = code.replace("1단계 · 관찰 실험", "1단계 · AI 첫걸음").replace("2단계 · 탐구 설계", "2단계 · AI 활용")
 for old, new in {
     "#eef7ee": "#edf4ff", "#d8eed0": "#dce8ff", "#8ec87a": "#82a9ea",
     "#2e5a1a": "#284a83", "#9cc888": "#9fb8e5", "#245d18": "#244a8a",
@@ -95,10 +107,10 @@ if code.count("</style>") != 1:
 code = code.replace("</style>", style + "\n</style>")
 
 engines = (HERE / "engines.js").read_text(encoding="utf-8")
-marker = "/* ── 시작 ── */"
+marker = "/*__SCI_ENGINES__*/"
 if code.count(marker) != 1:
     print("[중단] 엔진 삽입 위치 오류"); sys.exit(1)
-code = code.replace(marker, engines + "\n" + marker)
+code = code.replace(marker, engines)
 
 imgs = {}
 for key, title, left, right, caption in SCENES:
@@ -111,7 +123,7 @@ voice_all = json.loads(voice_file.read_text(encoding="utf-8")) if voice_file.exi
 want = utterances()
 missing_voice = [text for text in want if text not in voice_all]
 if missing_voice:
-    print(f"[안내] AI 녹음 음성 없음 {len(missing_voice)}개 - 기기 한국어 음성으로 재생")
+    print(f"[안내] AI 녹음 음성 없음 {len(missing_voice)}개 - 해당 안내는 음성 없이 진행")
     if os.environ.get("STRICT_VOICE") == "1": sys.exit(1)
 voice = {text: voice_all[text] for text in want if text in voice_all}
 

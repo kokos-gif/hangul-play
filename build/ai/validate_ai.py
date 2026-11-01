@@ -14,10 +14,12 @@ errors = []
 if data().get("version") != "1.0" or data().get("age") != 5:
     errors.append("v1.0 만 5세 설정이 아님")
 
-if len(SECTORS) != 10:
-    errors.append(f"영역 수 {len(SECTORS)} (기대 10)")
+if len(SECTORS) != 20:
+    errors.append(f"영역 수 {len(SECTORS)} (기대 20)")
 if len({s["key"] for s in SECTORS}) != len(SECTORS):
     errors.append("중복 영역 key")
+if sum(s.get("level") == 1 for s in SECTORS) != 10 or sum(s.get("level") == 2 for s in SECTORS) != 10:
+    errors.append("단계별 영역은 각각 10개여야 함")
 
 for sector in SECTORS:
     if sector["engine"] not in ENGINES:
@@ -58,10 +60,12 @@ else:
     for engine in ENGINES:
         if f"ENGINES.{engine}=" not in code:
             errors.append(f"완성 HTML에 엔진 없음: {engine}")
-    if code.count("data:image/svg+xml;base64,") != 21:
-        errors.append("벡터 삽화 수가 21장이 아님")
+    if code.count("data:image/svg+xml;base64,") != 41:
+        errors.append("벡터 삽화 수가 41장이 아님")
+    if "1단계 · AI 첫걸음" not in code or "2단계 · AI 활용" not in code:
+        errors.append("AI 단계 탭이 없음")
 
-print(f"10영역·{sum(len(s['rounds']) for s in SECTORS)}활동·{len(utterances())}발화 검사")
+print(f"20영역·{sum(len(s['rounds']) for s in SECTORS)}활동·{len(utterances())}발화 검사")
 if errors:
     print("실패:")
     for error in errors:
