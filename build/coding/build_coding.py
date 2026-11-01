@@ -45,6 +45,16 @@ SCENES_V1 = [
     ("s08", "다른 곳 찾아요", "🐞", "🔧", "한 동작씩 보고 고쳐요"),
     ("s09", "그림 이야기 코딩", "🥚", "🐥", "처음과 끝을 그림으로 이어요"),
     ("s10", "만들고 다시 해요", "🧒", "🚀", "만들고 해 보고 고쳐요"),
+    ("s11", "먼저 계획해요", "💭", "🎯", "움직이기 전에 순서를 생각해요"),
+    ("s12", "긴 길을 찾아요", "🤖", "🗺️", "긴 길도 먼저 보고 움직여요"),
+    ("s13", "무늬를 반복해요", "🔴🔵", "🔁", "그림 덩어리를 다시 해요"),
+    ("s14", "만약이면 움직여요", "❓", "▶️", "조건이 맞을 때 행동해요"),
+    ("s15", "여러 신호를 구별해요", "🏁", "👏", "신호마다 다른 행동을 이어요"),
+    ("s16", "기억 상자를 바꿔요", "📦", "+1", "점수와 별 개수를 기억해요"),
+    ("s17", "다른 길도 찾아요", "🛤️", "⭐", "막히면 새 길을 계획해요"),
+    ("s18", "친구 코드와 이어요", "🧒", "🔗", "서로 만든 명령을 연결해요"),
+    ("s19", "시험하고 고쳐요", "▶️", "🔧", "다른 시작에서도 확인해요"),
+    ("s20", "나의 코딩 작품", "🎭", "🚀", "계획부터 소개까지 만들어요"),
 ]
 SCENES = SCENES_V2 if VERSION == "2.0" else SCENES_V1
 
@@ -72,6 +82,8 @@ code = (HERE.parent / "science" / "code.html").read_text(encoding="utf-8")
 APP_TITLE = "코딩 놀이터 v2.0" if VERSION == "2.0" else "쉬운 코딩 놀이터"
 DONE_KEY = "codingDoneV2" if VERSION == "2.0" else "codingDoneV1"
 code = code.replace("과학 놀이", APP_TITLE).replace("🔬", "🔷").replace("sciDone", DONE_KEY)
+code = code.replace("과학 실험실", "코딩 놀이터").replace("실험실 메뉴로", "코딩 메뉴로")
+code = code.replace("1단계 · 관찰 실험", "1단계 · 코딩 첫걸음").replace("2단계 · 탐구 설계", "2단계 · 코딩 만들기")
 for old, new in {
     "#eef7ee": "#eaf8f6", "#d8eed0": "#d7efec", "#8ec87a": "#69bdb6",
     "#2e5a1a": "#205b61", "#9cc888": "#8dc9c4", "#245d18": "#1d666b",
@@ -85,10 +97,10 @@ if code.count("</style>") != 1:
     print("[중단] 스타일 삽입 위치 오류"); sys.exit(1)
 code = code.replace("</style>", style + "\n</style>")
 engines = (HERE / "engines.js").read_text(encoding="utf-8")
-marker = "/* ── 시작 ── */"
+marker = "/*__SCI_ENGINES__*/"
 if code.count(marker) != 1:
     print("[중단] 엔진 삽입 위치 오류"); sys.exit(1)
-code = code.replace(marker, engines + "\n" + marker)
+code = code.replace(marker, engines)
 
 imgs = {}
 for key, title, left, right, caption in SCENES:
@@ -101,7 +113,7 @@ voice_all = json.loads(voice_file.read_text(encoding="utf-8")) if voice_file.exi
 want = utterances()
 missing = [text for text in want if text not in voice_all]
 if missing:
-    print(f"[안내] 코딩 녹음 음성 없음 {len(missing)}개 - 기기 한국어 음성으로 재생")
+    print(f"[안내] 코딩 녹음 음성 없음 {len(missing)}개 - 해당 안내는 음성 없이 진행")
     if os.environ.get("STRICT_VOICE") == "1": sys.exit(1)
 voice = {text: voice_all[text] for text in want if text in voice_all}
 

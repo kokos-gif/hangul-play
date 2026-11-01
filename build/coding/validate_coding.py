@@ -11,8 +11,9 @@ from content import SECTORS, data, utterances
 ENGINES = {"pick", "sequence", "path", "loop", "condition", "debug", "memory", "event", "project"}
 errors = []
 if data().get("version") != "1.0" or data().get("age") != 5: errors.append("v1.0 만 5세 설정이 아님")
-if len(SECTORS) != 10: errors.append(f"영역 수 {len(SECTORS)}")
+if len(SECTORS) != 20: errors.append(f"영역 수 {len(SECTORS)}")
 if len({s["key"] for s in SECTORS}) != len(SECTORS): errors.append("중복 key")
+if sum(s.get("level") == 1 for s in SECTORS) != 10 or sum(s.get("level") == 2 for s in SECTORS) != 10: errors.append("단계별 영역 수")
 for sector in SECTORS:
     if sector["engine"] not in ENGINES: errors.append(f"{sector['key']}: 엔진 오류")
     if len(sector["rounds"]) != 8: errors.append(f"{sector['key']}: {len(sector['rounds'])}라운드")
@@ -47,12 +48,13 @@ if not out.exists(): errors.append("coding.html 없음")
 else:
     code=out.read_text(encoding="utf-8")
     if re.search(r'''(?:src|href)=["']https?://''',code,re.I): errors.append("외부 src/href")
-    if code.count("data:image/svg+xml;base64,")!=21: errors.append("삽화 수")
+    if code.count("data:image/svg+xml;base64,")!=41: errors.append("삽화 수")
+    if "1단계 · 코딩 첫걸음" not in code or "2단계 · 코딩 만들기" not in code: errors.append("코딩 단계 탭")
     for engine in ENGINES:
         if f"ENGINES.{engine}=" not in code: errors.append(f"엔진 없음 {engine}")
     if "{/*__DATA_BLOCK__*/}" in code: errors.append("데이터 토큰 미치환")
 
-print(f"10영역·{sum(len(s['rounds']) for s in SECTORS)}활동·{len(utterances())}발화 검사")
+print(f"20영역·{sum(len(s['rounds']) for s in SECTORS)}활동·{len(utterances())}발화 검사")
 if errors:
     for e in errors: print(" -",e)
     raise SystemExit(1)
