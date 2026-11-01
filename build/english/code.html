@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; media-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>영어 놀이터</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#f3f8ff;font-family:'Malgun Gothic','Apple SD Gothic Neo',Arial,sans-serif;color:#213b62}
+button{border:0;background:none;font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3px solid #325fb4;outline-offset:3px}
+@media(orientation:portrait){body:after{content:'가로로 돌려 주세요';position:fixed;inset:0;z-index:999;background:#f3f8ff;display:flex;align-items:center;justify-content:center;font-size:8vw;font-weight:900}}
+/*__ENG_STYLE__*/
+</style>
+</head>
+<body>
+<main id="app">
+  <header id="top">
+    <button id="back" aria-label="메뉴로">← 메뉴</button>
+    <div id="title"><span>🔤</span> 영어 놀이터 <small>첫 검토판</small></div>
+    <div id="progress"></div>
+    <button id="help" aria-label="이용 안내">?</button>
+  </header>
+  <section id="menu"><div id="menuIntro"><b>Hello!</b><span>알파벳부터 짧은 영어동화까지 놀아 봐요.</span></div><div id="menuGrid"></div></section>
+  <section id="stage"><div id="work"></div></section>
+</main>
+<div id="toast" role="status"></div>
+<div id="guide" class="modal" aria-hidden="true"><div class="guidecard"><h2>검토용 기본 골격</h2><p>지금은 메뉴 구조와 난이도를 보는 첫 판이에요. 영어 음성과 전용 동화 삽화는 다음 수정에서 연결합니다.</p><button id="guideClose" class="primary">확인</button></div></div>
+<script>
+'use strict';
+const D={/*__ENG_DATA__*/};
+const $=id=>document.getElementById(id);
+function setU(){document.documentElement.style.setProperty('--u',Math.min(innerWidth/100,innerHeight/58)+'px')}setU();addEventListener('resize',setU);
+let current=null;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function toast(text){const t=$('toast');t.textContent=text;t.classList.add('on');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('on'),1700)}
+function speakPreview(text){toast('🔊 '+text+' · 영어 음성은 다음 수정에서 연결해요.')}
+function button(text,cls,fn){const b=document.createElement('button');b.className=cls||'primary';b.textContent=text;b.onclick=fn;return b}
+function clearWork(cls){const w=$('work');w.innerHTML='';w.className=cls||'';return w}
+function setProgress(done,total){const p=$('progress');p.innerHTML='';if(!total)return;for(let i=0;i<total;i++){const s=document.createElement('span');s.textContent='●';if(i<done)s.className='on';p.appendChild(s)}}
+function showMenu(){current=null;$('stage').classList.remove('on');$('menu').classList.add('on');$('back').style.visibility='hidden';$('title').innerHTML='<span>🔤</span> 영어 놀이터 <small>첫 검토판</small>';setProgress(0,0)}
+function openView(item){current=item.key;$('menu').classList.remove('on');$('stage').classList.add('on');$('back').style.visibility='visible';$('title').textContent=item.title;VIEWS[item.key]()}
+function renderMenu(){const g=$('menuGrid');g.innerHTML='';D.menu.forEach((item,i)=>{const c=document.createElement('button');c.className='course';c.innerHTML='<span class="courseNo">'+(i+1)+'</span><strong>'+item.icon+'</strong><b>'+item.title+'</b><small>'+item.sub+'</small>';c.onclick=()=>openView(item);g.appendChild(c)})}
+$('back').onclick=showMenu;$('help').onclick=()=>{$('guide').classList.add('on');$('guide').setAttribute('aria-hidden','false')};$('guideClose').onclick=()=>{$('guide').classList.remove('on');$('guide').setAttribute('aria-hidden','true')};
+const VIEWS={};
+/*__ENG_ENGINES__*/
+renderMenu();showMenu();
+</script>
+</body>
+</html>
