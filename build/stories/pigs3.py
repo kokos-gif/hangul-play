@@ -122,3 +122,52 @@ PAGES = [
 ]
 
 assert len(PAGES) == 10
+
+# 앞 그림은 1~2번째 문장, 뒤 그림은 3~4번째 문장의 사건으로 분리한다.
+FRAME_PROMPTS = [
+    (
+        f"outside their small childhood cottage, {PIGS} stand around a simple hand-drawn house plan and excitedly point in three different directions, medium group composition, fresh green morning",
+        f"very wide road scene, {PIGS} marching away from home with little bundles over their shoulders, humming and swinging their arms, cottage tiny behind them and three branching paths ahead, adventurous blue-sky light",
+    ),
+    (
+        f"{P1} hurriedly tying loose bundles of straw into walls, straw flying everywhere and the tiny house only half built, close busy work scene, bright noon sunlight",
+        f"the finished but crooked straw house leaning in the breeze while {P1} relaxes in a hammock, a small blue bird perched on the sagging roof chirping a warning, wide comic composition",
+    ),
+    (
+        f"{P2} actively hammering a plank onto the frame of a half-built wooden cabin, saw, nails, and fresh boards around him, low workshop angle, crisp afternoon light",
+        f"inside the completed wooden house, {P2} proudly sniffs the fresh sawdust scent with hands on hips, golden wood walls and curled shavings covering the floor, cozy medium interior view",
+    ),
+    (
+        f"close ground-level view of {P3} carefully spreading mortar and placing one red brick at a time on a waist-high wall, neat stacks of bricks nearby, patient focused expression",
+        f"low heroic wide view of a fully completed sturdy red brick house with round windows and chimney, {P3} standing proudly at the front gate while sunset light makes the walls glow",
+    ),
+    (
+        f"{WOLF} first appears as a silhouette cresting a grassy hill and sniffing the air toward three distant houses, long telephoto landscape, dusky orange sky, curious rather than scary",
+        f"comic close-up of {WOLF} beside the flimsy houses, chest full of air and cheeks enormously puffed as he prepares to blow, bits of straw and leaves already lifting around him",
+    ),
+    (
+        f"exterior of the brick house, {WOLF} pounds both paws on the round wooden door while shouting, the three piglets peer anxiously from a small upstairs window, low doorway angle",
+        f"inside the brick house, {PIGS} lean their full weight against the door and brace it with a heavy chair while the wolf's nose shows through a tiny peephole, warm lamp light, tight teamwork composition",
+    ),
+    (
+        f"outside, {WOLF} blows a huge spiraling gust directly at the brick house, grass and leaves bending sideways while the walls remain perfectly still, very wide side view emphasizing unmoved house",
+        f"inside, {P3} kneels at the fireplace and carefully lights stacked logs while the other two watch, first orange flames rising and warm light replacing the cold blue window light, intimate interior scene",
+    ),
+    (
+        f"top-down cutaway view of {WOLF} squeezing down the narrow brick chimney feet first, soot on his tail, round pot of steaming water visible far below, comic suspense composition",
+        f"explosive comic action as steam and a splash shoot {WOLF} back up out of the chimney into the open sky, limbs spread and surprised face, piglets watching safely from the garden, dynamic upward angle",
+    ),
+    (
+        f"very wide evening landscape with {WOLF} running far away over a hill, becoming tiny in the distance while the safe brick house glows warmly in the foreground",
+        f"high cozy interior view of {PIGS} gathered around a round table eating steaming bowls of rice and vegetables, relieved smiles, checkered cloth and warm hanging lamp, peaceful family dinner",
+    ),
+    (
+        f"sunny garden work scene, {PIGS} kneel outside the brick house planting red, yellow, and blue flowers in fresh soil, watering can and seed packets nearby, medium side view",
+        f"wide twilight finale of the brick house surrounded by a fully blooming flower garden, all three piglets laughing together through the brightly lit open windows, butterflies settling and smoke curling peacefully from chimney",
+    ),
+]
+
+for page, pair in zip(PAGES, FRAME_PROMPTS):
+    page["frame_prompts"] = [prompt + ", " + STYLE for prompt in pair]
+
+assert all(len(page["frame_prompts"]) == 2 for page in PAGES)

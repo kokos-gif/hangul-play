@@ -128,3 +128,53 @@ PAGES = [
 ]
 
 assert len(PAGES) == 10
+
+# 장면 전환용 스토리보드. 앞 그림은 1~2번째 문장, 뒤 그림은 3~4번째 문장을
+# 각각 묘사한다. 단순한 시드 변형이 아니라 행동·구도·시간 흐름이 달라야 한다.
+FRAME_PROMPTS = [
+    (
+        "extreme wide underwater establishing view of a coral kingdom and a luminous palace far below the ocean surface, grand architecture centered in the distance, quiet blue open water and shafts of morning light, serene majestic scale",
+        "close lively street-level view inside the underwater kingdom, a dense school of colorful fish weaving through coral arches and sea plants beside small peaceful sea-creature families, low camera among the fish, bustling but gentle everyday life",
+    ),
+    (
+        f"inside a pearl-and-coral bedroom of the palace, {GIRL} looking out of a round shell window while holding a tiny music box, intimate medium portrait, soft aqua window light, calm private morning",
+        f"{GIRL} singing on a coral stage as rings of glowing bubbles carry her song outward, many fish circling and dancing around her in a spiral, wide energetic performance composition, sparkling pink and turquoise light",
+    ),
+    (
+        f"{GIRL} greeting a playful smiling chibi dolphin nose-to-nose beside the palace garden, both touching fins in friendship, close two-character composition, warm gentle underwater light",
+        f"dramatic upward-looking action shot of {GIRL} and the dolphin racing vertically toward the bright ocean surface, long bubble trails below them, palace tiny in the deep background, adventurous blue-to-gold lighting",
+    ),
+    (
+        f"calm sunny sea before the storm, a white sailboat floating level on glassy water, {PRINCE} and musicians happily playing on deck, distant low horizon, airy wide side view, bright blue and white palette",
+        "violent storm at the same sea, the white sailboat tilted steeply between towering dark waves, torn sail whipping, lightning behind it and figures holding the rail, low water-level camera, dramatic navy and silver palette",
+    ),
+    (
+        f"underwater rescue action, {PRINCE} sinking beneath broken moonlit waves while {GIRL} swims upward and reaches for his hand, diagonal composition with bubbles and floating rope, urgent deep-blue lighting",
+        f"quiet dawn beach, {GIRL} kneeling in shallow pink-gold surf beside the rescued unconscious {PRINCE}, supporting his head and watching anxiously, intimate side view, storm clouds clearing far away",
+    ),
+    (
+        f"outside a mysterious purple sea cave, {GIRL} pauses at the entrance with a determined but worried face, tiny glowing jellyfish marking the path and palace far behind, wide lonely composition",
+        f"inside the cave across a bubbling shell cauldron, a plump friendly-but-sly octopus witch offers a glowing blue potion to {GIRL}, the mermaid listens and nods, close negotiation scene, violet and teal magical light",
+    ),
+    (
+        f"underwater transformation moment, {GIRL} drinking a glowing potion as emerald tail scales dissolve into swirling ribbons of light, full-body suspended pose inside the cave, circular magical composition",
+        f"on a bright sandy beach, {LEGS} carefully taking her very first wobbly step with arms stretched for balance, footprints behind her and the sea cave in the distance, low side view, fresh sunrise light",
+    ),
+    (
+        f"at the shoreline, {PRINCE} suddenly recognizes {LEGS} and reaches both hands toward her with grateful surprise, close eye-level reunion, white surf and rescued boat behind them",
+        f"wide rear view of {PRINCE} and {LEGS} walking up a flower-lined hill toward a large white castle, many colorful flags blowing above the towers, long path leading into the distance, bright afternoon light",
+    ),
+    (
+        f"inside a castle ballroom, {LEGS} and {PRINCE} laughing while learning a simple dance among flower garlands, medium full-body composition with turning movement, warm gold chandeliers",
+        "back in the purple sea cave, the octopus witch smiles kindly and releases a glowing heart-shaped promise bubble from her hands, the bubble floating toward the distant castle visible through the cave opening, magical wide composition",
+    ),
+    (
+        f"sunrise beach gathering, {LEGS} and {PRINCE} stand on shore as fish, turtles and sea friends arrive in sparkling shallow water carrying shells and flowers, wide welcoming composition, peach morning sky",
+        f"climactic celebration, a dolphin leaps high above the water in the foreground with a huge splash while {LEGS}, {PRINCE}, and all sea friends cheer from shore and waves, dynamic low-angle freeze-frame, brilliant rainbow morning light",
+    ),
+]
+
+for page, pair in zip(PAGES, FRAME_PROMPTS):
+    page["frame_prompts"] = [prompt + ", " + STYLE for prompt in pair]
+
+assert all(len(page["frame_prompts"]) == 2 for page in PAGES)

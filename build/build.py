@@ -34,7 +34,7 @@ for key in include:
     imgs[key] = {}
     frames2 = getattr(mod, "FRAMES", 1) >= 2      # 장당 2장(낭독 중간 교체) 쓰는 동화
     for p in mod.PAGES:
-        v = int(sel.get(p["n"], 0))
+        picked = sel.get(p["n"], 0)
         def put(slot, fname):
             global tot_png, tot_webp
             src = ASSETS / "img" / key / fname
@@ -45,9 +45,18 @@ for key in include:
             b = io.BytesIO(); im.save(b, "WEBP", quality=QUALITY, method=6)
             tot_webp += len(b.getvalue())
             imgs[key][slot] = "data:image/webp;base64," + base64.b64encode(b.getvalue()).decode()
-        first_name = f"{p['n']}_{v}.png"
-        put(p["n"], first_name)
-        if frames2:
+        if frames2 and p.get("frame_prompts"):
+            if isinstance(picked, dict):
+                va, vb = int(picked.get("a", 0)), int(picked.get("b", 0))
+            else:
+                va = vb = 0
+            put(p["n"], f"{p['n']}_a_{va}.png")
+            put(p["n"] + "b", f"{p['n']}_b_{vb}.png")
+        else:
+            v = int(picked)
+            first_name = f"{p['n']}_{v}.png"
+            put(p["n"], first_name)
+        if frames2 and not p.get("frame_prompts"):
             # 대표 이미지와 다른 후보를 두 번째 장면으로 넣는다.
             # 예전 방식은 대표가 _1일 때 같은 그림을 두 번 넣을 수 있었다.
             candidates = sorted((ASSETS / "img" / key).glob(f"{p['n']}_*.png"))

@@ -121,3 +121,52 @@ PAGES = [
 ]
 
 assert len(PAGES) == 10
+
+# 앞·뒤 문장의 사건, 카메라 거리, 인물 행동을 바꾼 두 프레임 스토리보드.
+FRAME_PROMPTS = [
+    (
+        f"{HARE} stands alone on a tree stump in a sunny forest clearing, chest puffed out and one paw pointing proudly at himself as if claiming he is fastest, medium low-angle portrait",
+        f"dynamic wide scene of {HARE} hopping in fast circles around squirrels and hedgehogs while boasting, dust puffs and motion arcs behind him, the animal friends visibly shake their heads and exchange tired looks",
+    ),
+    (
+        f"{TORT} slowly approaches {HARE} on a quiet forest path and calmly raises one flipper to propose a race, balanced eye-level two-character composition, curious animals gathering behind",
+        f"close comic reaction of {HARE} bent over holding his belly and laughing while {TORT} remains small, steady, and confident in the foreground, strong contrast in expressions",
+    ),
+    (
+        "very wide sunrise landscape showing a winding mountain trail from the forest starting field to a tiny checkered flag at the summit, smiling sun above and racers gathered as small figures below",
+        f"at the starting line, a wise owl sweeps a white chalk line across the ground then drops a checkered flag as {HARE} launches forward and {TORT} takes his first steady step, low action camera",
+    ),
+    (
+        f"side-tracking action shot of {HARE} sprinting like the wind up a steep mountain path, red scarf streaming and stones flying, {TORT} a tiny figure far below on the winding trail",
+        f"over-the-shoulder view from behind {HARE} high on a ridge looking back at the bean-sized {TORT}; the rabbit yawns and notices a large shady tree beside the path, slow relaxed late-noon mood",
+    ),
+    (
+        f"{HARE} discovers a broad cool oak shade and stretches out beneath it, using his red scarf as a pillow while still glancing confidently down the empty path, medium side view",
+        f"tight sleepy close-up of {HARE} deeply asleep against the oak trunk, mouth open with a comic snore bubble, ears drooping, moving sun patches showing time has passed",
+    ),
+    (
+        f"wide low view of {TORT} steadily walking alone up a long rocky path without stopping, mountain slope filling the background and a line of tiny ants just becoming visible beside the trail",
+        f"extreme ant-eye close-up of cheerful ants waving leaf flags and calling encouragement as {TORT} passes above them and waves back with a brave smile, warm golden trail light",
+    ),
+    (
+        f"funny close foreground view of a pink-shelled snail staring in surprise as {TORT} walks past faster on the path, both visible at the same scale among giant grass blades",
+        f"very wide mountain view showing {TORT} already halfway up the zigzag trail while the snail remains tiny far below, summit flag visible above, clear sense of distance and progress",
+    ),
+    (
+        f"{HARE} jolts awake under the tree in alarm and sees far away that {TORT} is touching the summit flag, long-distance point-of-view composition with rabbit large foreground and finish tiny background",
+        f"mountaintop award ceremony after the finish, wise owl gently places a golden crown on {TORT} while forest animals cheer and confetti falls; {HARE} arrives breathless at the edge, wide celebratory sunset scene",
+    ),
+    (
+        f"quiet close two-shot after the race, {HARE} looks down with red embarrassed cheeks and apologizes while {TORT} listens kindly beside the finish flag, soft evening light",
+        f"rear wide view of {HARE} and {TORT} walking down the mountain side by side, rabbit carrying the yellow backpack, a huge rainbow over the valley and wet leaves sparkling after rain",
+    ),
+    (
+        f"peaceful friendship picnic, {HARE} and {TORT} sit face-to-face sharing carrot cake and talking thoughtfully about the race, crown set aside on the blanket, intimate warm morning scene",
+        f"bright wide forest finale, {HARE} and {TORT} lead a friendly slow fun-run with all the animal friends laughing together among flowers, heart-shaped petals in the air, joyful community celebration",
+    ),
+]
+
+for page, pair in zip(PAGES, FRAME_PROMPTS):
+    page["frame_prompts"] = [prompt + ", " + STYLE for prompt in pair]
+
+assert all(len(page["frame_prompts"]) == 2 for page in PAGES)
