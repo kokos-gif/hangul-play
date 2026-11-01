@@ -17,6 +17,9 @@
   빛 투과·신호·유전·비버 댐을 HTML/CSS/Web Audio 실험 기구로 직접 만지고 비교한다.
   색 혼합·재료는 2-PS1 **선행 체험**이며 앱만으로 성취기준을 달성·평가한다는 뜻이 아니다.
   연구 근거와 설계 = `build/science/PLAN.md`, 빌드 = `build/science/build_science.py`.
+- `sci_basic.html`·`sci_physics.html`·`sci_matter.html`·`sci_life.html`·`sci_earth.html`·`sci_eng.html` — 과학 v3.0 :
+  과학자 기초·물리·물질과 변화·생명·지구와 우주·공학과 환경 6개 앱, 각 10과정·80판. NGSS K–2 수행기대를 분야별로 빠짐없이 다룬다.
+  설계 = `build/science/PLAN_V3.md`, 빌드 = `python build/science3/build_sci3.py all`, 음성 = `.	ts_local.cmd sci3_<분야>`.
 - `music.html` — 음악 : 만 6~7세용 1단계 10과정 + 2단계 10과정, 총 160활동.
   여덟 음 피아노·기타줄·멜로디 모방·악기 음색·합주·박자·표현·창작과 수정을 익힌다.
   Web Audio로 소리를 즉석 합성하며 완전 오프라인으로 동작한다.

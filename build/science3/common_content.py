@@ -114,6 +114,8 @@ def make_app(key, title, emoji, sectors):
         pushMore="조금 더 세게 밀어 볼까?",
         pushLess="조금 더 약하게 밀어 볼까?",
         darkQ="이제 보여! 무엇이 들어 있었을까?",
+        predOk="예상이 맞았어!",
+        predNo="예상과 달랐네! 결과로 새로 알게 됐어!",
     )
 
     def utterances():

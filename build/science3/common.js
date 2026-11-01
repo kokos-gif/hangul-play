@@ -149,6 +149,7 @@ ENGINES.pair = function(r){
 
 /* ── 두 설계·재료 시험 (K-2-ETS1-3, 2-PS1-2, K-PS3-2…) : 하나씩 시험해 막대로 결과를 본 뒤 고른다 ── */
 ENGINES.test2 = function(r){
+  if(r.predict) return predictTest(r);
   const box = sBox();
   const opts = r.easy ? r.opts.slice(0, 2) : r.opts;
   const row = sEl('div', 'stests');
@@ -180,6 +181,36 @@ ENGINES.test2 = function(r){
   box.appendChild(row);
   sAsk(r);
 };
+
+/* ── 예상하고 확인 (SEP 3) : 먼저 예상을 고르고, 모두 시험한 결과로 확인한다.
+   예상은 가설이라 틀려도 틀린 횟수로 세지 않는다 — 결과로 새로 알게 된 것을 말해 준다. ── */
+function predictTest(r){
+  const box = sBox();
+  const opts = r.easy ? r.opts.slice(0, 2) : r.opts;
+  const best = Math.max(...opts.map(o => o[2]));
+  const row = sEl('div', 'stests asking');
+  const cols = opts.map(o => {
+    const col = sEl('div', 'stest'), bar = sEl('div', 'sbar'), fill = sEl('div', 'sfill');
+    bar.appendChild(fill);
+    const card = sCard(o[0], o[1], 'btn');
+    col.append(bar, card);
+    card.onclick = () => {
+      if(G.busy || row.dataset.p) return;
+      row.dataset.p = '1'; row.classList.remove('asking'); card.classList.add('good');
+      G.busy = true;
+      opts.forEach((p, i) => later(() => { cols[i].fill.style.height = (p[2]*20) + '%'; tone(300 + p[2]*90, .4, .07); }, 400 + i*900));
+      later(() => {
+        const right = o[2] === best;
+        cols.forEach(c => { if(c.score === best) c.card.classList.add('good'); });
+        speak(right ? D.phrase.predOk : D.phrase.predNo, () => correctVoice(r.fact, roundDone));
+      }, 400 + opts.length*900 + 600);
+    };
+    row.appendChild(col);
+    return {fill, card, score:o[2]};
+  });
+  box.appendChild(row);
+  sAsk(r);
+}
 
 /* ── 데우기·식히기 변화 (2-PS1-4) : 바꿔 보고, 되돌릴 수 있는지 고른다 ── */
 ENGINES.change = function(r){
