@@ -55,6 +55,16 @@ for story_key in hangul_include:
     hangul_stories[story_key] = story
     check(len(story.PAGES) == 10 and getattr(story, "FRAMES", 1) == 2,
           f"{story_key}는 10장·장당 2이미지 구성이어야 합니다.")
+    for page in story.PAGES:
+        frame_prompts = page.get("frame_prompts", [])
+        check(len(frame_prompts) == 2 and frame_prompts[0] != frame_prompts[1],
+              f"{story_key}/{page['n']} 앞·뒤 장면 프롬프트가 분리되지 않았습니다.")
+        if len(frame_prompts) == 2:
+            words_a = set(re.findall(r"[a-z]+", frame_prompts[0].lower()))
+            words_b = set(re.findall(r"[a-z]+", frame_prompts[1].lower()))
+            overlap = len(words_a & words_b) / max(1, len(words_a | words_b))
+            check(overlap < .7,
+                  f"{story_key}/{page['n']} 앞·뒤 프롬프트가 너무 비슷합니다: {overlap:.0%}")
 guide_match = re.search(r"const PEN\s*=\s*[0-9.]+,\s*GUIDE\s*=\s*([0-9.]+)", hangul_source)
 check(guide_match is not None and float(guide_match.group(1)) <= 0.02,
       "한글 따라쓰기 안내선이 다시 두꺼워졌습니다.")
@@ -110,35 +120,118 @@ check("border-radius:50%" in math_source and "D.splitThemes" in math_source,
 check("speak(D.answer[ans]" in math_source,
       "수학 이야기 계산 정답을 바로 읽는 코드가 없습니다.")
 
-# 과학: 엔진별 정답과 보기의 구조
-check(len(science.SECTORS) == 10, "과학 섹터는 10개여야 합니다.")
+# 과학: 1·2단계 각 10과정, 과정별 8회, 실제 조작형 실험 데이터
+science_engines = {
+    "mix", "float", "melt", "grow", "biomimic", "weather", "sunshade",
+    "shadow_lab", "force", "vibration", "material", "waterway", "habitat",
+    "weather_chart", "shelter", "ramp", "light", "signal", "traits", "dam",
+}
+check(len(science.SECTORS) == 20, "과학 과정은 20개여야 합니다.")
+check(sum(sector.get("level") == 1 for sector in science.SECTORS) == 10 and
+      sum(sector.get("level") == 2 for sector in science.SECTORS) == 10,
+      "과학 단계별 과정은 각각 10개여야 합니다.")
 keys = [sector["key"] for sector in science.SECTORS]
 check(len(keys) == len(set(keys)), "과학 섹터 key가 중복되었습니다.")
+check({sector["engine"] for sector in science.SECTORS} == science_engines,
+      "과학 20과정의 실험 엔진 연결을 확인하세요.")
 for sector in science.SECTORS:
-    check(sector["engine"] in {"quiz3", "sort2", "shadow"},
+    check(sector["engine"] in science_engines,
           f"알 수 없는 과학 엔진: {sector['key']}/{sector['engine']}")
     check(len(sector["rounds"]) == 8, f"과학 {sector['key']} 라운드는 8개여야 합니다.")
     for index, item in enumerate(sector["rounds"], 1):
         where = f"과학 {sector['key']} {index}번"
-        if sector["engine"] == "quiz3":
-            options = [item["a"], *item["w"]]
-            check(len(options) == 3 and len(options) == len(set(options)),
-                  f"{where} 정답·오답 보기가 중복되었습니다.")
-        elif sector["engine"] == "sort2":
-            check(item["ans"] in {"A", "B"}, f"{where} 정답은 A 또는 B여야 합니다.")
-        else:
-            options = [item["qe"], *item["w"]]
-            check(len(options) == len(set(options)), f"{where} 그림자 보기가 중복되었습니다.")
+        engine = sector["engine"]
+        check(bool(item.get("q")) and bool(item.get("fact")), f"{where} 안내·관찰 문장이 필요합니다.")
+        if engine == "mix":
+            check(item["a"] in science.COLORS and item["b"] in science.COLORS and
+                  item["result"] in science.COLORS and item["a"] != item["b"],
+                  f"{where} 비커 색 혼합을 확인하세요.")
+        elif engine == "float":
+            check(isinstance(item["floats"], bool) and bool(item["obj"]) and bool(item["shape"]),
+                  f"{where} 뜨기·가라앉기 예상을 확인하세요.")
+        elif engine == "melt":
+            check(0 < item["coolRate"] < item["warmRate"] <= 10,
+                  f"{where} 얼음 녹는 속도를 확인하세요.")
+        elif engine == "grow":
+            check(isinstance(item["startWater"], bool) and isinstance(item["startLight"], bool),
+                  f"{where} 식물 시작 조건을 확인하세요.")
+        elif engine == "biomimic":
+            check(item["answer"] in item["opts"] and len(item["opts"]) == len(set(item["opts"])) == 3,
+                  f"{where} 생체 모방 부품을 확인하세요.")
+        elif engine == "weather":
+            check(-20 <= item["temp"] <= 45 and 0 <= item["wind"] <= 3 and
+                  0 <= item["rain"] <= 3 and 0 <= item["cloud"] <= 3,
+                  f"{where} 기상 관측값을 확인하세요.")
+        elif engine == "sunshade":
+            check(item["sun"] > item["shade"], f"{where} 햇빛·그늘 온도를 확인하세요.")
+        elif engine == "shadow_lab":
+            check(item["target"] in {"bigger", "smaller", "left", "right"},
+                  f"{where} 그림자 조작 목표를 확인하세요.")
+        elif engine == "force":
+            check(0 < item["weak"] < item["strong"], f"{where} 밀기 힘의 세기를 확인하세요.")
+        elif engine == "vibration":
+            check(100 <= item["freq"] <= 1000, f"{where} 진동 주파수를 확인하세요.")
+        elif engine == "material":
+            check(all(bool(item[name]) for name in ("material", "bend", "press", "water")),
+                  f"{where} 재료 시험 결과를 확인하세요.")
+        elif engine == "waterway":
+            check(len(item["path"]) == 3 and all(turn in {-1, 1} for turn in item["path"]),
+                  f"{where} 물길 방향을 확인하세요.")
+        elif engine == "habitat":
+            check(len(item["needs"]) == 3 and set(item["needs"]) <= set(item["options"]) and
+                  len(item["options"]) == len(set(item["options"])),
+                  f"{where} 서식지 자원을 확인하세요.")
+        elif engine == "weather_chart":
+            check(len(item["days"]) == 4 and set(item["days"]) <=
+                  {"sun", "cloud", "rain", "wind", "warm", "mild", "cold"},
+                  f"{where} 나흘 날씨 기록을 확인하세요.")
+        elif engine == "shelter":
+            check(set(item["required"]) <= set(item["options"]) and len(item["required"]) >= 2,
+                  f"{where} 날씨 집의 필수 부품을 확인하세요.")
+        elif engine == "ramp":
+            check(0 < item["low"] < item["high"], f"{where} 경사로 거리를 확인하세요.")
+        elif engine == "light":
+            check(len(item["samples"]) == 3 and all(0 <= amount <= 1 for _, amount in item["samples"]),
+                  f"{where} 빛 투과 재료를 확인하세요.")
+        elif engine == "signal":
+            check(3 <= len(item["seq"]) <= 5 and set(item["seq"]) <= {"light", "sound"},
+                  f"{where} 빛·소리 신호를 확인하세요.")
+        elif engine == "traits":
+            check(len(item["parent1"]) == len(item["parent2"]) == len(item["child"]) == 3 and
+                  item["child"] != item["parent1"] and item["child"] != item["parent2"],
+                  f"{where} 부모·새끼 특징을 확인하세요.")
+        elif engine == "dam":
+            check(1 <= item["target"] <= 3, f"{where} 비버 댐 목표를 확인하세요.")
 check(len(science.utterances()) == len(set(science.utterances())), "과학 발화가 중복되었습니다.")
+science_source = (BUILD / "science" / "code.html").read_text(encoding="utf-8")
+check("rounds:shuffle(sec.rounds.slice())" in science_source and
+      "scienceDone'+ACTIVE_LEVEL" in science_source and "class=\"leveltab" in science_source,
+      "과학 단계별 기록 또는 실험 순서 무작위화가 없습니다.")
+science_html_path = ROOT / "science.html"
+if science_html_path.exists():
+    science_html = science_html_path.read_text(encoding="utf-8")
+    check("speechSynthesis.speak" not in science_html and "SpeechSynthesisUtterance" not in science_html,
+          "과학 완성 파일에 기기 내장 TTS 경로가 남아 있습니다.")
+    check("fetch(" not in science_html and "XMLHttpRequest" not in science_html and "WebSocket" not in science_html,
+          "과학 완성 파일에 네트워크 호출 경로가 남아 있습니다.")
+    check(all(f"ENGINES.{engine}=" in science_html for engine in science_engines),
+          "과학 완성 파일에 누락된 실험 엔진이 있습니다.")
 
-# 음악: 10개 엔진, 영역별 8라운드, 필수 데이터 범위
-music_engines = {"tapbeat", "stopgo", "echo", "tempo", "dynamics", "pitch",
-                 "contour", "same", "syllable", "compose"}
-check(len(music.SECTORS) == 10, "음악 섹터는 10개여야 합니다.")
+# 음악: 1·2단계 각 10과정, 과정별 8활동, 연주·듣기·창작 엔진 데이터
+music_engines = {
+    "tapbeat", "stopgo", "echo", "piano_free", "piano_path", "melody_echo",
+    "strings", "timbre", "expression", "melody_compose", "piano_order",
+    "contour_path", "answer_phrase", "instrument_detective", "ensemble", "meter",
+    "ostinato", "expression_lab", "concert",
+}
+check(len(music.SECTORS) == 20, "음악 과정은 20개여야 합니다.")
+check(sum(sector.get("level") == 1 for sector in music.SECTORS) == 10 and
+      sum(sector.get("level") == 2 for sector in music.SECTORS) == 10,
+      "음악 단계별 과정은 각각 10개여야 합니다.")
 music_keys = [sector["key"] for sector in music.SECTORS]
 check(len(music_keys) == len(set(music_keys)), "음악 섹터 key가 중복되었습니다.")
 check({sector["engine"] for sector in music.SECTORS} == music_engines,
-      "음악 엔진 10종이 정확히 한 번씩 연결되어야 합니다.")
+      "음악 20과정의 엔진 연결을 확인하세요.")
 for sector in music.SECTORS:
     check(len(sector["rounds"]) == 8, f"음악 {sector['key']} 라운드는 8개여야 합니다.")
     for index, item in enumerate(sector["rounds"], 1):
@@ -146,11 +239,62 @@ for sector in music.SECTORS:
         if sector["engine"] == "echo":
             keys = [tuple(pattern) for pattern in item["opts"]]
             check(tuple(item["p"]) in keys and len(keys) == len(set(keys)), f"{where} 리듬 보기를 확인하세요.")
-        elif sector["engine"] == "syllable":
-            check(item["n"] == len(item["word"]), f"{where} 낱말 음절 수가 맞지 않습니다.")
-        elif sector["engine"] == "compose":
-            check(0 <= item["min"] <= item["max"] <= 4, f"{where} 작곡 조건 범위가 잘못됐습니다.")
+        elif sector["engine"] == "stopgo":
+            check(len(item["seq"]) == 8 and set(item["seq"]) == {0, 1}, f"{where} 소리·쉼 배열을 확인하세요.")
+        elif sector["engine"] in {"piano_path", "melody_echo", "contour_path"}:
+            check(3 <= len(item["notes"]) <= 5 and all(0 <= note <= 7 for note in item["notes"]),
+                  f"{where} 멜로디 음 범위를 확인하세요.")
+        elif sector["engine"] == "piano_free":
+            check(4 <= item["min_taps"] <= 8, f"{where} 자유 건반 횟수를 확인하세요.")
+        elif sector["engine"] == "strings":
+            check(2 <= len(item["strings"]) <= 5 and all(0 <= string <= 4 for string in item["strings"]),
+                  f"{where} 기타줄 순서를 확인하세요.")
+        elif sector["engine"] == "timbre":
+            check(item["instrument"] in item["opts"] and len(set(item["opts"])) == 3,
+                  f"{where} 악기 음색 보기를 확인하세요.")
+        elif sector["engine"] == "expression":
+            expected = {"tempo": {"slow", "fast"}, "dynamics": {"soft", "loud"}}
+            check(item["kind"] in expected and item["ans"] in expected.get(item["kind"], set()),
+                  f"{where} 빠르기·세기 정답을 확인하세요.")
+        elif sector["engine"] in {"melody_compose", "concert"}:
+            check(3 <= item["min"] <= item["max"] <= 6 and
+                  3 <= len(set(item["allowed"])) <= 5 and all(0 <= note <= 7 for note in item["allowed"]),
+                  f"{where} 멜로디 만들기 범위를 확인하세요.")
+        elif sector["engine"] == "piano_order":
+            check(0 <= item["target"] <= 7, f"{where} 목표 건반을 확인하세요.")
+        elif sector["engine"] == "answer_phrase":
+            check(len(item["question"]) == 3 and item["length"] == 3 and
+                  all(0 <= note <= 7 for note in item["question"] + item["allowed"]),
+                  f"{where} 질문·대답 가락을 확인하세요.")
+        elif sector["engine"] == "instrument_detective":
+            check(item["mode"] in {"family", "method"} and len(set(item["opts"])) == 3,
+                  f"{where} 악기 탐정 보기를 확인하세요.")
+        elif sector["engine"] == "ensemble":
+            check(item["role"] in {"melody", "rhythm", "bass"} and item["ans"] in item["opts"] and
+                  len(set(item["opts"])) == 3, f"{where} 합주 역할을 확인하세요.")
+        elif sector["engine"] == "meter":
+            check(item["beats"] in {2, 3, 4}, f"{where} 박자 묶음을 확인하세요.")
+        elif sector["engine"] == "ostinato":
+            check(2 <= len(item["base"]) <= 4 and 3 <= len(set(item["allowed"])) <= 4 and
+                  4 <= item["min_taps"] <= 6, f"{where} 반복 반주 구성을 확인하세요.")
+        elif sector["engine"] == "expression_lab":
+            check(item["target"] in {"fast", "slow", "loud", "soft"} and 3 <= len(item["notes"]) <= 4,
+                  f"{where} 음악 표정 목표를 확인하세요.")
 check(len(music.utterances()) == len(set(music.utterances())), "음악 발화가 중복되었습니다.")
+music_build_source = (BUILD / "music" / "build_music.py").read_text(encoding="utf-8")
+check("rounds: shuffle(sec.rounds.slice())" in music_build_source,
+      "음악 과정 재진입 때 라운드 순서를 섞는 코드가 없습니다.")
+check("leveltab" in music_build_source and "musicDone' + ACTIVE_LEVEL" in music_build_source,
+      "음악 단계 탭 또는 단계별 진행 기록이 없습니다.")
+music_html_path = ROOT / "music.html"
+if music_html_path.exists():
+    music_html = music_html_path.read_text(encoding="utf-8")
+    check("speechSynthesis.speak" not in music_html and "SpeechSynthesisUtterance" not in music_html,
+          "음악 완성 파일에 기기 내장 TTS 경로가 남아 있습니다.")
+    check("fetch(" not in music_html and "XMLHttpRequest" not in music_html and "WebSocket" not in music_html,
+          "음악 완성 파일에 네트워크 호출 경로가 남아 있습니다.")
+    check("class=\"piano\"" not in music_html and "function makePiano" in music_html,
+          "음악 건반은 정적 이미지가 아닌 코드 생성 UI여야 합니다.")
 
 # 미술: 퍼블릭 도메인 명화 20점, 1·2단계 각 10영역, 감상과 드로잉 구조
 check(len(art.ARTWORKS) == 20, "미술 명화는 20점이어야 합니다.")
@@ -217,12 +361,18 @@ if "--assets" in sys.argv:
     story_picks = json.loads((BUILD / "picks.json").read_text(encoding="utf-8"))
     for story_key, story in hangul_stories.items():
         for page in story.PAGES:
-            candidates = sorted((ROOT / "assets" / "img" / story_key).glob(f"{page['n']}_*.png"))
-            check(len(candidates) >= 2,
-                  f"{story_key}/{page['n']} 장면 전환용 이미지가 두 장 이상 필요합니다.")
-            selected = f"{page['n']}_{int(story_picks.get(story_key, {}).get(page['n'], 0))}.png"
-            check(any(path.name == selected for path in candidates),
-                  f"{story_key}/{page['n']} 대표 이미지가 없습니다: {selected}")
+            picked = story_picks.get(story_key, {}).get(page["n"], 0)
+            if page.get("frame_prompts"):
+                va = int(picked.get("a", 0)) if isinstance(picked, dict) else 0
+                vb = int(picked.get("b", 0)) if isinstance(picked, dict) else 0
+                first = ROOT / "assets" / "img" / story_key / f"{page['n']}_a_{va}.png"
+                second = ROOT / "assets" / "img" / story_key / f"{page['n']}_b_{vb}.png"
+                check(first.exists(), f"{story_key}/{page['n']} 전반부 이미지가 없습니다: {first.name}")
+                check(second.exists(), f"{story_key}/{page['n']} 후반부 이미지가 없습니다: {second.name}")
+            else:
+                candidates = sorted((ROOT / "assets" / "img" / story_key).glob(f"{page['n']}_*.png"))
+                check(len(candidates) >= 2,
+                      f"{story_key}/{page['n']} 장면 전환용 이미지가 두 장 이상 필요합니다.")
     hangul_html_path = ROOT / "index_g.html"
     check(hangul_html_path.exists(), f"한글 완성 파일이 없습니다: {hangul_html_path}")
     if hangul_html_path.exists():
@@ -272,7 +422,7 @@ if ERRORS:
     raise SystemExit(1)
 
 print(f"검사 통과: 수학 발화 {len(math.utterances())}개, 과학 발화 {len(science.utterances())}개, "
-      f"음악 10섹터·80라운드·발화 {len(music.utterances())}개, "
+      f"음악 20과정·160활동·발화 {len(music.utterances())}개, "
       f"미술 명화 20점·20영역·140라운드·발화 {len(art.utterances())}개, "
-      f"AI 10영역·80활동·발화 {len(ai.utterances())}개, "
-      f"코딩 10영역·80활동·발화 {len(coding.utterances())}개")
+      f"AI 20영역·160활동·발화 {len(ai.utterances())}개, "
+      f"코딩 20영역·160활동·발화 {len(coding.utterances())}개")
