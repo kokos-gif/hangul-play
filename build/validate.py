@@ -459,6 +459,18 @@ for content_path in sorted((BUILD / "science3").glob("*/content.py")):
     check(len(mod.utterances()) == len(set(mod.utterances())), f"과학 v3 {key}: 발화가 겹칩니다.")
     sci3_done.append(f"{key} {len(mod.utterances())}발화")
 
+# 통합 시작 화면 : 앱 목록이 읽히고, 기록을 남기는 앱은 과정 key 가 겹치지 않는지(공용 기록 키 공유 앱 포함)
+launcher = load("launcher_apps_validate", BUILD / "launcher" / "apps.py")
+launcher_apps = launcher.apps()
+check(len(launcher_apps) >= 13, f"시작 화면 앱이 모자랍니다: {len(launcher_apps)}개")
+by_store = collections.defaultdict(list)
+for app in launcher_apps:
+    if app["store"]:
+        check(bool(app["sectors"]), f"시작 화면 {app['name']}: 과정 목록이 비었습니다.")
+        by_store[app["store"]] += [(s["level"], s["key"]) for s in app["sectors"]]
+for store, keys in by_store.items():
+    check(len(keys) == len(set(keys)), f"기록 키 {store} 를 함께 쓰는 앱끼리 과정 key 가 겹칩니다.")
+
 if ERRORS:
     print("검사 실패")
     for error in ERRORS:

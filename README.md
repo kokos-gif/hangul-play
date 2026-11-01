@@ -38,6 +38,14 @@
   기존 6~7세용 고급 과정은 `coding_v2.html`과 `build/coding/content_v2.py`로 보존한다.
   연구 근거와 설계 = `build/coding/PLAN.md`, 빌드 = `build/coding/build_coding.py`.
 
+## 통합 시작 화면과 완성본
+
+- `python build/launcher/build_launcher.py` → `start.html` : 모든 앱을 큰 그림 타일로 고르는 시작 화면.
+  보호자 버튼을 2초 누르면 앱별 진행·과정별 완료·끝낸 과정의 '집에서 해 보기'를 본다(기록은 태블릿 안에만 있다).
+- `python build/collect.py` → `완성본/<날짜>/` : 앱을 `수학_v3.0.html`처럼 버전 붙은 이름으로 모으고,
+  그 이름으로 연결된 `시작.html`과 `목록.md`(SHA-256)를 만든다. 태블릿에는 이 폴더를 통째로 넣는다.
+- 앱 목록은 `build/launcher/apps.py` 한 곳에서 관리한다.
+
 ## 음성 — Supertonic 3 완전 로컬 모드
 
 현재 완성된 일곱 앱은 API 키나 인터넷 호출 없이 로컬 Supertonic 3로 음성을 만든다.

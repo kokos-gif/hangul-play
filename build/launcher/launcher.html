@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>놀이 시작</title>
+<style>
+/* 갤럭시탭 dpr 2 → CSS 960x560. 앱들과 같은 --u 단위(가로 100u × 세로 62u) */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#fdf6ec;font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:#4a3410}
+button{font-family:inherit;border:none;cursor:pointer;background:none;color:inherit}
+@media (orientation:portrait){body::after{content:'📱 ↻\A가로로 돌려 주세요';white-space:pre;position:fixed;inset:0;z-index:99;display:flex;
+  align-items:center;justify-content:center;text-align:center;background:#fdf6ec;color:#7a4a12;font-size:7vw;font-weight:bold;line-height:1.6}}
+#top{height:calc(8*var(--u));display:flex;align-items:center;justify-content:space-between;padding:0 calc(2.4*var(--u));
+  background:#ffe7b8;box-shadow:0 calc(.3*var(--u)) calc(.8*var(--u)) rgba(120,80,20,.15)}
+#top h1{font-size:calc(3.6*var(--u))}
+#parentBtn{position:relative;overflow:hidden;padding:calc(.8*var(--u)) calc(2*var(--u));border-radius:calc(1.6*var(--u));
+  background:#fff;font-size:calc(2.2*var(--u));font-weight:bold;color:#8a6a3a}
+#parentBtn i{position:absolute;left:0;bottom:0;height:100%;width:0;background:#ffd35e;opacity:.6;z-index:0}
+#parentBtn span{position:relative;z-index:1}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(1.6*var(--u));padding:calc(2*var(--u)) calc(2.4*var(--u))}
+.tile{position:relative;height:calc(15.2*var(--u));border-radius:calc(2.4*var(--u));background:#fff;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:calc(.5*var(--u));box-shadow:0 calc(.6*var(--u)) 0 var(--edge)}
+.tile:active{transform:translateY(calc(.4*var(--u)))}
+.tile .em{width:calc(8*var(--u));height:calc(8*var(--u));border-radius:50%;background:var(--bg);display:flex;align-items:center;
+  justify-content:center;font-size:calc(5*var(--u));font-weight:900;color:#5a3a10}
+.tile .nm{font-size:calc(2.3*var(--u));font-weight:900}
+.tile .st{font-size:calc(1.7*var(--u));color:#9a7a4a;font-weight:bold}
+.tile .gp{position:absolute;left:calc(1*var(--u));top:calc(.8*var(--u));font-size:calc(1.4*var(--u));color:#b39a70}
+
+/* 보호자 화면 */
+#parent{position:fixed;inset:0;z-index:50;background:#fffaf2;display:none;flex-direction:column}
+#parent.show{display:flex}
+#ptop{display:flex;align-items:center;justify-content:space-between;padding:calc(1.4*var(--u)) calc(2.4*var(--u));background:#ffe7b8}
+#ptop h2{font-size:calc(2.8*var(--u))}
+#closeBtn{padding:calc(.8*var(--u)) calc(2*var(--u));border-radius:calc(1.4*var(--u));background:#fff;font-size:calc(2.1*var(--u));font-weight:bold}
+#pbody{flex:1;overflow:auto;padding:calc(1.6*var(--u)) calc(2.4*var(--u));display:grid;grid-template-columns:1.2fr 1fr;gap:calc(2*var(--u))}
+.card{background:#fff;border-radius:calc(1.6*var(--u));padding:calc(1.4*var(--u));box-shadow:0 calc(.3*var(--u)) calc(.8*var(--u)) rgba(120,80,20,.12)}
+.card h3{font-size:calc(2.2*var(--u));margin-bottom:calc(.8*var(--u))}
+.row{display:flex;align-items:center;gap:calc(1*var(--u));padding:calc(.6*var(--u)) 0;font-size:calc(1.9*var(--u));cursor:pointer}
+.row .bar{flex:1;height:calc(1.4*var(--u));background:#f1e6d2;border-radius:calc(.7*var(--u));overflow:hidden}
+.row .bar b{display:block;height:100%;background:#f5b014}
+.row .num{width:calc(9*var(--u));text-align:right;color:#8a6a3a}
+.courses{display:none;padding:calc(.4*var(--u)) 0 calc(1*var(--u)) calc(4*var(--u));font-size:calc(1.7*var(--u));line-height:1.7;color:#6a5030}
+.courses.open{display:block}
+.note{font-size:calc(1.6*var(--u));color:#9a7a4a;line-height:1.5;margin-top:calc(.8*var(--u))}
+.home{font-size:calc(1.8*var(--u));line-height:1.55;padding:calc(.6*var(--u)) 0;border-bottom:1px dashed #eadcc4}
+.home small{color:#b39a70}
+</style>
+</head>
+<body>
+<div id="top">
+  <h1>🏠 무엇을 하고 놀까?</h1>
+  <button id="parentBtn" aria-label="보호자 화면 (2초 동안 누르기)"><i></i><span>👪 보호자 · 2초 누르기</span></button>
+</div>
+<div id="grid"></div>
+
+<div id="parent" role="dialog" aria-label="보호자 기록">
+  <div id="ptop"><h2>👪 우리 아이 기록</h2><button id="closeBtn">↩ 놀이 화면으로</button></div>
+  <div id="pbody">
+    <div class="card"><h3>과목별 진행 (눌러서 과정 보기)</h3><div id="plist"></div>
+      <div class="note">⭐ 은 과정 하나를 끝까지 한 것입니다. 한글·영어 앱은 아직 기록을 남기지 않습니다.<br>
+      기록은 이 태블릿 브라우저에만 저장되고 밖으로 보내지 않습니다.</div></div>
+    <div class="card"><h3>🏡 집에서 해 보기 (끝낸 과정)</h3><div id="homes"></div></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const APPS = {/*__APPS__*/}.apps;
+const $ = id => document.getElementById(id);
+function setU(){ document.documentElement.style.setProperty('--u', Math.min(innerWidth/100, innerHeight/62) + 'px'); }
+setU(); addEventListener('resize', setU);
+const COLORS = {'말과 글':['#ffe1e1','#f2b3b3'], '수학':['#dfe9ff','#a9c0ef'], '과학':['#dcf3ea','#93d1bd'],
+                '예술':['#fff0cc','#efcf7a'], '생각하기':['#ece4ff','#bfaef0']};
+
+/* 앱이 남긴 진행 기록 읽기 : 기록 키 + 단계 → {과정 key: true}. 같은 키를 쓰는 앱(AI·코딩)은 자기 과정 key 로만 센다 */
+function doneOf(app){
+  if(!app.store) return null;
+  const maps = {};
+  app.sectors.forEach(s => {
+    if(maps[s.level]) return;
+    try{ maps[s.level] = JSON.parse(localStorage.getItem(app.store + s.level) || '{}') || {}; }catch(e){ maps[s.level] = {}; }
+  });
+  return app.sectors.filter(s => maps[s.level][s.key]);
+}
+
+function renderGrid(){
+  const g = $('grid');
+  g.innerHTML = '';
+  APPS.forEach(app => {
+    const [bg, edge] = COLORS[app.group] || ['#eee', '#ccc'];
+    const t = document.createElement('button');
+    t.className = 'tile';
+    t.style.setProperty('--bg', bg); t.style.setProperty('--edge', edge);
+    const done = doneOf(app);
+    t.innerHTML = `<span class="gp"></span><span class="em"></span><span class="nm"></span><span class="st"></span>`;
+    t.querySelector('.gp').textContent = app.group;
+    t.querySelector('.em').textContent = app.emoji;
+    t.querySelector('.nm').textContent = app.name;
+    t.querySelector('.st').textContent = done ? `⭐ ${done.length} / ${app.sectors.length}` : (app.version ? 'v' + app.version : '');
+    t.onclick = () => { location.href = app.href; };
+    g.appendChild(t);
+  });
+}
+
+function renderParent(){
+  const list = $('plist'), homes = $('homes');
+  list.innerHTML = ''; homes.innerHTML = '';
+  let anyHome = false;
+  APPS.forEach(app => {
+    const done = doneOf(app);
+    if(!done) return;
+    const row = document.createElement('div');
+    row.className = 'row';
+    const pct = app.sectors.length ? Math.round(done.length / app.sectors.length * 100) : 0;
+    row.innerHTML = `<span></span><span class="bar"><b style="width:${pct}%"></b></span><span class="num"></span>`;
+    row.children[0].textContent = `${app.emoji} ${app.name}` + (app.version ? ` v${app.version}` : '');
+    row.children[2].textContent = `${done.length} / ${app.sectors.length}`;
+    const cs = document.createElement('div');
+    cs.className = 'courses';
+    const doneKeys = new Set(done.map(s => s.level + ':' + s.key));
+    cs.textContent = app.sectors.map(s => `${doneKeys.has(s.level + ':' + s.key) ? '✅' : '⬜'} ${s.level}단계 · ${s.title}`).join('\n');
+    cs.style.whiteSpace = 'pre-line';
+    row.onclick = () => cs.classList.toggle('open');
+    list.append(row, cs);
+    done.filter(s => s.home).forEach(s => {
+      anyHome = true;
+      const h = document.createElement('div');
+      h.className = 'home';
+      h.innerHTML = '<small></small><br>';
+      h.firstChild.textContent = `${app.emoji} ${app.name} · ${s.title}`;
+      h.appendChild(document.createTextNode(s.home));
+      homes.appendChild(h);
+    });
+  });
+  if(!anyHome){
+    const n = document.createElement('div');
+    n.className = 'note';
+    n.textContent = '아이가 과정을 끝내면 집에서 이어 할 놀이가 여기에 모입니다.';
+    homes.appendChild(n);
+  }
+}
+
+/* 보호자 화면은 버튼을 2초 동안 눌러야 열린다 (아이가 실수로 들어가지 않게) */
+(function(){
+  const b = $('parentBtn'), fill = b.querySelector('i');
+  let timer = null;
+  const reset = () => { clearTimeout(timer); timer = null; fill.style.transition = 'none'; fill.style.width = '0'; };
+  b.addEventListener('pointerdown', e => {
+    e.preventDefault(); reset(); void fill.offsetWidth;
+    fill.style.transition = 'width 2s linear'; fill.style.width = '100%';
+    timer = setTimeout(() => { reset(); renderParent(); $('parent').classList.add('show'); }, 2000);
+  });
+  ['pointerup','pointerleave','pointercancel'].forEach(ev => b.addEventListener(ev, () => { if(timer) reset(); }));
+})();
+$('closeBtn').onclick = () => { $('parent').classList.remove('show'); renderGrid(); };
+/* 앱에서 뒤로 돌아오면(bfcache) 별 수를 새로 읽는다 */
+addEventListener('pageshow', renderGrid);
+renderGrid();
+</script>
+</body>
+</html>
