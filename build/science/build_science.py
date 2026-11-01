@@ -15,6 +15,16 @@ QUALITY = 82
 
 code = (HERE / "code.html").read_text(encoding="utf-8")
 
+style = (HERE / "style.css").read_text(encoding="utf-8")
+if code.count("/*__SCI_STYLE__*/") != 1:
+    print("[중단] 과학 스타일 삽입 위치를 확인하세요."); sys.exit(1)
+code = code.replace("/*__SCI_STYLE__*/", style)
+
+engines = (HERE / "engines.js").read_text(encoding="utf-8")
+if code.count("/*__SCI_ENGINES__*/") != 1:
+    print("[중단] 과학 엔진 삽입 위치를 확인하세요."); sys.exit(1)
+code = code.replace("/*__SCI_ENGINES__*/", engines)
+
 imgs, tot_png, tot_webp = {}, 0, 0
 missing = []
 for s in SCENES:
