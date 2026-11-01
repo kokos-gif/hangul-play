@@ -359,8 +359,8 @@ ENGINES.push = function(r){
         G.busy = true; ball.style.left = `${s*24 + 8}%`; tone(200 + s*80, .3, .08, 'triangle');
         later(() => {
           if(s === r.goal) return sDone(r.fact);
-          G.busy = false; G.wrongs++;
-          later(() => { ball.style.transition = 'none'; ball.style.left = '8%'; void ball.offsetWidth; ball.style.transition = ''; }, 300);
+          G.wrongs++;                                   /* 공이 출발점에 돌아온 뒤에야 다시 누를 수 있다 */
+          later(() => { ball.style.transition = 'none'; ball.style.left = '8%'; void ball.offsetWidth; ball.style.transition = ''; G.busy = false; }, 300);
           speak(s < r.goal ? D.phrase.pushMore : D.phrase.pushLess);
         }, 900);
       };
@@ -383,8 +383,8 @@ ENGINES.push = function(r){
         tone(330, .3, .08, 'triangle');
         later(() => {
           if(k === r.goal) return sDone(r.fact);
-          G.busy = false; G.wrongs++; retryVoice();
-          later(() => { ball.style.left = '50%'; ball.style.top = '50%'; }, 300);
+          G.wrongs++; retryVoice();
+          later(() => { ball.style.left = '50%'; ball.style.top = '50%'; later(() => { G.busy = false; }, 800); }, 300);
         }, 800);
       };
       ctl.appendChild(b);
