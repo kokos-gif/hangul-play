@@ -58,9 +58,9 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;touch-action:ma
 #order{position:absolute;left:16px;top:320px;width:600px;height:92px;display:flex;gap:8px}
 .slot{flex:1;border-radius:16px;background:#fff;border:3px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
 .slot .lb{font-size:13px;color:var(--soft);font-weight:700}
-.slot .cd{font-size:34px;font-family:var(--emoji);line-height:1.1;min-height:38px;display:flex;align-items:center}
+.slot .ci{font-size:34px;font-family:var(--emoji);line-height:1.1;min-height:38px;display:flex;align-items:center}
 .slot .cn{font-size:13px;font-weight:700;min-height:16px}
-.slot.empty .cd{color:#c8c0f0;font-family:inherit;font-weight:900}
+.slot.empty .ci{color:#c8c0f0;font-family:inherit;font-weight:900}
 .slot.active{border-color:var(--accent);box-shadow:0 0 0 3px #cfc2ff}
 .slot.blink{animation:blink .7s ease-in-out infinite}
 .slot.new{animation:pop .5s ease-out}
@@ -76,7 +76,7 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;touch-action:ma
 /* 무대 */
 .stage{position:absolute;inset:0;overflow:hidden}
 .bg-none{background:#fff;background-image:radial-gradient(#e4def9 1.5px,transparent 1.5px);background-size:22px 22px}
-.bg-forest{background:linear-gradient(#bfe7ff 0 58%,#8fd17a 58%)}
+.bg-mountain{background:linear-gradient(#cfeaff 0 60%,#9ccf7e 60%)}
 .bg-sea{background:linear-gradient(#cdeeff 0 50%,#4fb3e8 50%)}
 .bg-night{background:linear-gradient(#141a4a,#36307a)}
 .decor{position:absolute;font-family:var(--emoji);transform:translate(-50%,-50%);line-height:1;pointer-events:none}
@@ -107,3 +107,30 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;touch-action:ma
 @keyframes blink{50%{border-color:#ff8a3d;box-shadow:0 0 0 5px #ffd2ae}}
 @keyframes pop{0%{transform:scale(0)}100%{transform:scale(1)}}
 @keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(220px) rotate(200deg)}}
+
+/* v0.2 — 과정 4개, 글자 카드, 읽기 확인, 문장 주문 */
+#courses{gap:14px;padding:26px 16px 0}
+.course{width:216px;height:320px}
+.course .em{font-size:64px}
+.course .nm{font-size:20px}
+.course .btns button{font-size:17px;padding:0 10px}
+#modeTag{position:absolute;left:20px;bottom:18px;font-size:16px;font-weight:800;color:var(--accent)}
+.wd{font-size:26px;font-weight:900;line-height:1.2;color:var(--ink);font-family:inherit}
+.slot.text .wd{font-size:24px}
+.card.text .wd{font-size:24px}
+.card.pic .ci{font-size:44px}
+.bigword{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:110px;font-weight:900;color:var(--ink);letter-spacing:6px}
+.readdots{display:flex;gap:14px;align-items:center;justify-content:center;width:100%}
+.readdots span{width:22px;height:22px;border-radius:50%;background:#e3dff5}
+.readdots span.on{background:var(--yes)}
+.readdots span.now{background:var(--accent);box-shadow:0 0 0 4px #cfc2ff}
+#play.sentence #order{background:#fff;border:3px solid var(--line);border-radius:16px;align-items:center;padding:0 12px;gap:8px;flex-wrap:wrap}
+.hint{font-size:18px;color:var(--soft);font-weight:700}
+.tile{height:52px;padding:0 14px;border-radius:14px;background:#fff;border:3px solid #ffd2ae;box-shadow:0 4px 0 #ffd2ae;font-size:22px;font-weight:900;white-space:nowrap}
+.tile.verb{border-color:#bcaaff;box-shadow:0 4px 0 #bcaaff;background:#f6f2ff}
+.tile.used{opacity:.35}
+.tile.placed{box-shadow:none;height:50px}
+.tile:active{transform:translateY(3px);box-shadow:none}
+.stop{font-size:30px;font-weight:900;color:var(--soft)}
+#play.sentence #tray{flex-wrap:wrap;gap:8px}
+#play.sentence #tray .tile{height:48px;padding:0 10px;font-size:19px}

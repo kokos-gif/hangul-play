@@ -31,7 +31,31 @@ def norm(spec):
 for c in D["courses"]:
     for i, r in enumerate(c["rounds"], 1):
         at = f'{c["id"]} {i}판'
-        if r["type"] not in ("free", "match", "fix"): errors.append(f"{at}: 모르는 판 {r['type']}")
+        if r["type"] not in ("free", "match", "fix", "read", "sentence", "sfree"):
+            errors.append(f"{at}: 모르는 판 {r['type']}")
+        if r["type"] == "read":
+            for k, want, choices in r["items"]:
+                if want not in choices: errors.append(f"{at}: 읽기 정답 {want} 이 보기에 없음")
+                if len(set(choices)) != len(choices): errors.append(f"{at}: 읽기 보기 중복")
+                for v in choices:
+                    if v not in ids[k]: errors.append(f"{at}: 읽기 보기에 없는 카드 {v}")
+            continue
+        if r["type"] in ("sentence", "sfree"):
+            tiles = [tuple(t) for t in r["tiles"]]
+            if len(tiles) > 6: errors.append(f"{at}: 조각이 6개를 넘음({len(tiles)})")
+            if len(set(tiles)) != len(tiles): errors.append(f"{at}: 조각 중복")
+            for k, v in tiles:
+                if k not in slots or v not in ids[k]: errors.append(f"{at}: 없는 조각 {k}:{v}")
+            if not any(k == "act" for k, _ in tiles): errors.append(f"{at}: 하는 말 조각이 없음")
+            if r["type"] == "sentence":
+                check_spec(at + " 목표", r["target"])
+                for k, v in norm(r["target"]).items():
+                    if v is not None and (k, v) not in tiles: errors.append(f"{at}: 목표 {k}:{v} 조각이 없음")
+                if not any(norm(r["target"])[k] != v for k, v in tiles):
+                    errors.append(f"{at}: 헷갈릴 조각이 없음")
+            for rule in r.get("literal", []):
+                if rule not in D["literal"]: errors.append(f"{at}: 모르는 곧이곧대로 규칙 {rule}")
+            continue
         for k in r["slots"]:
             if k not in slots: errors.append(f"{at}: 없는 칸 {k}")
         for k, opts in (r.get("options") or {}).items():
@@ -55,6 +79,11 @@ for c in D["courses"]:
             if not diff: errors.append(f"{at}: 고칠 곳이 없음")
             for k in diff:
                 if k not in r["slots"]: errors.append(f"{at}: 다른 칸 {k} 가 화면에 없음")
+
+# 모든 카드에 문장 조각이 있어야 한다
+for k, items in D["cards"].items():
+    for c in items:
+        if not c.get("tile"): errors.append(f"카드 {k}:{c['id']} 에 문장 조각 없음")
 
 # 음성 문장 길이 (만 5세: 한 번에 짧게)
 for text in utterances():
