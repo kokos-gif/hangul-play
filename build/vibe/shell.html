@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>만들어 줘! 놀이터</title>
+<style>/*__STYLE__*/</style>
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <button id="home" class="ico" aria-label="처음으로">🏠</button>
+    <div id="ttl">만들어 줘! 놀이터</div>
+    <button id="replay" class="ico" aria-label="다시 듣기">🔊</button>
+    <div id="stars"></div>
+  </header>
+
+  <section id="splash" class="screen on">
+    <div class="big-bot">🤖</div>
+    <h1>만들어 줘! 놀이터</h1>
+    <p>너는 감독, 뚝딱이는 만드는 로봇</p>
+    <button id="go" class="go">▶</button>
+  </section>
+
+  <section id="menu" class="screen">
+    <div id="courses"></div>
+    <button id="parentBtn" class="parent-btn">👪 <span>어른 화면 (길게 누르기)</span></button>
+  </section>
+
+  <section id="play" class="screen">
+    <div id="stageWrap"><div id="stage"></div></div>
+    <aside id="side">
+      <div id="robot"><span id="bot">🤖</span><div id="bubble"></div></div>
+      <div id="targetBox"><div class="tlabel">이렇게 만들어 줘</div><div id="tstage"></div></div>
+      <div id="actions">
+        <button id="make" class="act make">만들어 줘!</button>
+        <button id="yes" class="act yes">✓ 맞아</button>
+        <button id="no" class="act no">✗ 달라</button>
+        <button id="next" class="act next">다음 ▶</button>
+      </div>
+    </aside>
+    <div id="order"></div>
+    <div id="tray"></div>
+    <div id="doneBox"></div>
+  </section>
+
+  <section id="parent" class="screen"></section>
+</div>
+<script>const DATA = /*__DATA__*/;
+const VOICE = /*__VOICE__*/;</script>
+<script>/*__ENGINE__*/</script>
+</body>
+</html>
