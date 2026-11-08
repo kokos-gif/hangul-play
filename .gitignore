@@ -32,3 +32,6 @@ __pycache__/
 
 # 이 PC 전용 미리보기 설정
 .claude/
+
+# 수업용 묶음 — build/collect.py --class CLASS_V2 가 만든다
+CLASS_V2/
