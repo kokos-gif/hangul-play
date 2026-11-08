@@ -51,8 +51,11 @@ if stale_v:
 voice = {t: voice[t] for t in want if t in voice}
 
 # 레벨 3 엔진·스타일은 따로 두고 조립할 때 끼운다 (code.html 이 너무 커지지 않게)
-code = code.replace("/*__SHAPES_JS__*/", (HERE / "engines.js").read_text(encoding="utf-8"), 1)
-code = code.replace("/*__SHAPES_CSS__*/", (HERE / "shapes.css").read_text(encoding="utf-8"), 1)
+# 레벨 4 엔진(numsense.js·numsense.css)은 레벨 3 뒤에 이어 붙인다
+js = "\n".join((HERE / f).read_text(encoding="utf-8") for f in ("engines.js", "numsense.js"))
+css = "\n".join((HERE / f).read_text(encoding="utf-8") for f in ("shapes.css", "numsense.css"))
+code = code.replace("/*__SHAPES_JS__*/", js, 1)
+code = code.replace("/*__SHAPES_CSS__*/", css, 1)
 
 blocks = {
     "{/*__DATA_BLOCK__*/}":  json.dumps(data(), ensure_ascii=False),

@@ -89,7 +89,7 @@ run_subject_validator("코딩", BUILD / "coding" / "validate_coding.py")
 POST_EMOJI5 = set("🟡🟢🟥🟦🟫🤏🥵🦮🦺🧊🧩🧪🧭🧱🧸🧼🧽🪆🪑🪞🪟🪨🪵🪽🫥🫧"
                   "🧲🧈🧂🧁🧃🧴🧶🧵🧹🧯🦷🦠🦚🦜🦘🦢🪣🪙🦴🥽🧻🧺🦩🦥🦦🦨🪱🪲🪳🪴🫐🫑")  # 이모지 11 이후
 emoji_sources = [
-    *BUILD.glob("*/content.py"), *BUILD.glob("*/engines.js"),
+    *BUILD.glob("*/content.py"), *BUILD.glob("*/engines.js"), BUILD / "math" / "numsense.js",
     *BUILD.glob("*/build_*.py"), BUILD / "math" / "code.html",
     *BUILD.glob("science3/*/content.py"), BUILD / "science3" / "common.js", BUILD / "ai" / "teach.js",
 ]
@@ -121,7 +121,31 @@ math_engines = (BUILD / "math" / "engines.js").read_text(encoding="utf-8")
 for sid in l3_rows:
     check(f"ENGINES.{sid} = function" in math_engines, f"수학 레벨 3 엔진이 없습니다: {sid}")
 check(len(math.INTRO3) == 10 and len(math.HOME3) == 10, "수학 레벨 3 안내·화면 밖 놀이는 10개씩이어야 합니다.")
-check(len(math.INTRO + math.INTRO2 + math.INTRO3) == 30, "수학 안내 문장은 30개여야 합니다.")
+check(len(math.INTRO + math.INTRO2 + math.INTRO3) == 30, "수학 1~3단계 안내 문장은 30개여야 합니다.")
+# 수학 레벨 4 (수 감각) : 3과정 × 8판, seq·redo, 엔진은 numsense.js, home 은 HOMES 10~12번
+l4_rows = re.findall(r"\{id:'(\w+)',\s*level:4,[^}]*rounds:8,[^}]*intro:(\d+), home:(\d+), seq:true, redo:true(?:, wide:true)?\}",
+                     math_source)
+check(len(l4_rows) == 3, f"수학 레벨 4 과정은 seq·redo 가 붙은 3개여야 합니다: {len(l4_rows)}개")
+math_l4 = (BUILD / "math" / "numsense.js").read_text(encoding="utf-8")
+for sid, intro, home in l4_rows:
+    check(f"ENGINES.{sid} = function" in math_l4, f"수학 레벨 4 엔진이 없습니다: {sid}")
+    check(int(intro) < len(math.INTRO + math.INTRO2 + math.INTRO3 + math.INTRO4) and int(home) < len(math.HOMES),
+          f"수학 레벨 4 안내·집에서 해 보기 번호가 범위를 벗어났습니다: {sid}")
+check(len(math.INTRO4) == 3 and len(math.HOME4) == 3 and math.HOMES == math.HOME3 + math.HOME4,
+      "수학 레벨 4 안내·화면 밖 놀이는 3개씩이어야 합니다.")
+check(len(math.BOARD) == 8 and len(math.LINE) == 8 and len(math.STORY4) == 8, "수학 레벨 4 과정은 8판씩이어야 합니다.")
+STORY_ANS = {"add": lambda r: r["total"] - r["start"], "sep": lambda r: r["start"] - r["left"],
+             "cmp": lambda r: r["big"] - r["small"], "part": lambda r: r["whole"] - r["red"],
+             "start": lambda r: r["total"] - r["added"]}
+for item in math.STORY4 + list(math.STORY4_EASY.values()):
+    check(item["ans"] == STORY_ANS[item["t"]](item) and item["eq"].count("▢") == 1,
+          f"수학 이야기 문제 답·식이 맞지 않습니다: {item['text']}")
+check(set(math.STORY4_EASY) == {item["t"] for item in math.STORY4}, "수학 이야기 문제 유형마다 쉬운 변형이 있어야 합니다.")
+for row in math.BOARD:
+    check(set(row["die"]) <= set(math.L4["go"]) and 0 <= row["start"] < row["n"], f"수학 숫자길 판 설정 오류: {row}")
+check('"numsense.js"' in (BUILD / "math" / "build_math.py").read_text(encoding="utf-8"),
+      "수학 레벨 4 엔진이 빌드에 포함되지 않습니다.")
+check("http" not in math_l4, "수학 레벨 4 엔진에 외부 주소가 있습니다.")
 check("/*__SHAPES_JS__*/" in math_source and "/*__SHAPES_CSS__*/" in math_source,
       "수학 레벨 3 엔진·스타일 삽입 자리가 없습니다.")
 check("http" not in math_engines.replace("http://www.w3.org/2000/svg", ""),

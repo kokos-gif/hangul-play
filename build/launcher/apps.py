@@ -30,9 +30,9 @@ def shell_sectors(mod):
 
 
 def math_sectors():
-    """수학은 과정 목록이 code.html 의 SECTORS 에 있다. 레벨 3 의 home 은 content.HOME3 번호"""
+    """수학은 과정 목록이 code.html 의 SECTORS 에 있다. home 은 content.HOMES 번호(3·4단계)"""
     code = (BUILD / "math" / "code.html").read_text(encoding="utf-8")
-    home3 = load("launcher_math", BUILD / "math" / "content.py").HOME3
+    home3 = load("launcher_math", BUILD / "math" / "content.py").HOMES
     out = []
     for m in re.finditer(r"\{id:'(\w+)',\s*level:(\d),\s*title:'([^']+)'[^}]*?\}", code):
         home = re.search(r"home:(\d+)", m.group(0))

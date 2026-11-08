@@ -175,7 +175,7 @@ button:focus-visible{outline:3px solid #2f63d8;outline-offset:3px}
 
 /* 레벨 토글 */
 #lvlrow{display:flex;gap:calc(1.6*var(--u));justify-content:center;padding-bottom:calc(1.4*var(--u))}
-.lvbtn{padding:calc(.7*var(--u)) calc(3*var(--u));border-radius:calc(1.4*var(--u));background:#fff;
+.lvbtn{padding:calc(.7*var(--u)) calc(2.4*var(--u));border-radius:calc(1.4*var(--u));background:#fff;
   box-shadow:0 calc(.4*var(--u)) 0 #e8b95e;font-size:calc(2.6*var(--u));font-weight:bold;
   color:#7a4a12;opacity:.5}
 .lvbtn.on{opacity:1;background:#ffd35e}
@@ -278,6 +278,7 @@ button:focus-visible{outline:3px solid #2f63d8;outline-offset:3px}
       <button class="lvbtn" data-l="1">⭐ 1단계</button>
       <button class="lvbtn" data-l="2">⭐⭐ 2단계</button>
       <button class="lvbtn" data-l="3">🔷 모양·규칙</button>
+      <button class="lvbtn" data-l="4">🎲 수 감각</button>
     </div>
     <div id="mgrid"></div>
   </div>
@@ -399,9 +400,13 @@ const SECTORS = [
   {id:'unit',      level:3, title:'반복 덩어리',      img:'s28', rounds:8, intro:27, home:7, seq:true, redo:true},
   {id:'sort',      level:3, title:'나누고 세기',      img:'s29', rounds:8, intro:28, home:8, seq:true, redo:true},
   {id:'measure',   level:3, title:'무겁다·많이 들어간다', img:'s30', rounds:8, intro:29, home:9, seq:true, redo:true},
+  /* 레벨 4 = 수 감각 (PLAN.md 레벨 4). 수의 크기를 줄 위의 거리로 알기 + 덧셈·뺄셈 문제의 여러 모양. 엔진은 numsense.js */
+  {id:'board',  level:4, title:'숫자길 보드게임',    img:'s31', rounds:8, intro:30, home:10, seq:true, redo:true, wide:true},
+  {id:'line',   level:4, title:'수직선 어디쯤?',     img:'s32', rounds:8, intro:31, home:11, seq:true, redo:true, wide:true},
+  {id:'story4', level:4, title:'이야기 문제 여러 모양', img:'s33', rounds:8, intro:32, home:12, seq:true, redo:true},
 ];
 
-/* ── 현재 단계(1단계=만6세 / 2단계=6.5~7세 / 3=모양·규칙 만5~6세) · 진행 저장은 단계별로 나눈다 ── */
+/* ── 현재 단계(1단계=만6세 / 2단계=6.5~7세 / 3=모양·규칙 만5~6세 / 4=수 감각) · 진행 저장은 단계별로 나눈다 ── */
 let CUR = 1;
 try{ CUR = Math.min(LEVEL, +(localStorage.getItem('mathLevel')||1) || 1); }catch(e){}
 function loadDone(){ try{ return JSON.parse(localStorage.getItem('mathDone' + CUR)||'{}'); }catch(e){ return {}; } }
@@ -531,6 +536,7 @@ function startSector(sec){
   G.tenOrder = null; G.teenOrder = null;
   $('menu').classList.remove('show');
   $('stage').classList.add('show');
+  $('stage').classList.toggle('wide', !!sec.wide);   /* 긴 숫자길·수직선은 왼쪽 그림 칸 없이 화면 전체를 쓴다 */
   $('backBtn').style.visibility = 'visible';
   $('topTitle').textContent = sec.title;
   $('simg').dataset.k = ''; setImg(sec.img);
@@ -571,7 +577,8 @@ function finishSector(){
   DONE[G.sec.id] = true; saveDone(DONE);
   $('ovlImg').src = IMG.fin || '';
   const all = SECTORS.filter(s => s.level === CUR).every(s => DONE[s.id]);
-  const msg = all ? D.phrase.allDone : D.phrase.done;
+  /* 4단계는 과정이 셋이라 '열 가지' 문장을 쓰지 않는다 */
+  const msg = all ? (CUR === 4 ? D.l4.allDone : D.phrase.allDone) : D.phrase.done;
   $('ovlMsg').textContent = msg;
   $('ovlHome').textContent = G.sec.home === undefined ? '' : '🏡 집에서 해 보기 : ' + D.home3[G.sec.home];
   $('ovl').classList.add('show');

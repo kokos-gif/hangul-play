@@ -16,20 +16,23 @@ function svgEl(tag, attrs, parent){
 const L3_ART = {s21:['🔍🔺', '#fff1c9'], s22:['⭐📐', '#efe4ff'], s23:['📏🔺', '#e6f4dc'], s24:['🏠🚀', '#ffe3d6'],
                 s25:['📦⚽', '#dff1ff'], s26:['🐻📦', '#ffe9ec'], s27:['🍎🍌🍎', '#fff0d8'], s28:['🥁🔔', '#e2e8ff'],
                 s29:['🔴🔵', '#e9f7ee'], s30:['⚖️💧', '#e6f2ff']};
-for(const k in L3_ART){
+function fallbackArt(ART){
+for(const k in ART){
   if(IMG[k]) continue;
   try{
     const c = document.createElement('canvas');
     c.width = 512; c.height = 384;
     const x = c.getContext('2d');
-    x.fillStyle = L3_ART[k][1]; x.fillRect(0, 0, 512, 384);
+    x.fillStyle = ART[k][1]; x.fillRect(0, 0, 512, 384);
     x.font = '150px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    const w = x.measureText(L3_ART[k][0]).width;          /* 그림문자 셋이면 넘치므로 줄인다 */
+    const w = x.measureText(ART[k][0]).width;          /* 그림문자 셋이면 넘치므로 줄인다 */
     if(w > 450) x.font = Math.floor(150*450/w) + 'px sans-serif';
-    x.fillText(L3_ART[k][0], 256, 200);
+    x.fillText(ART[k][0], 256, 200);
     IMG[k] = c.toDataURL('image/png');
   }catch(e){}
 }
+}
+fallbackArt(L3_ART);
 const pick = a => a[Math.floor(Math.random()*a.length)];
 const rnd = (a, b) => a + Math.random()*(b - a);
 const PALETTE = ['#ff6b6b','#4a90e2','#f5b014','#3fb87f','#a77be0','#ff8f2e'];

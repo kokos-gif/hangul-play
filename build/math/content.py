@@ -4,8 +4,9 @@
 # 레벨 구조 : 지금은 LEVEL 1 (만 6세). 레벨 2(6.5~7세)는 LEVEL2_PLAN.md 의 커리큘럼대로
 #             이 파일에 FEED2/ADD2/... 를 추가하고 code.html 의 SECTORS 에 level:2 항목을 얹는다.
 
-# 앱 버전 : 1.x = 1단계, 2.x = 2단계 추가, 3.0 = 모양·규칙 탐험 추가 (2026-11-01)
-VERSION = "3.0"
+# 앱 버전 : 1.x = 1단계, 2.x = 2단계 추가, 3.0 = 모양·규칙 탐험 추가 (2026-11-01),
+#           3.1 = 4단계 수 감각 3과정 추가 (2026-11-08)
+VERSION = "3.1"
 
 # ── 한국어 수사 ──
 NATIVE = ["하나","둘","셋","넷","다섯","여섯","일곱","여덟","아홉","열",
@@ -272,6 +273,133 @@ L3 = {
     "redo": "아까 놀이를 한 번 더 해 보자!",
 }
 
+# ── 레벨 4 : 수 감각 (PLAN.md 레벨 4) ──
+INTRO4 = [
+    "주사위를 굴려서 숫자길을 따라가 보자!",
+    "줄 위에서 수가 어디쯤 있는지 찾아보자!",
+    "이야기를 듣고 물건으로 만들어 보면서 풀어 보자!",
+]
+HOME4 = [
+    "종이에 1부터 10까지 칸을 한 줄로 그리고, 주사위를 굴려 말을 옮기며 칸의 수를 함께 말해 보세요.",
+    "줄넘기 줄 양 끝을 0과 10이라고 하고, '5는 어디쯤일까?' 하며 인형을 놓아 보세요.",
+    "간식을 나눌 때 '몇 개 더 있으면 다섯 개가 될까?' 하고 묻고, 직접 놓아 보며 세게 하세요.",
+]
+HOMES = HOME3 + HOME4          # 앱의 home 번호는 이 목록 기준 (3단계 0~9, 4단계 10~12)
+
+# 31 숫자길 보드게임 (Siegler & Ramani 2008) : 판 크기, 출발 칸, 주사위 눈, 도착 칸 미리 맞히기, 토끼와 번갈아
+BOARD = [
+    dict(n=10, start=0,  die=[1, 2]),
+    dict(n=10, start=0,  die=[1, 2, 3]),
+    dict(n=10, start=3,  die=[1, 2, 3], pred=True),
+    dict(n=10, start=5,  die=[1, 2],    pred=True),
+    dict(n=20, start=8,  die=[1, 2, 3]),
+    dict(n=20, start=11, die=[2, 3],    pred=True),
+    dict(n=20, start=4,  die=[1, 2, 3], race=True),
+    dict(n=20, start=9,  die=[1, 2, 3], race=True, pred=True),
+]
+BOARD_EASY = dict(n=10, start=0, die=[1, 2])
+
+# 32 수직선 어디쯤? (Siegler & Booth 2004) : t 후보 중 하나를 고른다. mid=한가운데 눈금을 처음부터 보여 줌, flag=거꾸로
+LINE = [
+    dict(max=10, t=[5]),
+    dict(max=10, t=[1, 9]),
+    dict(max=10, t=[3, 7], mid=True),
+    dict(max=10, t=[8, 2, 6, 4]),
+    dict(max=20, t=[10]),
+    dict(max=20, t=[15, 5], mid=True),
+    dict(max=20, t=[13, 17, 6, 4]),
+    dict(max=20, t=[15, 5, 18], flag=True),
+]
+LINE_EASY = dict(max=10, t=[2, 3, 4, 6, 7, 8], ticks=True)
+
+# 33 이야기 문제 여러 모양 (CGI, 1.OA.1) : 이야기대로 물건을 만들어 본 뒤 답한다. eq 의 ▢ 가 답 자리.
+#   add=바뀐 양 모름(더하기)  sep=바뀐 양 모름(빼기)  cmp=비교(차이 모름)  part=부분 모름  start=처음 모름
+STORY4 = [
+    dict(t="add", item="🍎", start=3, total=5, ans=2, eq="3 + ▢ = 5",
+         text="나무에 사과가 세 개 있었어요. 사과가 더 열려서 모두 다섯 개가 됐어요.",
+         do="사과 상자를 눌러서 다섯 개를 만들어 봐!", q="사과가 몇 개 더 열렸을까?",
+         fact="셋에서 둘을 더하면 다섯! 두 개가 더 열렸어!"),
+    dict(t="sep", item="🍪", start=7, left=4, ans=3, eq="7 − ▢ = 4",
+         text="쿠키가 일곱 개 있었어요. 곰이 몇 개를 먹었더니 네 개가 남았어요.",
+         do="쿠키를 눌러서 먹어 봐! 네 개가 남을 때까지!", q="곰은 쿠키를 몇 개 먹었을까?",
+         fact="일곱에서 셋을 빼면 넷! 세 개를 먹었어!"),
+    dict(t="cmp", item="🍬", big=5, small=3, who=["🐻", "🐰"], ans=2, eq="5 − 3 = ▢",
+         text="곰은 사탕이 다섯 개, 토끼는 사탕이 세 개 있어요.",
+         do="짝이 없는 곰의 사탕을 눌러 봐!", q="곰이 토끼보다 사탕이 몇 개 더 많을까?",
+         fact="짝을 지으면 두 개가 남아! 곰이 두 개 더 많아!"),
+    dict(t="part", item="🌹", item2="🌻", whole=6, red=2, ans=4, eq="2 + ▢ = 6",
+         text="꽃이 여섯 송이 있어요. 빨간 꽃이 두 송이, 나머지는 노란 꽃이에요.",
+         do="물음표를 눌러서 노란 꽃을 피워 봐!", q="노란 꽃은 몇 송이일까?",
+         fact="둘과 넷을 모으면 여섯! 노란 꽃은 네 송이야!"),
+    dict(t="add", item="🐟", start=4, total=7, ans=3, eq="4 + ▢ = 7",
+         text="어항에 물고기가 네 마리 있었어요. 물고기를 더 넣었더니 모두 일곱 마리가 됐어요.",
+         do="물고기 상자를 눌러서 일곱 마리를 만들어 봐!", q="물고기를 몇 마리 더 넣었을까?",
+         fact="넷에서 셋을 더하면 일곱! 세 마리를 더 넣었어!"),
+    dict(t="cmp", item="🍓", big=7, small=4, who=["🔴", "🔵"], ans=3, eq="7 − 4 = ▢",
+         text="빨간 접시에 딸기가 일곱 개, 파란 접시에 딸기가 네 개 있어요.",
+         do="짝이 없는 딸기를 눌러 봐!", q="빨간 접시에 딸기가 몇 개 더 많을까?",
+         fact="짝을 지으면 세 개가 남아! 세 개 더 많아!"),
+    dict(t="sep", item="🎈", start=8, left=5, ans=3, eq="8 − ▢ = 5",
+         text="풍선이 여덟 개 있었어요. 몇 개가 펑 터져서 다섯 개가 남았어요.",
+         do="풍선을 눌러서 터뜨려 봐! 다섯 개가 남을 때까지!", q="풍선이 몇 개 터졌을까?",
+         fact="여덟에서 셋을 빼면 다섯! 세 개가 터졌어!"),
+    dict(t="start", item="🔵", total=6, added=2, ans=4, eq="▢ + 2 = 6",
+         text="주머니에 구슬이 몇 개 있었어요. 두 개를 더 넣었더니 모두 여섯 개가 됐어요.",
+         do="새로 넣은 반짝이는 구슬 두 개를 눌러서 꺼내 봐!", q="처음 주머니에는 구슬이 몇 개 있었을까?",
+         fact="여섯에서 넣은 둘을 빼면 넷! 처음엔 네 개였어!"),
+]
+# 두 번 틀린 판은 같은 유형의 작은 수 문제로 다시 낸다
+STORY4_EASY = {
+    "add": dict(t="add", item="⭐", start=2, total=4, ans=2, eq="2 + ▢ = 4",
+                text="별이 두 개 있었어요. 별이 더 떠서 모두 네 개가 됐어요.",
+                do="별 상자를 눌러서 네 개를 만들어 봐!", q="별이 몇 개 더 떴을까?",
+                fact="둘에서 둘을 더하면 넷! 두 개가 더 떴어!"),
+    "sep": dict(t="sep", item="🍬", start=5, left=3, ans=2, eq="5 − ▢ = 3",
+                text="사탕이 다섯 개 있었어요. 몇 개를 먹었더니 세 개가 남았어요.",
+                do="사탕을 눌러서 먹어 봐! 세 개가 남을 때까지!", q="사탕을 몇 개 먹었을까?",
+                fact="다섯에서 둘을 빼면 셋! 두 개를 먹었어!"),
+    "cmp": dict(t="cmp", item="🍎", big=4, small=2, who=["🐻", "🐰"], ans=2, eq="4 − 2 = ▢",
+                text="곰은 사과가 네 개, 토끼는 사과가 두 개 있어요.",
+                do="짝이 없는 곰의 사과를 눌러 봐!", q="곰이 토끼보다 사과가 몇 개 더 많을까?",
+                fact="짝을 지으면 두 개가 남아! 곰이 두 개 더 많아!"),
+    "part": dict(t="part", item="🌹", item2="🌻", whole=4, red=1, ans=3, eq="1 + ▢ = 4",
+                 text="꽃이 네 송이 있어요. 빨간 꽃이 한 송이, 나머지는 노란 꽃이에요.",
+                 do="물음표를 눌러서 노란 꽃을 피워 봐!", q="노란 꽃은 몇 송이일까?",
+                 fact="하나와 셋을 모으면 넷! 노란 꽃은 세 송이야!"),
+    "start": dict(t="start", item="🔵", total=3, added=1, ans=2, eq="▢ + 1 = 3",
+                  text="주머니에 구슬이 몇 개 있었어요. 한 개를 더 넣었더니 모두 세 개가 됐어요.",
+                  do="새로 넣은 반짝이는 구슬을 눌러서 꺼내 봐!", q="처음 주머니에는 구슬이 몇 개 있었을까?",
+                  fact="셋에서 넣은 하나를 빼면 둘! 처음엔 두 개였어!"),
+}
+
+L4 = {
+    # 31 숫자길
+    "roll": "주사위를 눌러 굴려 봐!",
+    "go": {1: "한 칸 가자!", 2: "두 칸 가자!", 3: "세 칸 가자!"},
+    "step": "다음 칸을 하나씩 눌러 봐!",
+    "oneByOne": "한 칸씩 차례로 가야 해!",
+    "startHere": "여기서 출발해!",
+    "predQ": "어느 칸에 도착할까? 먼저 맞혀 봐!",
+    "predOk": "맞혀 봤어! 정말 거기 도착하는지 가 보자!",
+    "goal": "끝까지 왔어! 오른쪽으로 갈수록 수가 커져!",
+    "race": "토끼랑 번갈아 가 보자!",
+    "rabbit": "이번엔 토끼 차례!",
+    "raceQ": "누가 더 큰 수에 있을까?",
+    "raceFact": "더 멀리 간 쪽이 더 큰 수야!",
+    # 32 수직선
+    "lineQ": "이 수는 줄 어디쯤 있을까? 눌러 봐!",
+    "left": "조금 더 왼쪽이야!",
+    "right": "조금 더 오른쪽이야!",
+    "mid": {10: "다섯은 영과 열의 한가운데야!", 20: "열은 영과 스물의 한가운데야!"},
+    "midHint": "한가운데를 보고 생각해 봐!",
+    "flagQ": "깃발은 어느 수에 꽂혀 있을까?",
+    "lineFact": "오른쪽으로 갈수록 수가 커지고, 한 칸 한 칸이 똑같이 떨어져 있어!",
+    # 33 이야기 문제
+    "pairWrong": "짝이 있는 건 빼고, 짝이 없는 것만 눌러 봐!",
+    "startWrong": "반짝이는 구슬만 꺼내 봐!",
+    "allDone": "세 가지 놀이를 모두 다 했어요! 정말 대단해요!",
+}
+
 def _flat(v):
     if isinstance(v, dict):
         for x in v.values(): yield from _flat(x)
@@ -351,14 +479,21 @@ def utterances():
     # ── 레벨 3 ──
     for t in INTRO3: add(t)
     for t in _flat(L3): add(t)
+    # ── 레벨 4 ──
+    for t in INTRO4: add(t)
+    for t in _flat(L4): add(t)
+    for r in STORY4 + list(STORY4_EASY.values()):
+        for k in ("text", "do", "q", "fact"): add(r[k])
     return want
 
 # ── 앱에 주입할 데이터 블록 (build_math.py 가 JSON 으로 심는다) ──
 def data():
-    return dict(version=VERSION, level=3, native=NATIVE, sino=SINO, digit=DIGIT, answer=ANSWER,
+    return dict(version=VERSION, level=4, native=NATIVE, sino=SINO, digit=DIGIT, answer=ANSWER,
                 feed=FEED, add=ADD, sub=SUB,
                 split=SPLIT, splitRounds=SPLIT_ROUNDS, splitThemes=SPLIT_THEMES, ten=TEN,
-                intro=INTRO + INTRO2 + INTRO3, home3=HOME3, l3=L3, praise=PRAISE, retry=RETRY, phrase=PHRASE,
+                intro=INTRO + INTRO2 + INTRO3 + INTRO4, home3=HOMES, l3=L3, l4=L4,
+                board=BOARD, boardEasy=BOARD_EASY, line=LINE, lineEasy=LINE_EASY,
+                story4=STORY4, story4Easy=STORY4_EASY, praise=PRAISE, retry=RETRY, phrase=PHRASE,
                 teen=TEEN, tensWord=TENS_WORD, skip=SKIP,
                 oddRounds=ODD_ROUNDS, oddFact=ODD_FACT, oddQ=ODD_Q, oddA=ODD_A, oddB=ODD_B,
                 carry=CARRY, borrow=BORROW, triple=TRIPLE,

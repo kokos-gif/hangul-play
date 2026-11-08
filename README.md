@@ -7,8 +7,9 @@
 - `english.html` — 영어 v0.1 검토판 : ABC 26자 · 기초 글자 소리 · 그림 단어 16개 · 따라 쓰기 ·
   초단문 10개 · 6장 영어동화 2편. 한국 6~7세의 정규 영어 이전 놀이형 입문 수준이다.
   설계 = `build/english/PLAN.md`, 빌드 = `build/english/build_english.py`.
-- `math.html` — 수학 v3.0 : 1단계 10과정 + 2단계 10과정 + 🔷 모양·규칙 10과정, 총 30과정.
+- `math.html` — 수학 v3.1 : 1단계 10과정 + 2단계 10과정 + 🔷 모양·규칙 10과정 + 🎲 수 감각 3과정, 총 33과정.
   모양·규칙(만 5~6세)은 도형·위치·입체·모양 퍼즐·무늬·분류·무게·들이를 끌어 놓기로 익힌다(CCSS K.G·K.MD, 학습궤적).
+  수 감각은 일자 숫자길 보드게임(Siegler & Ramani)·수직선 어림(Siegler & Booth)·여러 모양의 이야기 문제(CGI, 1.OA.1)다.
   직산·세기·비교·가르기·10보수부터 십과 낱개·뛰어 세기·홀짝·시계·길이·숫자표까지 익힌다.
   CCSS 유치원~초1 표준 대조 완료. 빌드와 문제 설계 = `build/math/` (`build_math.py`, `PLAN.md` 참조).
   음성 검수 : `python review_tts.py` → check_tts.html 열어 듣고 → redo.txt 저장 → `python tts_math.py redo.txt` → 재빌드.
@@ -44,6 +45,7 @@
   보호자 버튼을 2초 누르면 앱별 진행·과정별 완료·끝낸 과정의 '집에서 해 보기'를 본다(기록은 태블릿 안에만 있다).
 - `python build/collect.py` → `완성본/<날짜>/` : 앱을 `수학_v3.0.html`처럼 버전 붙은 이름으로 모으고,
   그 이름으로 연결된 `시작.html`과 `목록.md`(SHA-256)를 만든다. 태블릿에는 이 폴더를 통째로 넣는다.
+- `python build/collect.py --class CLASS_V2` → `CLASS_V2/` : 최근 작업한 앱(수학·AI·과학 6분야)만 같은 방식으로 모은다.
 - 앱 목록은 `build/launcher/apps.py` 한 곳에서 관리한다.
 
 ## 음성 — Supertonic 3 완전 로컬 모드

@@ -1,0 +1,79 @@
+/* ══ 레벨 4 : 수 감각 (numsense.js 와 짝) — build_math.py 가 shapes.css 뒤에 이어 붙인다 ══ */
+#stage.wide #spane{display:none}
+
+/* 31 숫자길 : 칸 너비(--cw)는 판 크기에 맞춰 엔진이 정한다. 한 줄 그대로(일자판) */
+.bboard{display:flex;gap:calc(.35*var(--u));padding:calc(4.4*var(--u)) 0}
+.bcell{position:relative;width:var(--cw);height:var(--cw);min-width:var(--cw);border-radius:calc(.9*var(--u));
+  background:#fff;box-shadow:0 calc(.4*var(--u)) 0 #e8b95e;display:flex;align-items:center;justify-content:center;
+  font-size:calc(var(--cw)*.42);font-weight:900;color:#7a4a12}
+.bcell.bhome{background:#ffe7b8;box-shadow:none;font-size:calc(var(--cw)*.5)}
+.bcell.past{background:#fff3c4}
+.bcell.hintc{animation:pulse .8s infinite;background:#ffd35e}
+.btok{position:absolute;left:50%;transform:translateX(-50%);font-size:calc(3.4*var(--u));line-height:1;pointer-events:none;
+  transition:left .2s}
+.btok.me{top:calc(-4*var(--u))}
+.btok.rb{bottom:calc(-4.2*var(--u))}
+.bctl{display:flex;flex-direction:column;align-items:center;gap:calc(1.6*var(--u));min-height:calc(14*var(--u))}
+.bdie{position:relative;width:calc(11*var(--u));height:calc(11*var(--u));border-radius:calc(2*var(--u));background:#fff;
+  box-shadow:0 calc(.6*var(--u)) 0 #e8b95e}
+.bdie.ask{animation:pulse 1.2s infinite}
+.ddot{position:absolute;width:calc(2.2*var(--u));height:calc(2.2*var(--u));margin:calc(-1.1*var(--u)) 0 0 calc(-1.1*var(--u));
+  border-radius:50%;background:#c0392b}
+.dicon{font-size:calc(7*var(--u));line-height:calc(11*var(--u))}
+.bwho{font-size:calc(6*var(--u));padding:calc(.6*var(--u)) calc(3*var(--u))}
+
+/* 32 수직선 */
+.lcard{min-width:calc(13*var(--u));padding:calc(.6*var(--u)) calc(2*var(--u));border-radius:calc(2*var(--u));background:#fff;
+  box-shadow:0 calc(.5*var(--u)) 0 #e8b95e;text-align:center;font-size:calc(8*var(--u));font-weight:900;color:#c0392b}
+.lcard.q{color:#b39a70}
+.lbox{width:calc(86*var(--u));height:calc(18*var(--u));position:relative;cursor:pointer;touch-action:none}
+.lbar{position:absolute;left:calc(3*var(--u));right:calc(3*var(--u));top:50%;height:calc(.9*var(--u));
+  margin-top:calc(-.45*var(--u));background:#7a4a12;border-radius:calc(.45*var(--u))}
+.lend{position:absolute;top:calc(-2.6*var(--u));width:calc(.9*var(--u));height:calc(6*var(--u));background:#7a4a12;border-radius:calc(.3*var(--u))}
+.lend.l{left:calc(-.45*var(--u))}
+.lend.r{right:calc(-.45*var(--u))}
+.lend b{position:absolute;top:calc(6.6*var(--u));left:50%;transform:translateX(-50%);
+  font-size:calc(3.4*var(--u));font-weight:900;color:#7a4a12}
+.ltick{position:absolute;top:calc(-1.4*var(--u));width:calc(.4*var(--u));height:calc(3.6*var(--u));margin-left:calc(-.2*var(--u));
+  background:#b38a5a;pointer-events:none}
+.ltick b{position:absolute;top:calc(4.2*var(--u));left:50%;transform:translateX(-50%);font-size:calc(1.9*var(--u));color:#8a6a3a}
+.ltick.faint{background:#d9c6a6}
+.ltick.mid{background:#3f86e0;height:calc(5*var(--u));top:calc(-2.1*var(--u));animation:pulse 1.6s 2}
+.ltick.mid b{color:#3f86e0;font-size:calc(2.6*var(--u));font-weight:900;top:calc(5.6*var(--u))}
+.ltick.hit{background:#c0392b}
+.ltick.hit b{color:#c0392b;font-size:calc(2.8*var(--u));font-weight:900}
+.lflag{position:absolute;bottom:calc(.4*var(--u));font-size:calc(5*var(--u));line-height:1;margin-left:calc(-.9*var(--u));
+  pointer-events:none;transition:left .4s}
+.lflag.old{opacity:.25;font-size:calc(3.4*var(--u));margin-left:calc(-.6*var(--u))}
+
+/* 33 이야기 문제 */
+.sarea{display:flex;flex-direction:column;align-items:center;gap:calc(1.4*var(--u))}
+.sarea.side{flex-direction:row}
+.sbox{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(.6*var(--u));max-width:calc(54*var(--u));min-height:calc(8*var(--u));
+  padding:calc(1.2*var(--u));background:#fff;border-radius:calc(2*var(--u));box-shadow:0 calc(.4*var(--u)) calc(1*var(--u)) rgba(120,80,20,.12)}
+.sbox.bag{background:#f3e3c8;max-width:calc(36*var(--u))}
+.sbox.out{background:#eef6ff;min-width:calc(14*var(--u));max-width:calc(16*var(--u))}
+.sitem{font-size:calc(4.8*var(--u));line-height:1.1;transition:opacity .3s,transform .2s;display:inline-block}
+.sitem.tap{cursor:pointer}
+.sitem.pop{animation:popin .35s}
+.sitem.gone{opacity:.25;transform:scale(.8)}
+.sitem.spark{border-radius:50%;box-shadow:0 0 0 calc(.4*var(--u)) #ffd35e,0 0 calc(1.6*var(--u)) #ffc23c;animation:pulse 1.2s infinite}
+.sitem.qm{opacity:.75}
+.sarea.asking .sitem.new{border-radius:calc(1*var(--u));background:#fff1b8;box-shadow:0 0 0 calc(.35*var(--u)) #ffc23c}
+.sarea.asking .sitem.gone.new{opacity:.55}
+.ssrc{position:relative;width:calc(11*var(--u));height:calc(11*var(--u));border-radius:calc(2*var(--u));background:#ffe7b8;
+  box-shadow:0 calc(.6*var(--u)) 0 #e8b95e;font-size:calc(6*var(--u))}
+.ssrc b{position:absolute;right:calc(-1*var(--u));top:calc(-1*var(--u));font-size:calc(3.2*var(--u))}
+.ssrc.off{opacity:.35}
+.cgrid{display:flex;gap:calc(.5*var(--u));padding:calc(1.2*var(--u));background:#fff;border-radius:calc(2*var(--u))}
+.ccol{display:flex;flex-direction:column;align-items:center;border-radius:calc(1.2*var(--u));padding:calc(.3*var(--u))}
+.ccol.paired{background:#f7efe0}
+.clab{font-size:calc(4.4*var(--u));line-height:1.15}
+.clink{height:calc(2.6*var(--u));border-left:calc(.45*var(--u)) dashed transparent}
+.ccol.paired .clink{border-left-color:#c8a46a}
+.ccol .sitem{width:calc(5.6*var(--u));text-align:center}
+.ccol .sitem.empty{height:calc(5.3*var(--u))}
+.ccol .sitem.new{background:#fff1b8;border-radius:calc(1*var(--u));box-shadow:0 0 0 calc(.35*var(--u)) #ffc23c}
+.sbottom{display:flex;flex-direction:column;align-items:center;gap:calc(1.2*var(--u));min-height:calc(13*var(--u))}
+.seqn{font-size:calc(6*var(--u));font-weight:900;color:#5a4020;letter-spacing:calc(.3*var(--u))}
+.seqn b{display:inline-block;color:#c0392b;background:#fff1b8;border-radius:calc(1*var(--u));padding:0 calc(1*var(--u))}
