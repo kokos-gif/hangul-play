@@ -89,7 +89,7 @@ run_subject_validator("코딩", BUILD / "coding" / "validate_coding.py")
 POST_EMOJI5 = set("🟡🟢🟥🟦🟫🤏🥵🦮🦺🧊🧩🧪🧭🧱🧸🧼🧽🪆🪑🪞🪟🪨🪵🪽🫥🫧"
                   "🧲🧈🧂🧁🧃🧴🧶🧵🧹🧯🦷🦠🦚🦜🦘🦢🪣🪙🦴🥽🧻🧺🦩🦥🦦🦨🪱🪲🪳🪴🫐🫑")  # 이모지 11 이후
 emoji_sources = [
-    *BUILD.glob("*/content.py"), *BUILD.glob("*/engines.js"), BUILD / "math" / "numsense.js",
+    *BUILD.glob("*/content.py"), *BUILD.glob("*/engines.js"), BUILD / "math" / "numsense.js", BUILD / "mind" / "mind.js",
     *BUILD.glob("*/build_*.py"), BUILD / "math" / "code.html",
     *BUILD.glob("science3/*/content.py"), BUILD / "science3" / "common.js", BUILD / "ai" / "teach.js",
 ]
@@ -484,9 +484,26 @@ for content_path in sorted((BUILD / "science3").glob("*/content.py")):
     sci3_done.append(f"{key} {len(mod.utterances())}발화")
 
 # 통합 시작 화면 : 앱 목록이 읽히고, 기록을 남기는 앱은 과정 key 가 겹치지 않는지(공용 기록 키 공유 앱 포함)
+# 마음과 생활 v1.0 : 4과정 × 8판, 엔진 등록, 정답 번호 범위, 보기마다 읽어 줄 이름
+mind = load("mind_content_validate", BUILD / "mind" / "content.py")
+mind_js = (BUILD / "mind" / "mind.js").read_text(encoding="utf-8")
+check(len(mind.SECTORS) == 4 and all(len(s["rounds"]) == 8 and s["home"] and s["seq"] for s in mind.SECTORS),
+      "마음과 생활은 4과정 × 8판이고 과정마다 집에서 해 보기가 있어야 합니다.")
+for s in mind.SECTORS:
+    for r in s["rounds"]:
+        check(f"ENGINES.{r['eng']} = function" in mind_js, f"마음과 생활 엔진이 없습니다: {r['eng']}")
+        if "opts" in r:
+            check(r["a"] and all(0 <= i < len(r["opts"]) for i in r["a"]) and all(len(o) == 2 and o[1] for o in r["opts"]),
+                  f"마음과 생활 보기·정답 번호 오류: {r['q']}")
+            check(len(r["a"]) < len(r["opts"]) or not r["multi"], f"마음과 생활 '모두 고르기'에 틀린 보기가 없습니다: {r['q']}")
+            check(all(int(k) not in r["a"] for k in r["why"]), f"마음과 생활 정답에 '틀린 까닭'이 붙었습니다: {r['q']}")
+        if r["eng"] == "gonogo":
+            check(set(r["go"]).isdisjoint(r["nogo"]) and r["ms"] >= 900, f"마음과 생활 누르기·참기 설정 오류: {r['q']}")
+check(len(mind.utterances()) == len(set(mind.utterances())), "마음과 생활 발화가 중복되었습니다.")
+check("http" not in mind_js, "마음과 생활 엔진에 외부 주소가 있습니다.")
 launcher = load("launcher_apps_validate", BUILD / "launcher" / "apps.py")
 launcher_apps = launcher.apps()
-check(len(launcher_apps) >= 13, f"시작 화면 앱이 모자랍니다: {len(launcher_apps)}개")
+check(len(launcher_apps) >= 14, f"시작 화면 앱이 모자랍니다: {len(launcher_apps)}개")
 by_store = collections.defaultdict(list)
 for app in launcher_apps:
     if app["store"]:

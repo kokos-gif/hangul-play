@@ -147,7 +147,7 @@ Clements·Sarama [학습궤적 연구](https://www.child-encyclopedia.com/pdf/ex
 - Clements & Sarama 학습궤적 연령표(발표 자료): https://oldsite.earlychildhoodwebinars.com/wp-content/uploads/2016/06/Building-Blocks-Learning-Trajectories-LTs-Keynote-6.key.pdf · https://learningtrajectories.org
 - 도형 합치기 학습궤적 효과 연구: https://files.eric.ed.gov/fulltext/ED594902.pdf
 
-## 레벨 4 — 수 감각 (v3.1, 2026-11-08)
+## 레벨 4 — 수 감각 (✅ v3.1 제작 완료, 2026-11-08 · 새 발화 76개 음성은 나중에)
 
 ### 왜 넣나
 1·2단계는 **세기·연산 절차**가 중심이다. 미국 연구가 만 5~6세에 따로 강조하는 두 가지가 빠져 있다.

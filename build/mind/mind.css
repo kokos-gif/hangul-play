@@ -1,0 +1,47 @@
+/* ══ 마음과 생활 (mind.js 와 짝) — 과학 셸 style.css · science3/common.css 뒤에 붙는다 ══ */
+/* 보기 고르기 : 읽어 주는 보기에 불이 들어온다 */
+.mopts .scard{min-width:calc(14*var(--u));padding:calc(1*var(--u)) calc(1.4*var(--u))}
+.mopts .scard .sem{font-size:calc(6.4*var(--u))}
+.mopts .scard small{font-size:calc(1.9*var(--u));white-space:normal;text-align:center;max-width:calc(16*var(--u))}
+.mopts .scard.reading{box-shadow:0 0 0 calc(.5*var(--u)) #ff8fb1;transform:translateY(calc(-.5*var(--u)));transition:transform .15s}
+
+/* 그림 이야기 */
+.tstage{display:flex;align-items:flex-end;gap:calc(2.4*var(--u));min-height:calc(20*var(--u));padding:calc(1.4*var(--u)) calc(2.4*var(--u));
+  background:#fff;border-radius:calc(2*var(--u));box-shadow:0 calc(.4*var(--u)) calc(1*var(--u)) rgba(120,80,20,.12)}
+.tstage.pop{animation:s3pulse .45s}
+.tdoor{display:flex;flex-direction:column;align-items:center;min-width:calc(9*var(--u));padding:calc(.6*var(--u));
+  background:#f3ead8;border-radius:calc(1.2*var(--u))}
+.tdi{font-size:calc(6*var(--u));line-height:1}
+.tch.away{font-size:calc(3.6*var(--u));opacity:.8}
+.tmain{display:flex;align-items:flex-end;gap:calc(2.4*var(--u))}
+.tchars{display:flex;gap:calc(1*var(--u))}
+.tch{font-size:calc(7*var(--u));line-height:1}
+.tprops{display:flex;gap:calc(1*var(--u))}
+.tp{font-size:calc(5.4*var(--u));line-height:1}
+.tconts{display:flex;gap:calc(2*var(--u))}
+.tcont{position:relative;display:flex;flex-direction:column;align-items:center}
+.tce{font-size:calc(7.4*var(--u));line-height:1}
+.tin{position:absolute;right:calc(-1.2*var(--u));top:calc(-1.4*var(--u));min-width:calc(4*var(--u));min-height:calc(4*var(--u));
+  font-size:calc(3.2*var(--u));line-height:calc(4*var(--u));text-align:center;border-radius:50%}
+.tin:not(:empty){background:#fff6d0;box-shadow:0 0 0 calc(.25*var(--u)) #f5c542}
+
+/* 누르기·참기 · 반대로 누르기 */
+.glegend{display:flex;gap:calc(3*var(--u))}
+.gl{display:flex;align-items:center;gap:calc(.6*var(--u));padding:calc(.5*var(--u)) calc(1.4*var(--u));border-radius:calc(1.4*var(--u));
+  font-size:calc(4*var(--u));line-height:1}
+.gl b{font-size:calc(3.4*var(--u))}
+.gl.go{background:#e3f6e8}
+.gl.no{background:#ffe6e6}
+.gpad{width:calc(24*var(--u));height:calc(24*var(--u));border-radius:calc(3*var(--u));background:#fff;
+  box-shadow:0 calc(.6*var(--u)) 0 #e3c8a0;font-size:calc(14*var(--u));line-height:calc(24*var(--u));text-align:center;
+  touch-action:none;transition:background .12s}
+.gpad.show{animation:popin .2s}
+.gpad.hit{background:#dff5e4}
+.gpad.oops{background:#ffe1e1;animation:shake .3s}
+.gpad.held{background:#e8f0ff}
+.gpad.dn{width:calc(20*var(--u));height:calc(20*var(--u));line-height:calc(20*var(--u));font-size:calc(12*var(--u))}
+.dnbtns{display:flex;gap:calc(4*var(--u))}
+.dnbtn{width:calc(15*var(--u));height:calc(15*var(--u));border-radius:calc(2.4*var(--u));background:#fff;
+  box-shadow:0 calc(.6*var(--u)) 0 #e3c8a0;font-size:calc(9*var(--u));line-height:1;touch-action:none}
+.dnbtn.hit{background:#dff5e4}
+.dnbtn.oops{background:#ffe1e1;animation:shake .3s}

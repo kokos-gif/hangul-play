@@ -69,4 +69,7 @@ def apps():
         dict(file="coding.html", name="코딩 놀이터", emoji="🔷", group="생각하기", version=None, store="scienceDone",
              sectors=shell_sectors(load("launcher_coding", BUILD / "coding" / "content.py"))),
     ]
+    mind = load("launcher_mind", BUILD / "mind" / "content.py")
+    out.append(dict(file="mind.html", name=mind.TITLE, emoji=mind.EMOJI, group="마음", version=mind.VERSION,
+                    store=f"{mind.KEY}_", sectors=shell_sectors(mind)))
     return out

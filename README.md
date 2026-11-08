@@ -38,6 +38,10 @@
   계획·긴 길·무늬 반복·조건·여러 신호·기억 상자·다른 길·협력·시험·작품 만들기로 확장한다.
   기존 6~7세용 고급 과정은 `coding_v2.html`과 `build/coding/content_v2.py`로 보존한다.
   연구 근거와 설계 = `build/coding/PLAN.md`, 빌드 = `build/coding/build_coding.py`.
+- `mind.html` — 마음과 생활 v1.0 : 만 5~6세 사회정서 학습(CASEL) 4과정 32판.
+  내 마음 이름 붙이기(PATHS·Denham), 멈추고 생각하기(Go/No-Go·낮-밤 과제), 친구는 어디를 찾을까?(Wellman & Liu 마음 이론 척도),
+  다툼을 푸는 여러 방법(ICPS). 과학 셸 위에 `build/mind/mind.js` 엔진. 설계 = `build/mind/PLAN.md`, 빌드 = `build/mind/build_mind.py`.
+  음성(`voice_mind.json`)은 아직 없다 — 지금은 소리 없이 동작한다.
 
 ## 통합 시작 화면과 완성본
 

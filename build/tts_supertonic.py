@@ -36,6 +36,7 @@ SUBJECTS = {
     "coding": ("코딩", BUILD / "coding" / "content.py", "voice_coding.json"),
     "ai_v2": ("AI v2.0", BUILD / "ai" / "content_v2.py", "voice_ai_v2.json"),
     "coding_v2": ("코딩 v2.0", BUILD / "coding" / "content_v2.py", "voice_coding_v2.json"),
+    "mind": ("마음과 생활", BUILD / "mind" / "content.py", "voice_mind.json"),
 }
 # 과학 v3.0 분야별 앱 : sci3_<분야> (build/science3/<분야>/content.py 가 있는 것만)
 for _c in sorted((BUILD / "science3").glob("*/content.py")):
