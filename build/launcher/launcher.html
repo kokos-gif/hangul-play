@@ -46,6 +46,13 @@ button{font-family:inherit;border:none;cursor:pointer;background:none;color:inhe
 .note{font-size:calc(1.6*var(--u));color:#9a7a4a;line-height:1.5;margin-top:calc(.8*var(--u))}
 .home{font-size:calc(1.8*var(--u));line-height:1.55;padding:calc(.6*var(--u)) 0;border-bottom:1px dashed #eadcc4}
 .home small{color:#b39a70}
+/* 한 파일 모드 : 앱을 화면 전체 틀(iframe)로 연다. 🏠 는 1초 누르면 시작 화면으로 */
+#appFrame{position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:40;background:#fff}
+#homeBtn{display:none;position:fixed;left:calc(1*var(--u));bottom:calc(1*var(--u));z-index:45;width:calc(6.4*var(--u));height:calc(6.4*var(--u));
+  border-radius:50%;overflow:hidden;background:rgba(255,255,255,.7);box-shadow:0 calc(.3*var(--u)) calc(.8*var(--u)) rgba(0,0,0,.2);font-size:calc(3.2*var(--u))}
+#homeBtn.show{display:block}
+#homeBtn i{position:absolute;left:0;bottom:0;width:100%;height:0;background:#ffd35e}
+#homeBtn span{position:relative}
 </style>
 </head>
 <body>
@@ -54,6 +61,7 @@ button{font-family:inherit;border:none;cursor:pointer;background:none;color:inhe
   <button id="parentBtn" aria-label="보호자 화면 (2초 동안 누르기)"><i></i><span>👪 보호자 · 2초 누르기</span></button>
 </div>
 <div id="grid"></div>
+<button id="homeBtn" aria-label="처음 화면으로 (1초 누르기)"><i></i><span>🏠</span></button>
 
 <div id="parent" role="dialog" aria-label="보호자 기록">
   <div id="ptop"><h2>👪 우리 아이 기록</h2><button id="closeBtn">↩ 놀이 화면으로</button></div>
@@ -99,7 +107,7 @@ function renderGrid(){
     t.querySelector('.em').textContent = app.emoji;
     t.querySelector('.nm').textContent = app.name;
     t.querySelector('.st').textContent = done ? `⭐ ${done.length} / ${app.sectors.length}` : (app.version ? 'v' + app.version : '');
-    t.onclick = () => { location.href = app.href; };
+    t.onclick = () => { if(app.embed) openApp(app); else location.href = app.href; };
     g.appendChild(t);
   });
 }
@@ -157,6 +165,42 @@ function renderParent(){
 $('closeBtn').onclick = () => { $('parent').classList.remove('show'); renderGrid(); };
 /* 앱에서 뒤로 돌아오면(bfcache) 별 수를 새로 읽는다 */
 addEventListener('pageshow', renderGrid);
+
+/* ── 한 파일 모드 : 앱 HTML 이 이 파일 안 <script type="text/plain" id="app…"> 에 들어 있다.
+   같은 출처의 틀(srcdoc)로 열어서 앱이 남긴 기록을 이 화면이 그대로 읽는다. 한 번에 앱 하나만 메모리에 둔다.
+   패드의 뒤로 가기 = 시작 화면으로(history 한 칸을 앱 열 때 쌓는다). */
+let pushed = false;
+function openApp(app){
+  const src = document.getElementById(app.embed);
+  if(!src || $('appFrame')) return;
+  /* 빌드가 '</script' 를 '<\/script' 로, '<!--' 를 '<\!--' 로 바꿔 넣었다 — 되돌린다 */
+  const html = src.textContent.replace(/<\\\/(script)/gi, '</$1').replace(/<\\!--/g, '<!--');
+  const f = document.createElement('iframe');
+  f.id = 'appFrame';
+  f.setAttribute('allow', 'autoplay');
+  f.srcdoc = html;
+  document.body.appendChild(f);
+  $('homeBtn').classList.add('show');
+  try{ history.pushState({app: app.file}, ''); pushed = true; }catch(e){ pushed = false; }
+}
+function closeApp(){
+  const f = $('appFrame');
+  if(f){ f.srcdoc = ''; f.remove(); }
+  $('homeBtn').classList.remove('show');
+  renderGrid();
+}
+addEventListener('popstate', () => { if($('appFrame')) closeApp(); });
+(function(){
+  const b = $('homeBtn'), fill = b.querySelector('i');
+  let timer = null;
+  const reset = () => { clearTimeout(timer); timer = null; fill.style.transition = 'none'; fill.style.height = '0'; };
+  b.addEventListener('pointerdown', e => {
+    e.preventDefault(); reset(); void fill.offsetHeight;
+    fill.style.transition = 'height 1s linear'; fill.style.height = '100%';
+    timer = setTimeout(() => { reset(); if(pushed){ pushed = false; history.back(); } else closeApp(); }, 1000);
+  });
+  ['pointerup','pointerleave','pointercancel'].forEach(ev => b.addEventListener(ev, () => { if(timer) reset(); }));
+})();
 renderGrid();
 </script>
 </body>

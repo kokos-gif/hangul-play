@@ -8,14 +8,9 @@ import datetime, hashlib, pathlib, shutil, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "build" / "launcher"))
-from apps import apps                 # noqa: E402  앱 목록은 시작 화면과 같은 곳에서 읽는다
+from apps import apps, CLASSES        # noqa: E402  앱 목록·묶음은 시작 화면과 같은 곳에서 읽는다
 from build_launcher import render     # noqa: E402
 
-# 묶음 이름 → 넣을 앱 파일. CLASS_V2 = 미국 교육 연구 기준으로 새로 만든 앱(수학 · AI · 과학 6분야 · 마음과 생활)
-CLASSES = {
-    "CLASS_V2": ["math.html", "ai.html", "sci_basic.html", "sci_physics.html", "sci_matter.html",
-                 "sci_life.html", "sci_earth.html", "sci_eng.html", "mind.html"],
-}
 
 
 def copy_name(app):
@@ -64,6 +59,7 @@ lines += [f"| {n} | {mb:.2f} MB | `{h}` |" for n, mb, h in rows]
 (out / "목록.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 print(f"{out}  (앱 {len(rows)}개 + 시작.html)")
 # 예전 판 파일(예: 수학_v3.0.html)은 지우지 않고 알리기만 한다 — 휴지통으로 보내는 것은 사람이 정한다
-stale = sorted(f.name for f in out.glob("*.html") if f.name != "시작.html" and f.name not in names.values())
+stale = sorted(f.name for f in out.glob("*.html") if f.name != "시작.html" and not f.name.startswith("놀이통합_")
+               and f.name not in names.values())
 if stale:
     print(f"[정리 필요] 지금 목록에 없는 예전 파일 {len(stale)}개: {', '.join(stale)}")

@@ -12,6 +12,13 @@ BUILD = pathlib.Path(__file__).resolve().parent.parent
 ROOT = BUILD.parent
 
 
+# 묶음 이름 → 넣을 앱 파일. CLASS_V2 = 미국 교육 연구 기준으로 새로 만든 앱(수학 · AI · 과학 6분야 · 마음과 생활)
+CLASSES = {
+    "CLASS_V2": ["math.html", "ai.html", "sci_basic.html", "sci_physics.html", "sci_matter.html",
+                 "sci_life.html", "sci_earth.html", "sci_eng.html", "mind.html"],
+}
+
+
 def load(name, path):
     spec = importlib.util.spec_from_file_location(name, path)
     mod = importlib.util.module_from_spec(spec)

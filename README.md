@@ -49,7 +49,11 @@
   보호자 버튼을 2초 누르면 앱별 진행·과정별 완료·끝낸 과정의 '집에서 해 보기'를 본다(기록은 태블릿 안에만 있다).
 - `python build/collect.py` → `완성본/<날짜>/` : 앱을 `수학_v3.0.html`처럼 버전 붙은 이름으로 모으고,
   그 이름으로 연결된 `시작.html`과 `목록.md`(SHA-256)를 만든다. 태블릿에는 이 폴더를 통째로 넣는다.
-- `python build/collect.py --class CLASS_V2` → `CLASS_V2/` : 최근 작업한 앱(수학·AI·과학 6분야)만 같은 방식으로 모은다.
+- `python build/collect.py --class CLASS_V2` → `CLASS_V2/` : 최근 작업한 앱(수학·AI·과학 6분야·마음과 생활)만 같은 방식으로 모은다.
+- `python build/onefile.py` → `CLASS_V2/놀이통합_CLASS_V2.html` : 같은 앱들을 **파일 하나**에 넣는다(약 39MB).
+  패드에는 이 파일만 넘긴다. 시작 화면 → 타일을 누르면 같은 파일 안에서 앱이 화면 전체로 열리고,
+  패드의 뒤로 가기 또는 왼쪽 아래 🏠 1초 누르기로 돌아온다. 파일끼리 링크로 넘어가지 않으므로 기기·여는 방법에 덜 탄다.
+  묶음 목록은 `build/launcher/apps.py` 의 `CLASSES`.
 - 앱 목록은 `build/launcher/apps.py` 한 곳에서 관리한다.
 
 ## 음성 — Supertonic 3 완전 로컬 모드

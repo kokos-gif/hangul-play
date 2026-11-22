@@ -503,6 +503,11 @@ check(len(mind.utterances()) == len(set(mind.utterances())), "마음과 생활 �
 check("http" not in mind_js, "마음과 생활 엔진에 외부 주소가 있습니다.")
 launcher = load("launcher_apps_validate", BUILD / "launcher" / "apps.py")
 launcher_apps = launcher.apps()
+launcher_src = (BUILD / "launcher" / "launcher.html").read_text(encoding="utf-8")
+check("function openApp(" in launcher_src and "addEventListener('popstate'" in launcher_src,
+      "시작 화면의 한 파일 모드(앱을 파일 안에서 열고 뒤로 가기로 닫기)가 없습니다.")
+check(all(f in {a["file"] for a in launcher_apps} for files in launcher.CLASSES.values() for f in files),
+      "묶음(CLASSES)에 시작 화면 목록에 없는 앱이 있습니다.")
 check(len(launcher_apps) >= 14, f"시작 화면 앱이 모자랍니다: {len(launcher_apps)}개")
 by_store = collections.defaultdict(list)
 for app in launcher_apps:
