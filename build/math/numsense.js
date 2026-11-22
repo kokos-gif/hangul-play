@@ -54,16 +54,22 @@ ENGINES.board = function(r, easy){
     if(!i) return;
     c.onclick = () => {
       if(phase !== 'step' || G.busy || i === pos) return;
-      if(i !== pos + 1){
+      /* 1~20 판은 칸이 손가락보다 작다 : 앞쪽 칸 어디를 눌러도 한 칸만 간다(칸마다 수를 듣는 것은 그대로).
+         칸을 잘못 누른 것은 손이 미끄러진 것일 수 있어 다시 하는 판에 세지 않는다 */
+      const ok = i === pos + 1 || (B.n > 10 && i > pos);
+      if(!ok){
         cells[pos + 1].classList.add('hintc');
-        return miss3(c, L.oneByOne);
+        c.classList.remove('shk'); void c.offsetWidth; c.classList.add('shk');
+        buzz();
+        return speak(L.oneByOne);
       }
-      cells[pos + 1].classList.remove('hintc');
-      pos = i; steps--; put();
-      beep(520 + i*12, .08);
-      if(steps > 0) return speak(nativeSay(i));
+      const to = pos + 1;
+      cells[to].classList.remove('hintc');
+      pos = to; steps--; put();
+      beep(520 + to*12, .08);
+      if(steps > 0) return speak(nativeSay(to));
       phase = 'wait'; G.busy = true;
-      speak(nativeSay(i), thenL(afterMe));
+      speak(nativeSay(to), thenL(afterMe));
     };
   });
   die.onclick = () => {
@@ -172,7 +178,7 @@ ENGINES.line = function(r, easy){
     return k;
   };
   if(S.ticks) for(let v = 1; v < max; v++) tick(v, '', 'faint');
-  let midShown = !!S.mid;
+  let midShown = !!S.mid, faintShown = !!S.ticks;
   if(S.mid) tick(max/2, String(max/2), 'mid');
   const reveal = () => {
     bar.querySelectorAll('.ltick').forEach(k => k.remove());
@@ -215,7 +221,10 @@ ENGINES.line = function(r, easy){
     }
     miss3(last, v < t ? L.right : L.left);
     if(G.wrongs >= 2 && !midShown){ midShown = true; tick(max/2, String(max/2), 'mid'); }
-    if(G.wrongs >= 3) for(let k = 1; k < max; k++) if(k*2 !== max) tick(k, '', 'faint');
+    if(G.wrongs >= 3 && !faintShown){                     /* 희미한 눈금은 한 번만 그린다 */
+      faintShown = true;
+      for(let k = 1; k < max; k++) if(k*2 !== max) tick(k, '', 'faint');
+    }
   });
   bubble(L.lineQ);
   G.busy = true;

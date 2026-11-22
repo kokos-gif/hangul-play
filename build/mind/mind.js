@@ -36,7 +36,7 @@ function mChoose(box, r){
   let stopRead = () => {};
   const cards = idx.map(i => {
     const o = r.opts[i];
-    const c = sCard(o[0], o[1], 'btn');
+    const c = sCard(o[0], r.quiet ? '' : o[1], 'btn');   /* quiet : 이름표 없이 얼굴만 */
     c.onclick = () => {
       if(G.busy || c.classList.contains('good')) return;
       stopRead();
@@ -54,7 +54,8 @@ function mChoose(box, r){
   box.appendChild(row);
   bubble(r.q);
   G.busy = true;
-  speak(r.q, () => later(() => { G.busy = false; stopRead = mRead(cards, idx.map(i => r.opts[i][1])); }, 250));
+  /* 보기 이름이 곧 정답인 판(quiet)은 읽어 주지 않는다 — 읽으면 얼굴 대신 소리를 보고 고르게 된다 */
+  speak(r.q, () => later(() => { G.busy = false; if(!r.quiet) stopRead = mRead(cards, idx.map(i => r.opts[i][1])); }, 250));
 }
 
 /* ── 보기 고르기 : 얼굴·상황·방법 ── */
@@ -113,7 +114,14 @@ ENGINES.tom = function(r){
   next();
 };
 
-/* ── 누르기·참기 (Go/No-Go) : 그림이 하나씩 나온다. 놓친 것은 틀림으로 세지 않고, 참아야 할 때 누른 것만 센다 ── */
+/* 가만히 있어도 판이 끝나지 않게 : 눌러야 할 것의 절반도 못 맞히면 두 번 틀린 판처럼 끝에 느린 판으로 한 번 더 낸다.
+   놓친 것 하나하나는 꾸짖지 않는다(소리도 내지 않는다) — 판이 끝날 때 한 번만 센다. */
+function mEnough(hits, need, fact){
+  if(hits*2 < need) G.wrongs = Math.max(G.wrongs, 2);
+  sDone(fact);
+}
+
+/* ── 누르기·참기 (Go/No-Go) : 그림이 하나씩 나온다. 참아야 할 때 누른 것은 바로 알려 준다 ── */
 function mLegend(box, go, nogo){
   const lg = sEl('div', 'glegend');
   const part = (sign, list, cls) => {
@@ -142,16 +150,16 @@ ENGINES.gonogo = function(r){
       if(j > 0){ seq[j] = 'no'; seq[i] = 'go'; }
     }
   }
-  let i = -1, cur = null, tapped = false;
+  let i = -1, cur = null, tapped = false, hits = 0;
   pad.addEventListener('pointerdown', e => {
     e.preventDefault();
     if(!cur || tapped) return;
     tapped = true;
-    if(cur === 'go'){ pad.classList.add('hit'); tone(880, .1, .08, 'triangle'); }
+    if(cur === 'go'){ hits++; pad.classList.add('hit'); tone(880, .1, .08, 'triangle'); }
     else{ pad.classList.add('oops'); G.wrongs++; buzz(); }
   });
   const run = () => {
-    if(++i >= n){ cur = null; return sDone(r.fact); }
+    if(++i >= n){ cur = null; return mEnough(hits, n - nNo, r.fact); }
     cur = seq[i]; tapped = false;
     pad.className = 'gpad show';
     pad.textContent = mPick(cur === 'go' ? r.go : r.nogo);
@@ -181,12 +189,12 @@ ENGINES.daynight = function(r){
   });
   box.appendChild(row);
   const seq = shuffle(Array.from({length:n}, (_, i) => r.pairs[i % r.pairs.length]));
-  let i = -1, cur = null, step = 0;
+  let i = -1, cur = null, step = 0, hits = 0;
   btns.forEach(b => b.addEventListener('pointerdown', e => {
     e.preventDefault();
     if(!cur) return;
     const p = cur; cur = null;
-    if(b.dataset.a === p[1]){ b.classList.add('hit'); tone(880, .1, .08, 'triangle'); }
+    if(b.dataset.a === p[1]){ hits++; b.classList.add('hit'); tone(880, .1, .08, 'triangle'); }
     else{ b.classList.add('oops'); G.wrongs++; buzz(); }
     later(() => { btns.forEach(x => x.classList.remove('hit', 'oops')); nextOne(); }, 450);
   }));
@@ -195,7 +203,7 @@ ENGINES.daynight = function(r){
     later(run, 350);
   };
   const run = () => {
-    if(++i >= n) return sDone(r.fact);
+    if(++i >= n) return mEnough(hits, n, r.fact);
     cur = seq[i];
     const mine = ++step;
     pad.textContent = cur[0]; pad.className = 'gpad dn show';

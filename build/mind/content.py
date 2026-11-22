@@ -17,9 +17,10 @@ F = {"joy": ["😊", "기뻐요"], "sad": ["😢", "슬퍼요"], "mad": ["😠",
      "surp": ["😲", "놀라요"], "dis": ["😞", "실망했어요"]}
 
 
-def V(q, opts, a, fact, scene="", multi=False, why=None):
+def V(q, opts, a, fact, scene="", multi=False, why=None, quiet=False):
+    """quiet=True : 보기를 읽어 주지 않고 글씨도 숨긴다(표정 알아보기처럼 보기 이름이 곧 정답인 판)"""
     return dict(eng="vchoose", q=q, scene=scene, opts=[list(o) for o in opts], a=list(a), fact=fact,
-                multi=multi, why={str(k): v for k, v in (why or {}).items()})
+                multi=multi, why={str(k): v for k, v in (why or {}).items()}, quiet=quiet)
 
 
 def FR(say, chars=(), away=(), conts=(), props=()):
@@ -52,11 +53,11 @@ FEEL = course("feel", "내 마음 이름 붙이기", "CASEL 자기 인식",
               "그림책을 볼 때 '이 친구는 지금 어떤 마음일까?' 하고 묻고, 표정을 함께 흉내 내 보세요.",
               ["😊", "😢"], [
     V("기쁜 얼굴을 찾아 봐!", [F["joy"], F["sad"], F["mad"]], [0],
-      "입꼬리가 올라가고 눈이 웃고 있으면 기쁜 얼굴이야!"),
+      "입꼬리가 올라가고 눈이 웃고 있으면 기쁜 얼굴이야!", quiet=True),
     V("슬픈 얼굴을 찾아 봐!", [F["joy"], F["sad"], F["fear"]], [1],
-      "눈물이 나고 입꼬리가 내려가면 슬픈 얼굴이야!"),
+      "눈물이 나고 입꼬리가 내려가면 슬픈 얼굴이야!", quiet=True),
     V("화난 얼굴을 찾아 봐!", [F["surp"], F["sad"], F["mad"]], [2],
-      "눈썹이 내려오고 얼굴이 빨개지면 화난 얼굴이야!"),
+      "눈썹이 내려오고 얼굴이 빨개지면 화난 얼굴이야!", quiet=True),
     V("생일에 선물을 받았어요. 어떤 마음일까?", [F["joy"], F["sad"], F["mad"]], [0],
       "좋은 일이 생기면 기쁜 마음이 들어!", scene="🎂🎁"),
     V("아끼던 풍선이 하늘로 날아가 버렸어요. 어떤 마음일까?", [F["joy"], F["sad"], F["surp"]], [1],
