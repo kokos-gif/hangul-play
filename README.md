@@ -175,3 +175,14 @@ python build/coding/build_coding.py
 - **자판 그리드** : `auto-fit` 필수. `auto-fill` 은 빈 트랙을 만들어 키를 좁게 가둔다.
 - 음성 스타일을 바꾸면 과목마다 섞지 말고 `tts_local.cmd all --reset --voice F2`처럼 전체를 다시 만든다.
 - 갤럭시탭은 dpr 2 라 CSS 뷰포트가 960×560. `--u` 는 setU() 가 계산해 CSS 변수로 넣는다.
+
+## 공개 저장소 안내 — 라이선스와 자산
+
+- 이 저장소의 **소스 코드와 문서**는 [MIT 라이선스](LICENSE)를 따른다.
+- **그림·음성·완성 HTML은 들어 있지 않다**(`assets/`와 빌드 결과는 깃 제외). 이 저장소만으로는 앱을 바로 실행할 수 없고, 위 순서대로 삽화와 음성을 다시 만들어야 한다.
+- 동화 다섯 편(브레멘 음악대·신데렐라·인어공주·아기돼지 삼형제·토끼와 거북이)은 퍼블릭 도메인 옛이야기(그림 형제·페로·안데르센·이솝 등)를 아이용 짧은 문장으로 다시 쓴 글이다.
+- 음악 활동은 코드로 합성한 소리만 쓰며, 실제 동요나 상업 음원을 옮기지 않았다.
+- 미술 앱의 명화는 빌드할 때 Art Institute of Chicago API에서 `is_public_domain=true`인 CC0 작품만 받아 쓴다. 저장소에는 이미지가 없다.
+- 안내 음성은 로컬 [Supertonic 3](https://huggingface.co/Supertone/supertonic-3)(OpenRAIL-M)로 만든다. 모델과 생성 음성은 저장소에 없다.
+- 삽화는 로컬 ComfyUI의 Qwen-Image 모델로 만든다(`build/gen.py`, `build/wf_template.json`).
+- 아이의 이름·사진·목소리·학습 기록은 저장소에 없다. 앱 코드(JS·HTML)에는 외부로 데이터를 보내는 코드(`fetch`·XHR·WebSocket)가 없다.
